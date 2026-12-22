@@ -25,6 +25,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+use theme_kenda\local\setting_stage_modes;
 use theme_kenda\local\tokens;
 
 // The names of settings that Boost has as well are the same, because the SCSS callbacks of Boost read them from here.
@@ -88,6 +89,10 @@ if ($ADMIN->fulltree) {
         PARAM_TEXT,
     ));
 
+    $settings->add($page);
+
+    $page = new admin_settingpage('theme_kenda_stage', get_string('stage', 'theme_kenda'));
+    $page->add(new setting_stage_modes());
     $settings->add($page);
 
     $page = new admin_settingpage('theme_kenda_advanced', get_string('advancedsettings', 'theme_kenda'));

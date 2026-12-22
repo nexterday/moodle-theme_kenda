@@ -1,0 +1,65 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/stage
+
+    The bar at the top of the focus view. It takes the place of the bar of Boost, and is hidden until the view opens.
+
+    Context variables required for this template:
+    * name - Name of the activity as HTML.
+    * course - Short name of the course as HTML.
+    * courseurl - Address of the course.
+    * contextid - The context of the course.
+    * cmid - The activity.
+    * peek - Whether to offer a look at the course.
+    * mode - auto, always or button.
+
+    Example context (json):
+    {
+        "name": "Heart simulation",
+        "course": "BIO-302",
+        "courseurl": "https://example.com/course/view.php?id=2",
+        "contextid": 20,
+        "cmid": 5,
+        "peek": true,
+        "mode": "button"
+    }
+}}
+<div class="kenda-stage-bar d-print-none" role="region" aria-label="{{#str}}stage, theme_kenda{{/str}}">
+    <a class="kenda-stage-link" href="{{courseurl}}">
+        <span class="kenda-gps-arrow" aria-hidden="true">{{#pix}}i/previous, core{{/pix}}</span>
+        <span class="visually-hidden">{{#str}}backto, theme_kenda{{/str}}</span>
+        <span class="kenda-stage-course">{{{course}}}</span>
+    </a>
+    <div class="kenda-stage-title" role="heading" aria-level="1">{{{name}}}</div>
+    {{#peek}}
+        <a class="kenda-stage-link" href="{{courseurl}}" role="button" data-kenda-panel="peek"{{!
+            }} data-contextid="{{contextid}}" data-cmid="{{cmid}}">
+            <span aria-hidden="true">{{#pix}}i/preview, core{{/pix}}</span>
+            <span class="kenda-stage-label">{{#str}}peek, theme_kenda{{/str}}</span>
+        </a>
+    {{/peek}}
+    <button type="button" class="kenda-stage-link" data-action="kenda-stage-leave">
+        <span aria-hidden="true">{{#pix}}e/cancel, core{{/pix}}</span>
+        <span class="kenda-stage-label">{{#str}}stageleave, theme_kenda{{/str}}</span>
+    </button>
+</div>
+{{#js}}
+require(['theme_kenda/stage'], function(stage) {
+    stage.init('{{mode}}', {{cmid}});
+});
+{{/js}}

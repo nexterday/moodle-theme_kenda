@@ -164,7 +164,7 @@ $kenda-bar-height: 4rem !default;
 }
 
 @include media-breakpoint-down(lg) {
-    .kenda-shell:not(.hasstickyfooter) {
+    .kenda-shell:not(.hasstickyfooter):not(.kenda-stage) {
         #page-wrapper {
             padding-block-end: $kenda-bar-height;
         }
@@ -340,7 +340,7 @@ $kenda-bar-height: 4rem !default;
 }
 
 @include media-breakpoint-up(lg) {
-    .kenda-shell-rail {
+    .kenda-shell-rail:not(.kenda-stage) {
         --kenda-rail-space: #{$kenda-rail-width};
 
         // Newer versions of Boost place the drawers of pages with a limited width next to the content, with

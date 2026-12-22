@@ -44,7 +44,7 @@ function theme_kenda_get_main_scss_content($theme) {
     require_once($CFG->dirroot . '/theme/boost/lib.php');
 
     $scss = theme_boost_get_main_scss_content($theme);
-    foreach (['tokens', 'shell', 'exam'] as $file) {
+    foreach (['tokens', 'shell', 'stage', 'exam'] as $file) {
         $scss .= "\n" . file_get_contents(__DIR__ . "/scss/{$file}.scss");
     }
 

@@ -2,6 +2,11 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.4.0
+
+- External tools, H5P and SCORM packages now open in the focus view. Change that under **Focus view** in the settings of the
+  theme, or with the preset of `local_kenda`.
+
 ## 0.3.0
 
 - The main menu of Boost is replaced by the navigation of Kenda. Custom menu items and entries of plugins move to **More**.

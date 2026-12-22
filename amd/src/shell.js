@@ -146,7 +146,8 @@ const handleKey = (event) => {
     if (!digit || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) {
         return;
     }
-    if (event.target.closest?.(SELECTORS.typing) || document.querySelector('.modal.show')) {
+    // In the focus view, a key must not lead away from the work in a tool.
+    if (event.target.closest?.(SELECTORS.typing) || document.querySelector('.modal.show, body.kenda-stage')) {
         return;
     }
     const button = document.querySelector(`${SELECTORS.space}[data-kenda-key="${digit[1]}"]`);

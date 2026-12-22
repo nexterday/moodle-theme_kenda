@@ -102,7 +102,7 @@ Feature: Find my way with the Kenda navigation
   @javascript
   Scenario: A student looks into the course without leaving the activity
     Given I am on the "reading" "Activity" page logged in as "student1"
-    When I click on "Course at a glance" "button"
+    When I click on "Course at a glance" "button" in the "page-header" "region"
     Then I should see "Biology" in the "#kenda-panel-peek" "css_element"
     And I should see "You are here" in the "#kenda-panel-peek" "css_element"
     And I click on "Close" "button" in the "#kenda-panel-peek" "css_element"
@@ -130,6 +130,6 @@ Feature: Find my way with the Kenda navigation
     And I should see "Chemistry" in the "#kenda-panel-courses" "css_element"
     And the "#kenda-panel-courses" "css_element" should meet accessibility standards
     And I press the escape key
-    And I click on "Course at a glance" "button"
+    And I click on "Course at a glance" "button" in the "page-header" "region"
     And I should see "Reading" in the "#kenda-panel-peek" "css_element"
     And the "#kenda-panel-peek" "css_element" should meet accessibility standards

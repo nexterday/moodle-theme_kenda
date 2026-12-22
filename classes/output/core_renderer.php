@@ -36,6 +36,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
     /** @var shell|null|false The navigation of Kenda, false as long as nobody asked for it. */
     private shell|null|false $shell = false;
 
+    /** @var stage|null|false The focus view of the page, false as long as nobody asked for it. */
+    private stage|null|false $stage = false;
+
     /**
      * Returns the attributes of the body tag, with classes that tell which Kenda layout is shown.
      *
@@ -66,10 +69,14 @@ class core_renderer extends \theme_boost\output\core_renderer {
      */
     public function standard_top_of_body_html() {
         $html = parent::standard_top_of_body_html();
-        return $html . $this->render_enhancement(
+        $html .= $this->render_enhancement(
             fn(shell $shell) => $this->render_from_template('theme_kenda/shell', $shell->export_for_template($this)),
             '',
         );
+        return $html . $this->render_enhancement(function (shell $shell): string {
+            $stage = $this->get_stage($shell);
+            return $stage ? $this->render_from_template('theme_kenda/stage', $stage->export_for_template($this)) : '';
+        }, '');
     }
 
     /**
@@ -93,18 +100,47 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Returns the breadcrumbs.
+     * Returns the breadcrumbs, with the button for the focus view.
      *
      * @return string
      */
     public function navbar(): string {
+        $html = $this->render_breadcrumbs() ?? parent::navbar();
+        $button = $this->render_enhancement(
+            fn(shell $shell) => $this->get_stage($shell) ? $this->render_from_template('theme_kenda/stage_button', []) : '',
+            '',
+        );
+        return $button ? \core\output\html_writer::div($html . $button, 'kenda-gps-row') : $html;
+    }
+
+    /**
+     * Returns the breadcrumbs of Kenda.
+     *
+     * @return string|null Null if the page uses the ones of Boost.
+     */
+    private function render_breadcrumbs(): ?string {
         if (empty($this->get_shell()?->config->features['breadcrumbs'])) {
-            return parent::navbar();
+            return null;
         }
         return $this->render_enhancement(fn(shell $shell) => $this->render_from_template(
             'theme_kenda/breadcrumbs',
             (new breadcrumbs($this->page, $shell))->export_for_template($this),
-        )) ?? parent::navbar();
+        ));
+    }
+
+    /**
+     * Returns the focus view of this page.
+     *
+     * @param shell $shell The navigation around the page.
+     * @return stage|null Null if the page does not have one.
+     */
+    private function get_stage(shell $shell): ?stage {
+        if ($this->stage === false) {
+            // If this fails, it is not tried again for the button.
+            $this->stage = null;
+            $this->stage = stage::create($this->page, $shell);
+        }
+        return $this->stage;
     }
 
     /**

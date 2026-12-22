@@ -55,6 +55,9 @@ final class shell_config {
     /** @var shell_item[] Buttons that act on the page. */
     public readonly array $tools;
 
+    /** @var string[] How activities open in the focus view: values of stage_modes by module name. */
+    public readonly array $stagemodes;
+
     /**
      * Creates the navigation. Everything that is left out gets a default.
      *
@@ -65,6 +68,7 @@ final class shell_config {
      * @param string[] $terms Words for "course" and "courses" as HTML.
      * @param shell_item[] $pins Pages that the person pinned.
      * @param shell_item[] $tools Buttons that act on the page.
+     * @param string[] $stagemodes How activities open in the focus view: values of stage_modes by module name.
      */
     public function __construct(
         string $variant = self::RAIL,
@@ -74,6 +78,7 @@ final class shell_config {
         array $terms = [],
         array $pins = [],
         array $tools = [],
+        array $stagemodes = stage_modes::DEFAULTS,
     ) {
         $this->variant = $variant === self::TOP ? self::TOP : self::RAIL;
         $this->items = $items;
@@ -82,5 +87,6 @@ final class shell_config {
         $this->terms = $terms + ['course' => get_string('course'), 'courses' => get_string('mycourses')];
         $this->pins = $pins;
         $this->tools = $tools;
+        $this->stagemodes = $stagemodes;
     }
 }

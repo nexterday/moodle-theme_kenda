@@ -1,0 +1,115 @@
+// The focus view of an activity. Its bar takes the place of the bar of Boost, so the content starts at the same height.
+//
+// What is hidden stays in the page. The drawer with the blocks can still be opened, because activities such as the quiz and
+// the book put their own navigation there.
+
+.kenda-stage-bar {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: $zindex-fixed;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    height: $navbar-height;
+    padding-inline: 0.75rem;
+    background-color: var(--kenda-surface);
+    border-block-end: 1px solid var(--kenda-border);
+    color: var(--kenda-text);
+}
+
+.kenda-stage-title {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kenda-stage-link {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    padding: 0.25rem 0.75rem;
+    background: none;
+    border: 0;
+    border-radius: var(--kenda-radius-sm);
+    color: var(--kenda-text);
+    text-decoration: none;
+
+    &:hover {
+        background-color: var(--kenda-primary-soft);
+        color: var(--kenda-text);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--kenda-primary);
+        outline-offset: -3px;
+    }
+
+    .icon {
+        margin: 0;
+    }
+}
+
+.kenda-stage-course {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kenda-gps-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+}
+
+.kenda-stage-open {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: $link-color;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.kenda-stage {
+    .kenda-stage-bar {
+        display: flex;
+    }
+
+    > #page-wrapper > .navbar,
+    .drawer.drawer-left,
+    .drawer-toggles .drawer-left-toggle,
+    #page-header,
+    #page .secondary-navigation,
+    #page-footer {
+        display: none;
+    }
+
+    // Bootstrap decides with !important when these are displayed.
+    .kenda-rail,
+    .kenda-bar {
+        visibility: hidden;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .kenda-stage-label {
+        @include visually-hidden();
+    }
+
+    .kenda-stage-course {
+        max-width: 6rem;
+    }
+}

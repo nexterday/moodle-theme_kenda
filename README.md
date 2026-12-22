@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.3.0, not ready for production.
+**Status:** development version 0.4.0, not ready for production.
 
 ![Course page with the Kenda theme](docs/screenshots/course.png)
 
@@ -15,6 +15,9 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 - **Your courses, from anywhere.** The course drawer lists the courses visited last. **Course at a glance** shows the outline,
   the progress and the next dates of a course without leaving the page.
 - **Always a way back.** The breadcrumbs start at the first page of the space. On a phone, they are a single step back.
+- **Room for the work.** In the **focus view**, an activity has the whole window, with a slim bar that leads back. External
+  tools, H5P and SCORM packages open in it by themselves; all other activities have a button. Going in and out never loads a
+  tool again, and navigation that an activity adds as a block, such as the one of a quiz, stays within reach.
 - **Your colours, few settings.** Choose a brand colour, an accent colour and how round the corners are.
 - **Quiet exams.** A quiz in Safe Exam Browser or in a full-screen window shows a bar with the name and the ID number of the
   student, the questions and the quiz navigation. Nothing on the page leads out of the attempt.
@@ -48,6 +51,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Rounded corners | Cards and panels; buttons and fields are a little less round |
 | Background image, login page background image | As in Boost |
 | Unneeded blocks | Blocks left out of the "Add a block" menu |
+| Focus view | For every activity: opens by itself, always or only with a large tool, has a button, or is off |
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
 Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
@@ -63,7 +67,7 @@ Whether the login information and the language menu appear during an exam is dec
 ## Privacy
 
 Kenda stores one user preference, the space that a person chose last. Preferences for the drawers and the colour mode belong
-to Boost.
+to Boost. The browser remembers until its tab is closed for which activities you left the focus view.
 
 ## Limitations
 
@@ -72,12 +76,12 @@ to Boost.
 - A plugin with a floating button at the bottom of the page can cover a part of the bar on phones. The menu button at the top
   has the same entries.
 - The course drawer lists up to 50 courses, and the look into a course is an extract of long courses.
+- Tools that choose their height once, when they load, keep it in the focus view.
 - A person who teaches their first course may have to wait up to five minutes, or log in again, to be offered the space for
   teaching.
 
 ## Roadmap
 
-- A distraction-free mode for external tools, H5P and SCORM
 - Question overview, text size and canvas tools for exams
 - A command palette
 

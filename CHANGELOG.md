@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- Focus view for activities: the navigation steps aside, and a slim bar has the way back to the course, **Course at a glance**
+  and the button to leave. Tools in frames are not loaded again.
+- External tools, H5P and SCORM packages open in it by themselves. A setting changes that for every activity.
+- Alt+1, Alt+2 and Alt+3 do nothing in the focus view, so that they do not lead away from the work in a tool.
+- `shell_config` has the new value `stagemodes` for plugins that choose which activities open in the focus view.
+
 ## 0.3.0
 
 - New navigation: a rail on large screens, a bar at the bottom of small ones, and a **More** panel with everything else that is

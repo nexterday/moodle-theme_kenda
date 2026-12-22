@@ -193,4 +193,35 @@ final class theme_test extends \advanced_testcase {
             $this->assertDoesNotMatchRegularExpression('/^\s*(transform|zoom|filter)\s*:/m', $scss, $file);
         }
     }
+
+    /**
+     * No rule changes how the elements around the content are drawn. Drawing tools would get wrong coordinates, and a
+     * window that a plugin fixes to the screen would be caught in the page.
+     */
+    public function test_rules_keep_the_coordinates_of_the_content(): void {
+        $this->resetAfterTest();
+        $css = $this->compile();
+        $css = preg_replace('~/\*.*?\*/~s', '', substr($css, strpos($css, ':where(:root)')));
+        preg_match_all('/([^{};]+){([^{}]*)}/', $css, $rules, PREG_SET_ORDER);
+        $harmful = '/(^|;)\s*(transform|translate|rotate|scale|zoom|filter|backdrop-filter|perspective|contain|container'
+            . '|container-type|content-visibility|will-change|clip-path|mask)\s*:/';
+
+        $checked = 0;
+        foreach ($rules as [, $selectors, $properties]) {
+            foreach (explode(',', $selectors) as $selector) {
+                $parts = preg_split('/[\s>+~]+/', trim($selector));
+                // The elements of Kenda are never around the content.
+                if (!str_contains($selector, '.kenda-') || str_contains(end($parts), '.kenda-') && count($parts) > 1) {
+                    continue;
+                }
+                $isbody = (bool) preg_match('/\.kenda-(shell|stage|workspace)(-rail|-top)?(?![\w-])/', end($parts));
+                if (str_contains(end($parts), '.kenda-') && !$isbody) {
+                    continue;
+                }
+                $checked++;
+                $this->assertDoesNotMatchRegularExpression($harmful, $properties, $selector);
+            }
+        }
+        $this->assertGreaterThan(10, $checked);
+    }
 }
