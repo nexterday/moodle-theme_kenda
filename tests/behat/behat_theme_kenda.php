@@ -239,4 +239,24 @@ class behat_theme_kenda extends behat_base {
         behat_base::type_keys($this->getSession(), [$key]);
         $this->wait_for_pending_js();
     }
+
+    /**
+     * Checks that two elements share a row and do not overlap.
+     *
+     * @Then the :first element should be next to :second
+     * @param string $first CSS selector of the element that comes first.
+     * @param string $second CSS selector of the other element.
+     */
+    public function the_element_should_be_next_to(string $first, string $second): void {
+        [$first, $second] = [json_encode($first), json_encode($second)];
+        $isnext = $this->evaluate_script(<<<JS
+            return (() => {
+                const [a, b] = [{$first}, {$second}].map((selector) => document.querySelector(selector).getBoundingClientRect());
+                return Math.abs(a.top - b.top) < 1 && a.right <= b.left;
+            })();
+            JS);
+        if (!$isnext) {
+            throw new ExpectationException('The elements are not next to each other', $this->getSession());
+        }
+    }
 }

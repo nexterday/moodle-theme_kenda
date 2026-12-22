@@ -1,0 +1,66 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/course_line
+
+    One line with all steps of a course and the place of the person.
+
+    Context variables required for this template:
+    * place - Where the person is.
+    * done - How much is done, empty if nobody keeps track of it.
+    * units - See theme_kenda/path_units.
+    * more - Whether the course has more units than these.
+    * courseurl - Address of the course.
+    * next - The step to go on with: name as HTML, url.
+    * progress - See theme_kenda/progress.
+
+    Example context (json):
+    {
+        "place": "Unit 1 of 2, step 2 of 2",
+        "done": "1 of 4 steps done",
+        "units": [
+            {
+                "name": "Cells",
+                "url": "https://example.com/course/section.php?id=2",
+                "current": true,
+                "done": "1 of 2 done",
+                "ticks": [{"state": "done", "here": false}, {"state": "now", "here": true}],
+                "bar": false,
+                "percent": 50
+            }
+        ],
+        "more": false,
+        "courseurl": "https://example.com/course/view.php?id=2",
+        "next": {"name": "Draw a cell", "url": "https://example.com/mod/assign/view.php?id=4"},
+        "progress": null
+    }
+}}
+<nav class="kenda-line d-print-none" aria-label="{{#str}}courseline, theme_kenda{{/str}}">
+    <div class="kenda-line-head">
+        <p class="kenda-line-place">{{place}}</p>
+        {{#done}}<p class="kenda-line-done">{{done}}</p>{{/done}}
+        {{#next}}
+            <a class="kenda-line-next" href="{{url}}">
+                <span>{{#str}}nextstep, theme_kenda{{/str}}</span>
+                <span class="kenda-line-name">{{{name}}}</span>
+            </a>
+        {{/next}}
+    </div>
+    {{> theme_kenda/path_units }}
+    {{#more}}<a class="kenda-line-all" href="{{courseurl}}">{{#str}}pathallunits, theme_kenda{{/str}}</a>{{/more}}
+    {{#progress}}{{> theme_kenda/progress }}{{/progress}}
+</nav>

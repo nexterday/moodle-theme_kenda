@@ -32,6 +32,8 @@ use theme_kenda\local\shortcuts;
 use theme_kenda\local\text_size;
 use theme_kenda\local\tokens;
 use theme_kenda\output\course_drawer;
+use theme_kenda\output\help;
+use theme_kenda\output\home_lists;
 use theme_kenda\output\peek;
 
 /**
@@ -48,7 +50,7 @@ function theme_kenda_get_main_scss_content($theme) {
     require_once($CFG->dirroot . '/theme/boost/lib.php');
 
     $scss = theme_boost_get_main_scss_content($theme);
-    foreach (['tokens', 'shell', 'palette', 'stage', 'exam', 'studios', 'reader'] as $file) {
+    foreach (['tokens', 'shell', 'palette', 'stage', 'exam', 'studios', 'reader', 'path', 'home', 'simple'] as $file) {
         $scss .= "\n" . file_get_contents(__DIR__ . "/scss/{$file}.scss");
     }
 
@@ -128,6 +130,41 @@ function theme_kenda_output_fragment_peek(array $args): string {
     }
     $peek = new peek(get_course($context->instanceid), clean_param($args['cmid'] ?? 0, PARAM_INT));
     return $OUTPUT->render_from_template('theme_kenda/peek', $peek->export_for_template($OUTPUT));
+}
+
+/**
+ * Returns dates, courses and feedback for the top of the dashboard.
+ *
+ * @param array $args Nothing that matters here.
+ * @return string HTML.
+ */
+function theme_kenda_output_fragment_home(array $args): string {
+    global $PAGE;
+
+    $output = $PAGE->get_renderer('core');
+    return $output->render_from_template('theme_kenda/home_lists', (new home_lists())->export_for_template($output));
+}
+
+/**
+ * Returns the ways to get help with a page.
+ *
+ * The web service has already checked that the person may enter the course.
+ *
+ * @param array $args context, the one of a course or of the site, and title and address of the page.
+ * @return string HTML.
+ */
+function theme_kenda_output_fragment_help(array $args): string {
+    global $CFG, $PAGE;
+
+    if (!isloggedin() || isguestuser()) {
+        throw new require_login_exception('Guests cannot write to teachers');
+    }
+    $context = $args['context'];
+    $course = $context instanceof context_course ? get_course($context->instanceid) : help::find_course();
+    $address = clean_param($args['address'] ?? '', PARAM_LOCALURL) ?: $CFG->wwwroot;
+    $help = new help($course, clean_param($args['title'] ?? '', PARAM_TEXT), $address);
+    $output = $PAGE->get_renderer('core');
+    return $output->render_from_template('theme_kenda/help', $help->export_for_template($output));
 }
 
 /**

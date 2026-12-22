@@ -47,12 +47,16 @@ final class exam_page_test extends \advanced_testcase {
      * @return moodle_page
      */
     private function create_page(string $layout): moodle_page {
+        global $PAGE;
+
         set_config('theme', 'kenda');
         $page = new moodle_page();
         $page->set_context(context_course::instance(SITEID));
         $page->set_url(new url('/mod/quiz/attempt.php'));
         $page->set_pagelayout($layout);
         $page->blocks->load_blocks();
+        // Parts of the core navigation look at the global page.
+        $PAGE = $page;
         return $page;
     }
 
@@ -130,7 +134,8 @@ final class exam_page_test extends \advanced_testcase {
             $this->assertContains('one', $found);
             $this->assertContains('two', $found);
             $kenda = array_filter($found, fn($class) => str_starts_with($class, 'kenda'));
-            $this->assertEqualsCanonicalizing($classes, $kenda, $layout);
+            // The kind of the page does not depend on the layout.
+            $this->assertEqualsCanonicalizing([...$classes, 'kenda-pattern-answer'], $kenda, $layout);
         }
     }
 

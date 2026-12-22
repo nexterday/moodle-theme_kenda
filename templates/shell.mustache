@@ -33,6 +33,8 @@
     * peek - Whether the list offers a look into the courses.
     * contextid - The context of the site.
     * palette, search, courseid - See theme_kenda/palette.
+    * simple, sizes - Whether this is Simple view, see theme_kenda/simple_panels.
+    * previewurl - Where the button for the preview of Simple view leads, empty if there is none.
 
     Example context (json):
     {
@@ -61,7 +63,10 @@
         "palette": true,
         "search": true,
         "courseid": 0,
-        "contextid": 1
+        "contextid": 1,
+        "simple": false,
+        "sizes": [],
+        "previewurl": "https://example.com/theme/kenda/simple.php"
     }
 }}
 {{#rail}}
@@ -76,7 +81,7 @@
             </ul>
         </div>
         <ul class="kenda-list kenda-rail-foot">
-            {{#tools}}<li>{{> theme_kenda/shell_item }}</li>{{/tools}}
+            {{^simple}}{{#tools}}<li>{{> theme_kenda/shell_item }}</li>{{/tools}}{{/simple}}
             <li>
                 <button type="button" class="kenda-item" data-kenda-panel="more">
                     <span class="kenda-item-icon" aria-hidden="true">{{#pix}}i/moremenu, core{{/pix}}</span>
@@ -135,6 +140,15 @@
                 {{#more}}<li>{{> theme_kenda/shell_item }}</li>{{/more}}
             </ul>
         {{/hasmore}}
+        {{#previewurl}}
+            <form method="post" action="{{previewurl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <button type="submit" class="kenda-item" name="preview" value="1">
+                    <span class="kenda-item-icon" aria-hidden="true">{{#pix}}i/preview, core{{/pix}}</span>
+                    <span class="kenda-item-label">{{#str}}simplepreview, theme_kenda{{/str}}</span>
+                </button>
+            </form>
+        {{/previewurl}}
     </div>
 </dialog>
 
@@ -156,6 +170,7 @@
     <div class="kenda-panel-body" data-region="kenda-panel-content"></div>
 </dialog>
 {{#palette}}{{> theme_kenda/palette }}{{/palette}}
+{{#simple}}{{> theme_kenda/simple_panels }}{{/simple}}
 {{#js}}
 require(['theme_kenda/shell'], function(shell) {
     shell.init({{contextid}});

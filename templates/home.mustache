@@ -1,0 +1,123 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/home
+
+    The top of the dashboard for people who learn.
+
+    Context variables required for this template:
+    * title - Name of the next step as HTML, or what there is to say.
+    * text - More about it.
+    * button, url - The main button.
+    * course, place - Where the step is, optional.
+    * reason - What has to happen before the next step opens, as HTML, optional.
+    * units, hasunits - See theme_kenda/path_units.
+    * done - How much is done.
+    * progress - See theme_kenda/progress.
+    * simple - Whether this is for Simple view.
+    * steps, hassteps - The steps of the unit: name as HTML, type, url, state, label, icon, reason as HTML, now.
+    * courses, hascourses - Other courses: name as HTML, url.
+    * lists - Whether dates, courses and feedback are loaded.
+    * contextid, calendarurl, coursesurl - For those lists.
+
+    Example context (json):
+    {
+        "course": "Biology",
+        "place": "Unit 1 of 2, step 2 of 2",
+        "title": "Draw a cell",
+        "text": "Assignment",
+        "button": "Continue",
+        "url": "https://example.com/mod/assign/view.php?id=4",
+        "reason": "",
+        "units": [],
+        "hasunits": false,
+        "done": "1 of 4 steps done",
+        "progress": null,
+        "simple": true,
+        "hassteps": true,
+        "steps": [
+            {
+                "name": "What is a cell?",
+                "type": "Page",
+                "url": "https://example.com/mod/page/view.php?id=3",
+                "state": "done",
+                "label": "Done",
+                "icon": "",
+                "reason": "",
+                "now": false
+            }
+        ],
+        "hascourses": true,
+        "courses": [{"name": "Chemistry", "url": "https://example.com/course/view.php?id=3"}],
+        "lists": false,
+        "contextid": 1,
+        "calendarurl": "https://example.com/calendar/view.php?view=upcoming",
+        "coursesurl": "https://example.com/my/courses.php"
+    }
+}}
+<div class="kenda-home" data-region="kenda-home">
+    <section class="kenda-hero" aria-labelledby="kenda-hero-title">
+        {{#course}}<p class="kenda-hero-place">{{{course}}}{{#place}}<span class="kenda-hero-step">{{place}}</span>{{/place}}</p>{{/course}}
+        <h2 class="kenda-hero-title" id="kenda-hero-title">{{{title}}}</h2>
+        {{#text}}<p class="kenda-hero-text">{{{text}}}</p>{{/text}}
+        {{#reason}}<div class="kenda-hero-text">{{{reason}}}</div>{{/reason}}
+        <a class="btn btn-primary kenda-hero-button" href="{{url}}" aria-describedby="kenda-hero-title">{{button}}</a>
+        {{#progress}}{{> theme_kenda/progress }}{{/progress}}
+        {{#hasunits}}
+            <div class="kenda-hero-units">
+                {{> theme_kenda/path_units }}
+                <p class="kenda-line-done">{{done}}</p>
+            </div>
+        {{/hasunits}}
+    </section>
+
+    {{#hassteps}}
+        <section aria-labelledby="kenda-steps-title">
+            <h2 class="h5" id="kenda-steps-title">{{#str}}yoursteps, theme_kenda{{/str}}</h2>
+            {{> theme_kenda/path_steps }}
+        </section>
+    {{/hassteps}}
+    {{#hascourses}}
+        <section aria-labelledby="kenda-courses-title">
+            <h2 class="h5" id="kenda-courses-title">{{#str}}othercourses, theme_kenda{{/str}}</h2>
+            <ul class="kenda-list kenda-pathsteps">
+                {{#courses}}<li><a class="kenda-pathstep" href="{{url}}"><span class="kenda-pathstep-name">{{{name}}}</span></a></li>{{/courses}}
+            </ul>
+        </section>
+    {{/hascourses}}
+
+    {{#lists}}
+        <div class="kenda-home-lists" data-region="kenda-home-lists" data-contextid="{{contextid}}">
+            <p>
+                <a href="{{calendarurl}}">{{#str}}dueweek, theme_kenda{{/str}}</a>
+                <a class="ms-3" href="{{coursesurl}}">{{#str}}mycourses{{/str}}</a>
+            </p>
+        </div>
+    {{/lists}}
+    {{#simple}}
+        <button type="button" class="btn btn-secondary kenda-show-all" data-action="kenda-show-all" hidden>
+            {{#str}}showall, theme_kenda{{/str}}
+        </button>
+    {{/simple}}
+</div>
+{{#lists}}
+{{#js}}
+require(['theme_kenda/home'], function(home) {
+    home.init();
+});
+{{/js}}
+{{/lists}}

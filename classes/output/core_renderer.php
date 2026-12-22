@@ -16,7 +16,10 @@
 
 namespace theme_kenda\output;
 
+use core_block\output\block_contents;
+use theme_kenda\local\page_pattern;
 use theme_kenda\local\shell_config;
+use theme_kenda\local\small_blocks;
 use theme_kenda\local\text_size;
 
 /**
@@ -43,15 +46,32 @@ class core_renderer extends \theme_boost\output\core_renderer {
     /** @var reader|null|false The help for reading, false as long as nobody asked for it. */
     private reader|null|false $reader = false;
 
+    /** @var int Number of blocks in the drawer. */
+    private int $blockcount = 0;
+
     /**
-     * Returns the attributes of the html tag, in exams with the size of the text.
+     * Leaves out what Simple view does not show. The layout calls this before anything is rendered.
+     */
+    public function prepare_page(): void {
+        $shell = $this->get_shell();
+        if ($shell?->simple) {
+            $this->page->set_show_course_index(false);
+            if ($shell->hides_tabs()) {
+                $this->page->set_secondary_navigation(false);
+            }
+        }
+    }
+
+    /**
+     * Returns the attributes of the html tag, in exams and in Simple view with the size of the text.
      *
      * @return string
      */
     public function htmlattributes() {
         $attributes = parent::htmlattributes();
         $file = $this->page->theme->layouts[$this->page->pagelayout]['file'] ?? '';
-        return $file === 'exam.php' ? $attributes . ' data-kenda-text="' . text_size::get_current() . '"' : $attributes;
+        $hassize = $file === 'exam.php' || $this->get_shell()?->simple;
+        return $hassize ? $attributes . ' data-kenda-text="' . text_size::get_current() . '"' : $attributes;
     }
 
     /**
@@ -68,6 +88,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
 
         $additionalclasses[] = 'kenda';
+        $additionalclasses[] = 'kenda-pattern-' . page_pattern::get($this->page);
         array_push($additionalclasses, ...($this->get_shell()?->get_body_classes() ?? []));
         $file = $this->page->theme->layouts[$this->page->pagelayout]['file'] ?? '';
         if (isset(self::LAYOUT_CLASSES[$file])) {
@@ -143,17 +164,83 @@ class core_renderer extends \theme_boost\output\core_renderer {
             fn(shell $shell) => $this->get_stage($shell) ? $this->render_from_template('theme_kenda/stage_button', []) : '',
             '',
         );
+        $button .= $this->render_enhancement($this->render_widgets_button(...), '');
         return $button ? \core\output\html_writer::div($html . $button, 'kenda-gps-row') : $html;
     }
 
     /**
-     * Returns what comes before the content, with the bar of the reader.
+     * Returns the header of the page, followed by the place in the course.
+     *
+     * @return string
+     */
+    public function full_header() {
+        $header = parent::full_header();
+        $notice = $this->render_enhancement(fn(shell $shell) => $shell->preview
+            ? $this->render_from_template('theme_kenda/simple_preview', [
+                'url' => (new \core\url('/theme/kenda/simple.php'))->out(false),
+                'sesskey' => sesskey(),
+            ]) : '', '');
+        return $notice . $header . $this->render_enhancement(function (): string {
+            $line = course_line::create($this->page);
+            return $line ? $this->render_from_template('theme_kenda/course_line', $line->export_for_template($this)) : '';
+        }, '');
+    }
+
+    /**
+     * Returns the blocks of a region, and remembers how many there are.
+     *
+     * @param string $region The region.
+     * @param string|string[] $classes Classes for the element around them.
+     * @param string $tag The element.
+     * @param bool $fakeblocksonly Whether to leave out blocks that people added.
+     * @return string
+     */
+    public function blocks($region, $classes = [], $tag = 'aside', $fakeblocksonly = false) {
+        $html = parent::blocks($region, $classes, $tag, $fakeblocksonly);
+        if ($region === 'side-pre') {
+            $this->blockcount = substr_count($html, 'data-block=');
+        }
+        return $html;
+    }
+
+    /**
+     * Returns a block as a card.
+     *
+     * @param block_contents $bc The block.
+     * @param string $region The region that it is in.
+     * @return string
+     */
+    public function block(block_contents $bc, $region) {
+        $bc = clone($bc);
+        $size = small_blocks::has($bc->attributes['data-block'] ?? '') ? 'small' : 'wide';
+        $bc->attributes['class'] = trim(($bc->attributes['class'] ?? '') . " kenda-card kenda-card-{$size}");
+        return parent::block($bc, $region);
+    }
+
+    /**
+     * Returns the button for the drawer with the blocks. Activities have it next to the breadcrumbs.
+     *
+     * @return string
+     */
+    private function render_widgets_button(): string {
+        if (!$this->blockcount || !$this->page->cm || $this->page->pagelayout !== 'incourse') {
+            return '';
+        }
+        return $this->render_from_template('theme_kenda/widgets_button', ['count' => $this->blockcount]);
+    }
+
+    /**
+     * Returns what comes before the content, with the next step on the dashboard and the bar of the reader.
      *
      * @param bool $onlyifnotcalledbefore Whether to return it only once.
      * @return string
      */
     public function course_content_header($onlyifnotcalledbefore = false) {
-        return parent::course_content_header($onlyifnotcalledbefore) . $this->render_reader(
+        $home = $this->render_enhancement(function (shell $shell): string {
+            $home = home::create($this->page, $shell);
+            return $home ? $this->render_from_template('theme_kenda/home', $home->export_for_template($this)) : '';
+        }, '');
+        return parent::course_content_header($onlyifnotcalledbefore) . $home . $this->render_reader(
             fn(reader $reader) => $this->render_from_template('theme_kenda/reader', $reader->export_for_template($this)),
             '',
         );

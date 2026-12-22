@@ -2,6 +2,15 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.9.0
+
+- The next step on the dashboard is on. Switch it off under **Learning** in the settings of the theme if a block or plugin already
+  does this job. It does not appear on dashboards that a plugin brings.
+- Behat tests that look for the name of an activity may find it in the line above the page as well.
+- In activities, the button without a text for the drawer with the blocks is replaced by one next to the breadcrumbs. It uses the
+  same script and the same drawer.
+- Blocks have the classes `kenda-card` and `kenda-card-small` or `kenda-card-wide`. Their markup is not changed.
+
 ## 0.8.0
 
 - The reader is switched on for sites that use at least one of the **Clearer activities**. Switch it off there.

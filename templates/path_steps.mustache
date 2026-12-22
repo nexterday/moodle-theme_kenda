@@ -1,0 +1,63 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/path_steps
+
+    The steps of a unit, one below the other.
+
+    Context variables required for this template:
+    * steps - The steps:
+        * name - The activity as HTML.
+        * type - What kind of activity it is.
+        * url - Its address, empty if it is not open yet.
+        * state, label, icon - How far the person is, as a technical name, as text and as an icon.
+        * reason - What has to happen before it opens, as HTML.
+        * now - Whether it is the next one.
+
+    Example context (json):
+    {
+        "steps": [
+            {
+                "name": "Draw a cell",
+                "type": "Assignment",
+                "url": "https://example.com/mod/assign/view.php?id=4",
+                "state": "now",
+                "label": "Now",
+                "icon": "",
+                "reason": "",
+                "now": true
+            }
+        ]
+    }
+}}
+<ol class="kenda-list kenda-pathsteps">
+    {{#steps}}
+        <li{{#now}} aria-current="step"{{/now}}>
+            {{#url}}<a class="kenda-pathstep kenda-pathstep-{{state}}" href="{{url}}">{{/url}}
+            {{^url}}<div class="kenda-pathstep kenda-pathstep-{{state}}">{{/url}}
+                <span class="kenda-pathstep-name">{{{name}}}<span class="kenda-pathstep-type">{{type}}</span></span>
+                {{#label}}
+                    <span class="kenda-pathstep-state"><span aria-hidden="true">{{{icon}}}</span>{{label}}</span>
+                {{/label}}
+            {{#url}}</a>{{/url}}
+            {{^url}}
+                {{#reason}}<div class="kenda-pathstep-reason">{{{reason}}}</div>{{/reason}}
+                </div>
+            {{/url}}
+        </li>
+    {{/steps}}
+</ol>

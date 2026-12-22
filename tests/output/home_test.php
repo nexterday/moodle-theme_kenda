@@ -1,0 +1,358 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace theme_kenda\output;
+
+use completion_info;
+use context_system;
+use core\hook\navigation\primary_extend;
+use grade_item;
+use moodle_page;
+use moodle_url;
+use PHPUnit\Framework\Attributes\CoversClass;
+use theme_kenda\hook\build_shell;
+use theme_kenda\local\latest_feedback;
+
+/**
+ * Tests for the top of the dashboard and the line in a course.
+ *
+ * @package    theme_kenda
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+#[CoversClass(home::class)]
+#[CoversClass(home_lists::class)]
+#[CoversClass(course_line::class)]
+#[CoversClass(latest_feedback::class)]
+#[CoversClass(core_renderer::class)]
+final class home_test extends \advanced_testcase {
+    #[\Override]
+    protected function setUp(): void {
+        parent::setUp();
+        $this->resetAfterTest();
+        set_config('theme', 'kenda');
+        $this->redirectHook(build_shell::class, fn() => null);
+        $this->redirectHook(primary_extend::class, fn() => null);
+    }
+
+    /**
+     * Prepares a page.
+     *
+     * @param string $layout The layout.
+     * @param string $type The type.
+     * @param \stdClass|null $course The course.
+     * @param int $cmid The activity.
+     * @return moodle_page
+     */
+    private function create_page(string $layout, string $type, ?\stdClass $course = null, int $cmid = 0): moodle_page {
+        global $PAGE;
+
+        $page = new moodle_page();
+        $page->set_url(new moodle_url('/my/'));
+        if ($cmid) {
+            $page->set_cm(get_fast_modinfo($course)->get_cm($cmid));
+        } else if ($course) {
+            $page->set_course($course);
+        } else {
+            $page->set_context(context_system::instance());
+        }
+        $page->set_pagetype($type);
+        $page->set_pagelayout($layout);
+        $PAGE = $page;
+        return $page;
+    }
+
+    /**
+     * Returns the data for the top of the dashboard.
+     *
+     * @return array|null
+     */
+    private function export_home(): ?array {
+        $page = $this->create_page('mydashboard', 'my-index');
+        return home::create($page, shell::create($page))?->export_for_template($page->get_renderer('core'));
+    }
+
+    /**
+     * Creates a course with two steps and signs a student in.
+     *
+     * @param string $name Name of the course.
+     * @return array The course and the ids of the activities.
+     */
+    private function create_course(string $name = 'Biology'): array {
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['fullname' => $name, 'enablecompletion' => 1]);
+        $cmids = array_map(fn(string $page) => (int) $generator->create_module('page', [
+            'course' => $course->id,
+            'name' => $page,
+            'section' => 1,
+            'completion' => COMPLETION_TRACKING_MANUAL,
+        ])->cmid, ['First', 'Second']);
+        return [$course, ...$cmids];
+    }
+
+    /**
+     * Marks activities as done.
+     *
+     * @param \stdClass $course The course.
+     * @param int[] $cmids The activities.
+     */
+    private function complete(\stdClass $course, array $cmids): void {
+        foreach ($cmids as $cmid) {
+            (new completion_info($course))->update_state(get_fast_modinfo($course)->get_cm($cmid), COMPLETION_COMPLETE);
+        }
+    }
+
+    /**
+     * Notes when a course was last visited.
+     *
+     * @param \stdClass $course The course.
+     * @param int $time The time.
+     */
+    private function visit(\stdClass $course, int $time): void {
+        global $DB, $USER;
+
+        $DB->insert_record('user_lastaccess', ['userid' => $USER->id, 'courseid' => $course->id, 'timeaccess' => $time]);
+    }
+
+    /**
+     * The next step of the course that was visited last comes first.
+     */
+    public function test_next_step(): void {
+        [$old] = $this->create_course('Chemistry');
+        [$course, $first, $second] = $this->create_course();
+        $user = $this->getDataGenerator()->create_and_enrol($course);
+        $this->getDataGenerator()->enrol_user($user->id, $old->id);
+        $this->setUser($user);
+        $this->visit($old, time() - DAYSECS);
+        $this->visit($course, time() - HOURSECS);
+        $this->complete($course, [$first]);
+
+        $data = $this->export_home();
+        $this->assertSame(['Biology', 'Second', '1 of 2 steps done'], [$data['course'], $data['title'], $data['done']]);
+        $this->assertStringContainsString("id={$second}", $data['url']);
+        $this->assertTrue($data['lists']);
+        $this->assertFalse($data['hassteps']);
+
+        // If that course is finished, the other one is next.
+        $this->complete($course, [$second]);
+        $this->assertSame('Chemistry', $this->export_home()['course']);
+    }
+
+    /**
+     * When everything is done, it says so.
+     */
+    public function test_all_done(): void {
+        [$course, $first, $second] = $this->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+        $this->complete($course, [$first, $second]);
+
+        $data = $this->export_home();
+        $this->assertSame('Everything is done', $data['title']);
+        $this->assertStringContainsString("/course/view.php?id={$course->id}", $data['url']);
+    }
+
+    /**
+     * If the next step is locked, it says why.
+     */
+    public function test_waiting(): void {
+        [$course, $first, $second] = $this->create_course();
+        $this->getDataGenerator()->create_module('page', [
+            'course' => $course->id,
+            'name' => 'Third',
+            'completion' => COMPLETION_TRACKING_MANUAL,
+            'section' => 2,
+            'availability' => json_encode([
+                'op' => '&',
+                'c' => [['type' => 'date', 'd' => '>=', 't' => time() + WEEKSECS]],
+                'showc' => [true],
+            ]),
+        ]);
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+        $this->complete($course, [$first, $second]);
+
+        $data = $this->export_home();
+        $this->assertStringContainsString('Third', $data['text']);
+        $this->assertStringContainsString('Available from', $data['reason']);
+    }
+
+    /**
+     * Courses without completion are offered as they are.
+     */
+    public function test_course_without_completion(): void {
+        $course = $this->getDataGenerator()->create_course(['fullname' => 'History']);
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+
+        $data = $this->export_home();
+        $this->assertSame(['History', []], [$data['title'], $data['units']]);
+        $this->assertNull($data['progress']);
+    }
+
+    /**
+     * People without a course can look for one. People who only teach or manage have no use for this.
+     */
+    public function test_people_without_courses(): void {
+        $this->setUser($this->getDataGenerator()->create_user());
+        $data = $this->export_home();
+        $this->assertStringContainsString('/course/index.php', $data['url']);
+        $this->assertFalse($data['lists']);
+
+        [$course] = $this->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+        $this->assertNull($this->export_home());
+        $this->setAdminUser();
+        $this->assertNull($this->export_home());
+    }
+
+    /**
+     * The site can turn it off, and it does not get in the way of editing.
+     */
+    public function test_home_is_optional(): void {
+        [$course] = $this->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+        $page = $this->create_page('mydashboard', 'my-index');
+        $this->assertNotNull(home::create($page, shell::create($page)));
+
+        $courses = $this->create_page('mycourses', 'my-index');
+        $this->assertNull(home::create($courses, shell::create($courses)));
+
+        // A plugin with a dashboard of its own.
+        $plugin = $this->create_page('mydashboard', 'local-unknown-index');
+        $this->assertNull(home::create($plugin, shell::create($plugin)));
+
+        set_config('home', 0, 'theme_kenda');
+        $this->assertNull(home::create($page, shell::create($page)));
+    }
+
+    /**
+     * The lists have dates of this week, the courses with progress, and the last grade.
+     */
+    public function test_lists(): void {
+        [$course, $first] = $this->create_course();
+        $generator = $this->getDataGenerator();
+        $assign = $generator->create_module('assign', [
+            'course' => $course->id,
+            'name' => 'Cells & more',
+            'duedate' => time() + DAYSECS,
+        ]);
+        $user = $generator->create_and_enrol($course);
+        $this->setUser($user);
+        $this->complete($course, [$first]);
+
+        $html = theme_kenda_output_fragment_home([]);
+        $this->assertStringContainsString('Cells &amp; more', $html);
+        $this->assertStringNotContainsString('&amp;amp;', $html);
+        $this->assertStringContainsString('50%', $html);
+
+        $item = grade_item::fetch(['itemmodule' => 'assign', 'iteminstance' => $assign->id, 'courseid' => $course->id]);
+        $item->update_final_grade($user->id, 80);
+        $feedback = latest_feedback::get([$course]);
+        $this->assertSame(['Cells &amp; more', '80.00'], [$feedback['name'], $feedback['grade']]);
+    }
+
+    /**
+     * Hidden grades, old grades and grades of others stay out.
+     */
+    public function test_feedback_keeps_secrets(): void {
+        global $DB;
+
+        [$course] = $this->create_course();
+        $generator = $this->getDataGenerator();
+        $assign = $generator->create_module('assign', ['course' => $course->id]);
+        $user = $generator->create_and_enrol($course);
+        $other = $generator->create_and_enrol($course);
+        $item = grade_item::fetch(['itemmodule' => 'assign', 'iteminstance' => $assign->id, 'courseid' => $course->id]);
+        $item->update_final_grade($other->id, 90);
+        $this->setUser($user);
+        $this->assertNull(latest_feedback::get([$course]));
+
+        $item->update_final_grade($user->id, 70);
+        $this->assertNotNull(latest_feedback::get([$course]));
+        $item->set_hidden(1, true);
+        $this->assertNull(latest_feedback::get([$course]));
+        $item->set_hidden(0, true);
+        $DB->set_field('course', 'showgrades', 0, ['id' => $course->id]);
+        rebuild_course_cache($course->id);
+        $this->assertNull(latest_feedback::get([$DB->get_record('course', ['id' => $course->id])]));
+
+        $DB->set_field('course', 'showgrades', 1, ['id' => $course->id]);
+        rebuild_course_cache($course->id);
+        $DB->set_field('grade_grades', 'timemodified', time() - 30 * DAYSECS, ['userid' => $user->id]);
+        $this->assertNull(latest_feedback::get([$course]));
+    }
+
+    /**
+     * An activity shows its place. The next step is offered as soon as this one is done.
+     */
+    public function test_line(): void {
+        [$course, $first, $second] = $this->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+        $create = function () use ($course, $first): array {
+            $page = $this->create_page('incourse', 'mod-page-view', $course, $first);
+            return course_line::create($page)->export_for_template($page->get_renderer('core'));
+        };
+
+        $data = $create();
+        $this->assertSame(['Step 1 of 2', '0 of 2 steps done'], [$data['place'], $data['done']]);
+        $this->assertNull($data['next']);
+
+        $this->complete($course, [$first]);
+        $this->assertStringContainsString("id={$second}", $create()['next']['url']);
+        set_config('celebrate', 0, 'theme_kenda');
+        $this->assertNull($create()['progress']);
+    }
+
+    /**
+     * Pages where the line would be in the way, or would say nothing, do not have it.
+     */
+    public function test_pages_without_line(): void {
+        [$course, $first] = $this->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+
+        $this->assertNotNull(course_line::create($this->create_page('course', 'course-view-topics', $course)));
+        $this->assertNotNull(course_line::create($this->create_page('report', 'grade-report-user-index', $course)));
+        $this->assertNull(course_line::create($this->create_page('mydashboard', 'my-index')));
+        $this->assertNull(course_line::create($this->create_page('standard', 'user-index', $course)));
+        $this->assertNull(course_line::create($this->create_page('incourse', 'mod-quiz-attempt', $course, $first)));
+        $this->assertNull(course_line::create($this->create_page('secure', 'mod-quiz-view', $course, $first)));
+        // A course without completion has nothing to say on its own page.
+        $other = $this->getDataGenerator()->create_course();
+        $this->getDataGenerator()->create_module('page', ['course' => $other->id]);
+        $this->getDataGenerator()->create_module('page', ['course' => $other->id]);
+        $this->assertNull(course_line::create($this->create_page('course', 'course-view-topics', $other)));
+    }
+
+    /**
+     * Blocks are cards. Those that nobody knows get the whole width.
+     */
+    public function test_blocks_are_cards(): void {
+        $this->setAdminUser();
+        $page = $this->create_page('mydashboard', 'my-index');
+        $renderer = $page->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $render = function (string $name) use ($renderer): string {
+            $block = new \core_block\output\block_contents(['class' => "block_{$name} block", 'data-block' => $name]);
+            $block->title = 'Title';
+            $block->content = 'Content';
+            $html = $renderer->block($block, 'content');
+            // The block of the caller stays as it is.
+            $this->assertSame("block_{$name} block", $block->attributes['class']);
+            return $html;
+        };
+
+        $this->assertStringContainsString('kenda-card kenda-card-small', $render('tags'));
+        $this->assertStringContainsString('kenda-card kenda-card-wide', $render('unknown'));
+    }
+}

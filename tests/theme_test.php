@@ -172,6 +172,7 @@ final class theme_test extends \advanced_testcase {
         $this->assert_css('/--kenda-primary:\s*#2563eb/', $css);
         $this->assert_css('/\.kenda-shell \.primary-navigation\s*{\s*display:\s*none/', $css);
         $this->assert_css('/\.kenda-item\[aria-current\][^{]*{\s*background-color:\s*var\(--kenda-primary-soft\)/', $css);
+        $this->assert_css('/:has\(\.kenda-show-all\)/', $css);
         $this->assert_css('/\.kenda-exam-bar\s*{\s*position:\s*fixed/', $css);
         $this->assert_css('/\.kenda-exam-panel:popover-open\s*{\s*position:\s*fixed/', $css);
         $this->assert_css('/\[data-kenda-text="?125"?\]\s*{\s*font-size:\s*125%/', $css);
@@ -187,6 +188,9 @@ final class theme_test extends \advanced_testcase {
         $start = strpos($css, ':where(:root)');
         $css = substr($css, $start, strpos($css, '}', strrpos($css, '.kenda-')) - $start);
         $css = preg_replace('~/\*.*?\*/~s', '', $css);
+        // Steps of an animation have no selector. Its name is what must not clash with others.
+        $css = preg_replace('/@keyframes kenda-[\w-]+\s*{(\s*[\d.%a-z, ]+{[^{}]*})*\s*}/', '', $css);
+        $this->assertStringNotContainsString('@keyframes', $css);
         preg_match_all('/[^{};]+(?={)/', $css, $matches);
         $selectors = array_filter(array_map('trim', $matches[0]), fn(string $selector) => $selector[0] !== '@');
 

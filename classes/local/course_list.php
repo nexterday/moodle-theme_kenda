@@ -72,6 +72,22 @@ class course_list {
     }
 
     /**
+     * Returns the courses in which the person learns, the last one that was visited first.
+     *
+     * @param bool $all Whether to add those that the person teaches.
+     * @return stdClass[]
+     */
+    public function get_studied(bool $all = false): array {
+        $courses = enrol_get_my_courses([], 'ul.timeaccess DESC');
+        if (!$all) {
+            $courses = array_filter($courses, fn(stdClass $course) => !$this->teaches($course));
+        }
+        // Databases do not agree where courses belong that were never visited.
+        usort($courses, fn(stdClass $a, stdClass $b) => ($b->lastaccessed ?? 0) <=> ($a->lastaccessed ?? 0));
+        return $courses;
+    }
+
+    /**
      * Tells whether the person teaches in any course.
      *
      * @return bool
@@ -91,7 +107,7 @@ class course_list {
      * @param stdClass $course The course.
      * @return bool
      */
-    private function teaches(stdClass $course): bool {
+    public function teaches(stdClass $course): bool {
         return has_any_capability(self::TEACHING, context_course::instance($course->id));
     }
 }

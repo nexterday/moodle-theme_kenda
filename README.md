@@ -2,12 +2,18 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.8.0, not ready for production.
+**Status:** development version 0.9.0, not ready for production.
 
-![Course page with the Kenda theme](docs/screenshots/course.png)
+![Dashboard with the next step](docs/screenshots/dashboard.png)
 
 ## What it does
 
+- **The next step first.** The dashboard starts with what comes next, the dates of the week, the courses with their progress and
+  the last feedback. If something is not open yet, it says what is missing.
+- **Where you are in a course.** One line shows the units, the steps that are done and the open one, and offers the next step as
+  soon as this one is finished. A short line of text says when a step or a unit is complete. Nobody is compared with others.
+- **Simple view.** For people who are new to online courses: the next step, and a few places that never move, which are home,
+  text size, listening and help. **Get help** writes to a teacher and names the page. Everything else is under **More**.
 - **One place to start from.** A slim rail on the left, or a bar at the bottom of a phone, leads to the dashboard, courses,
   dates and grades. Everything else in the main menu, plugins included, is under **More**.
 - **Spaces for what you do.** People who teach or manage the site can switch between learning, teaching and administration.
@@ -21,6 +27,8 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 - **Room for the work.** In the **focus view**, an activity has the whole window, with a slim bar that leads back. External
   tools, H5P and SCORM packages open in it by themselves; all other activities have a button. Going in and out never loads a
   tool again, and navigation that an activity adds as a block, such as the one of a quiz, stays within reach.
+- **Blocks as cards.** Small blocks of the dashboard stand next to each other, all others have the whole width. In activities,
+  a button with the number of blocks opens them.
 - **Your colours, few settings.** Choose a brand colour, an accent colour and how round the corners are.
 - **Quiet exams.** A quiz in Safe Exam Browser or in a full-screen window shows a bar with the name and the ID number of the
   student and the questions in full width. The quiz navigation opens with a button, the text can be larger, the remaining time
@@ -42,6 +50,8 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   so plugins look the way they were made. If the navigation of Kenda fails, the page shows the one of Boost.
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
 - **Nothing from outside.** No external fonts, scripts or services.
+
+![Course page with the line that shows the place](docs/screenshots/course.png)
 
 ![Quiz attempt in a full-screen window](docs/screenshots/exam.png)
 
@@ -70,11 +80,16 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Unneeded blocks | Blocks left out of the "Add a block" menu |
 | Focus view | For every activity: opens by itself, always or only with a large tool, has a button, or is off |
 | Clearer activities | Whether quizzes, assignments, forums, and things to read have the additions of Kenda |
+| Next step on the dashboard | Whether people who learn see it above the blocks |
+| Say when a step is done | The short line of text after a step or a unit |
+| Simple view | For everybody who learns on the site; off until you turn it on |
+| Small blocks | Blocks that share a row on the dashboard |
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
 Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
 without it. With it, the preset can also switch off the quiet time and the larger work area in exams, and the site chooses
-the entries of the navigation, a bar at the top instead of the rail, links of its own, pinned pages and an inbox.
+the entries of the navigation, a bar at the top instead of the rail, links of its own, pinned pages and an inbox. It can also
+give Simple view to the courses of some categories or to the members of some cohorts.
 
 The "My courses" page is switched off on new sites since Moodle 5.3. The course drawer works without it; its link to all
 courses then leads to the course categories.
@@ -84,17 +99,23 @@ Whether the login information and the language menu appear during an exam is dec
 
 ## Privacy
 
-Kenda stores these user preferences: the space that a person chose last, the size of the text in exams, whether the keyboard
-shortcuts are on, and how text looks for reading. Notes are kept in a database of the browser and never sent to the site, so
-they are not part of data exports or backups of the site. People who share a user account of a computer could find them with the
-tools of the browser. Listening only uses voices that work on the device itself. What students tick in the list for checking their work is not stored. Preferences for the
-drawers and the colour mode belong to Boost. The browser remembers until its tab is closed for which activities you left the
-focus view.
+Kenda stores these user preferences: the space that a person chose last, the size of the text for exams and Simple view,
+whether the keyboard shortcuts are on, and how text looks for reading. Notes are kept in a database of the browser and never
+sent to the site, so they are not part of data exports or backups of the site. People who share a user account of a computer
+could find them with the tools of the browser. Listening only uses voices that work on the device itself. A question that
+somebody writes under **Get help** is a message of Moodle and stays with the other messages. The browser remembers until its
+tab is closed how much of a course was done, to notice the next step. What students tick in the list for checking their work is
+not stored. Preferences for the drawers and the colour mode belong to Boost. The browser remembers until its tab is closed for
+which activities you left the focus view.
 
 ## Limitations
 
 - Images with places to drop something keep their size when the text gets larger. Boxes for dragged words get the new size on
   the next page of the exam.
+- The next step and the progress need completion tracking in the course. Without it, the line only says which activity is open.
+- What is locked for a person and hidden completely by the teacher is not counted before it opens.
+- Simple view does not apply to people in courses that they teach, to pages for administration, or while a page is edited. They can
+  open a preview under **More**.
 - Kenda does not decide who may take an exam. That is the job of Safe Exam Browser and the quiz settings.
 - Dark mode needs Moodle 5.3.
 - A plugin with a floating button at the bottom of the page can cover a part of the bar on phones. The menu button at the top
@@ -115,7 +136,7 @@ focus view.
 
 ## Roadmap
 
-- Cards for blocks on the dashboard
+- Other ways to lay out the course page
 
 ## Contributing and support
 

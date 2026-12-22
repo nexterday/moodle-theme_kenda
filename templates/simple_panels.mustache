@@ -1,0 +1,56 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/simple_panels
+
+    The panels of Simple view: size of the text, and help.
+
+    Context variables required for this template:
+    * sizes - The sizes of the text: value in percent, checked.
+
+    Example context (json):
+    {
+        "sizes": [{"value": 100, "checked": true}, {"value": 125, "checked": false}]
+    }
+}}
+<dialog class="kenda-panel d-print-none" id="kenda-panel-text" aria-labelledby="kenda-panel-text-title">
+    <div class="kenda-panel-head">
+        <h2 class="h5 m-0" id="kenda-panel-text-title">{{#str}}textsize, theme_kenda{{/str}}</h2>
+        <form method="dialog"><button type="submit" class="btn-close" aria-label="{{#str}}closebuttontitle{{/str}}"></button></form>
+    </div>
+    <div class="kenda-panel-body" role="radiogroup" aria-labelledby="kenda-panel-text-title" data-region="kenda-sizes">
+        {{#sizes}}
+            <label class="kenda-item">
+                <input type="radio" class="form-check-input m-0" name="kenda-size" value="{{value}}"{{#checked}} checked{{/checked}}>
+                <span class="kenda-size-{{value}}">{{#str}}percents, core, {{value}}{{/str}}</span>
+            </label>
+        {{/sizes}}
+    </div>
+</dialog>
+
+<dialog class="kenda-panel d-print-none" id="kenda-panel-help" aria-labelledby="kenda-panel-help-title">
+    <div class="kenda-panel-head">
+        <h2 class="h5 m-0" id="kenda-panel-help-title">{{#str}}gethelp, theme_kenda{{/str}}</h2>
+        <form method="dialog"><button type="submit" class="btn-close" aria-label="{{#str}}closebuttontitle{{/str}}"></button></form>
+    </div>
+    <div class="kenda-panel-body" data-region="kenda-panel-content"></div>
+</dialog>
+{{#js}}
+require(['theme_kenda/simple'], function(simple) {
+    simple.init();
+});
+{{/js}}

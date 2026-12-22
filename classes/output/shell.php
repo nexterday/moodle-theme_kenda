@@ -25,7 +25,9 @@ use theme_kenda\local\course_list;
 use theme_kenda\local\shell_builder;
 use theme_kenda\local\shell_config;
 use theme_kenda\local\shell_item;
+use theme_kenda\local\simple_view;
 use theme_kenda\local\spaces;
+use theme_kenda\local\text_size;
 
 /**
  * The navigation around a page.
@@ -43,6 +45,15 @@ class shell implements renderable, templatable {
 
     /** @var int Number of entries in the bar at the top, next to "More". */
     private const TOP_ITEMS = 4;
+
+    /** @var shell_config What the navigation looks like and what is in it. */
+    public readonly shell_config $config;
+
+    /** @var bool Whether this is Simple view. */
+    public readonly bool $simple;
+
+    /** @var bool Whether this is a preview of Simple view. */
+    public readonly bool $preview;
 
     /** @var string[] The spaces that are offered. */
     private readonly array $spaces;
@@ -69,12 +80,15 @@ class shell implements renderable, templatable {
     public function __construct(
         /** @var moodle_page The page. */
         private readonly moodle_page $page,
-        /** @var shell_config What the navigation looks like and what is in it. */
-        public readonly shell_config $config,
+        shell_config $config,
         spaces $spaces = new spaces(),
     ) {
         $this->spaces = $spaces->get_available($page, $config->spaces);
-        $this->space = $this->spaces ? $spaces->get_current($this->spaces) : '';
+        $this->simple = simple_view::is_active($page, $config, $this->spaces);
+        $this->preview = $this->simple && simple_view::is_preview($config, $this->spaces);
+        $this->config = $this->simple ? $config->for_simple_view() : $config;
+        // Simple view is about learning, also in the preview of somebody who teaches.
+        $this->space = $this->simple ? 'learning' : ($this->spaces ? $spaces->get_current($this->spaces) : '');
 
         $menu = (new primary_menu($page))->get_items($page->get_renderer('core'));
         $this->dashboard = $this->find_replaced_dashboard($menu);
@@ -83,8 +97,13 @@ class shell implements renderable, templatable {
             // Visitors, and spaces without entries of their own.
             $items = array_slice($menu, 0, self::BAR_ITEMS);
         }
-        $this->items = $items;
-        $this->more = array_values(array_filter($menu, fn(shell_item $item) => !$this->contains($items, $item)));
+        $more = array_values(array_filter($menu, fn(shell_item $item) => !$this->contains($items, $item)));
+        // The few places of Simple view come first, and nothing gets lost.
+        $this->items = $this->simple ? $this->get_simple_items() : $items;
+        $this->more = $this->simple ? array_values(array_filter(
+            [...$items, ...$this->get_course_items(), ...$more],
+            fn(shell_item $item) => !$this->contains($this->items, $item),
+        )) : $more;
     }
 
     /**
@@ -137,7 +156,17 @@ class shell implements renderable, templatable {
      * @return string[]
      */
     public function get_body_classes(): array {
-        return ['kenda-shell', $this->config->variant === shell_config::TOP ? 'kenda-shell-top' : 'kenda-shell-rail'];
+        $classes = ['kenda-shell', $this->config->variant === shell_config::TOP ? 'kenda-shell-top' : 'kenda-shell-rail'];
+        return $this->simple ? [...$classes, 'kenda-simple'] : $classes;
+    }
+
+    /**
+     * Tells whether the person can look at Simple view in a preview.
+     *
+     * @return bool
+     */
+    public function can_preview(): bool {
+        return simple_view::can_preview($this->config, $this->spaces);
     }
 
     /**
@@ -169,7 +198,14 @@ class shell implements renderable, templatable {
             'more' => array_map($export, $this->more),
             'hasmore' => (bool) $this->more,
             'spaces' => $this->export_spaces($output),
-            'hasspaces' => count($this->spaces) > 1,
+            'hasspaces' => count($this->spaces) > 1 && !$this->simple,
+            'simple' => $this->simple,
+            'sizes' => array_map(fn(int $size) => [
+                'value' => $size,
+                'checked' => $size === text_size::get_current(),
+            ], $this->simple ? text_size::SIZES : []),
+            'previewurl' => $this->can_preview() && !$this->simple
+                ? (new moodle_url('/theme/kenda/simple.php'))->out(false) : '',
             'spaceurl' => (new moodle_url('/theme/kenda/space.php'))->out(false),
             'sesskey' => sesskey(),
             'coursestitle' => $this->config->terms['courses'],
@@ -182,6 +218,65 @@ class shell implements renderable, templatable {
             'courseid' => (int) $this->page->course->id === (int) SITEID ? 0 : (int) $this->page->course->id,
             'contextid' => \context_system::instance()->id,
         ];
+    }
+
+    /**
+     * Returns the few places of Simple view.
+     *
+     * @return shell_item[]
+     */
+    private function get_simple_items(): array {
+        $course = $this->page->course;
+        $address = $this->page->has_set_url() ? new moodle_url($this->page->url) : new moodle_url('/');
+        $address->remove_params('sesskey');
+        $title = $this->page->cm?->get_formatted_name() ?? ($this->page->heading ?: $this->page->title);
+        return [
+            new shell_item('home', get_string('home'), $this->get_start_url('learning'), 'i/home'),
+            new shell_item('text', get_string('textsize', 'theme_kenda'), null, 'e/styleparagraph', false, [
+                'data-kenda-panel' => 'text',
+            ]),
+            new shell_item('listen', get_string('readaloud', 'theme_kenda'), null, 'i/messagecontentaudio', false, [
+                'data-action' => 'kenda-listen',
+                'aria-pressed' => 'false',
+                'hidden' => 'hidden',
+            ]),
+            new shell_item('help', get_string('gethelp', 'theme_kenda'), null, 'e/help', false, [
+                'data-kenda-panel' => 'help',
+                'data-contextid' => (string) ((int) $course->id === (int) SITEID
+                    ? \context_system::instance()->id : \context_course::instance($course->id)->id),
+                'data-title' => html_entity_decode(strip_tags((string) $title), ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+                'data-address' => $address->out(false),
+            ]),
+        ];
+    }
+
+    /**
+     * Returns the tabs of a course, which Simple view does not show above the page.
+     *
+     * @return shell_item[]
+     */
+    private function get_course_items(): array {
+        if (!$this->hides_tabs()) {
+            return [];
+        }
+        $items = [];
+        foreach ($this->page->secondarynav->children as $node) {
+            $action = $node->action instanceof \core\output\action_link ? $node->action->url : $node->action;
+            if ($node->display && $action instanceof moodle_url) {
+                $items[] = new shell_item("course{$node->key}", $node->get_content(), $action);
+            }
+        }
+        return $items;
+    }
+
+    /**
+     * Tells whether the tabs of the page are in the list "More". Those of activities stay where they are.
+     *
+     * @return bool
+     */
+    public function hides_tabs(): bool {
+        return $this->simple && !$this->page->cm && (int) $this->page->course->id !== (int) SITEID
+            && $this->page->has_secondary_navigation() && $this->page->secondarynav;
     }
 
     /**

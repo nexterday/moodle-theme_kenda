@@ -1,0 +1,186 @@
+// The dashboard: the next step, the lists below it, and the blocks as cards.
+
+$kenda-row-height: 3.75rem !default;
+$kenda-home-title: 2.25rem !default;
+$kenda-home-gap: 1.5rem !default;
+
+.kenda-home {
+    display: grid;
+    gap: $kenda-home-gap;
+    margin-block-end: 2rem;
+    color: var(--kenda-text);
+}
+
+.kenda-hero {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    padding: 1.5rem;
+    background-color: var(--kenda-primary-soft);
+    border-radius: var(--kenda-radius);
+
+    p {
+        margin: 0;
+    }
+}
+
+.kenda-hero-place {
+    font-weight: 600;
+}
+
+.kenda-hero-step {
+    margin-inline-start: 0.75rem;
+    font-weight: 400;
+}
+
+.kenda-hero-title {
+    margin: 0;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.kenda-hero-button {
+    min-width: 9rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.5rem;
+    font-weight: 600;
+}
+
+.kenda-hero-units {
+    width: 100%;
+    padding-block-start: 0.75rem;
+
+    .kenda-ticks {
+        height: 0.875rem;
+    }
+
+    .kenda-tick {
+        height: 0.5rem;
+    }
+
+    .kenda-tick-here {
+        height: 100%;
+    }
+
+    // On the soft colour, the usual grey is hard to read.
+    .kenda-line-done,
+    .kenda-unit-link {
+        color: var(--kenda-text);
+    }
+}
+
+// The lists are loaded after the page. They keep the same height with and without entries, so nothing moves.
+.kenda-home-main {
+    display: grid;
+    align-content: start;
+    gap: $kenda-home-gap;
+}
+
+.kenda-home-lists {
+    display: grid;
+    align-content: start;
+    gap: $kenda-home-gap 2.5rem;
+    min-height: 2 * $kenda-home-title + 4 * $kenda-row-height + $kenda-home-gap;
+
+    h2 {
+        height: $kenda-home-title;
+        margin: 0;
+    }
+}
+
+.kenda-home-dates {
+    min-height: $kenda-home-title + 3 * $kenda-row-height;
+}
+
+@include media-breakpoint-up(md) {
+    // In line with the heading and the blocks.
+    .kenda-home {
+        margin-inline: 0.9375rem;
+    }
+
+    .kenda-home-lists {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.kenda-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: $kenda-row-height;
+    margin: 0;
+    padding-inline: 0.5rem;
+    border-block-start: 1px solid var(--kenda-border);
+    color: var(--kenda-text);
+    text-decoration: none;
+
+    &:focus-visible {
+        outline: 3px solid var(--bs-link-color);
+        outline-offset: -3px;
+    }
+}
+
+a.kenda-row:hover {
+    background-color: var(--kenda-primary-soft);
+}
+
+.kenda-row-lead {
+    flex: 0 0 6.5rem;
+    font-weight: 600;
+}
+
+.kenda-row-name {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    .kenda-meter {
+        margin-block-start: 0.375rem;
+    }
+}
+
+.kenda-row-note {
+    display: block;
+    overflow: hidden;
+    color: var(--kenda-text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-overflow: ellipsis;
+}
+
+.kenda-row-value {
+    font-weight: 600;
+}
+
+.kenda-card {
+    border-radius: var(--kenda-radius);
+}
+
+// Blocks of the dashboard next to each other. While it is edited, they stay below each other, which is easier to sort.
+// The targets of the links that skip a block are between them. They have no width, so they must not cost a gap or a row.
+@include media-breakpoint-up(md) {
+    .kenda-workspace.pagelayout-mydashboard:not(.editing) #block-region-content {
+        display: flex;
+        flex-wrap: wrap;
+        margin-inline: -0.5rem;
+
+        > .kenda-card {
+            flex: 0 0 calc(100% - 1rem);
+            min-width: 0;
+            margin-inline: 0.5rem;
+        }
+
+        > .kenda-card-small {
+            flex-basis: calc(50% - 1rem);
+        }
+    }
+}
+
+// Activities have a button with a text for the drawer with the blocks, so the one without is not needed.
+.kenda-workspace:has(.kenda-widgets):not(.kenda-stage) .drawer-toggles .drawer-right-toggle {
+    display: none;
+}

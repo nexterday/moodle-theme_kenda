@@ -57,14 +57,16 @@ export const isTaken = (event) => event.defaultPrevented || !!event.target.close
  *
  * @param {HTMLDialogElement} panel The panel.
  * @param {HTMLElement} opener The link that opened it.
- * @param {String} name courses or peek.
+ * @param {String} name courses, help or peek.
  */
 const load = async(panel, opener, name) => {
     const content = panel.querySelector(SELECTORS.content);
-    const contextId = name === 'peek' ? opener.dataset.contextid : siteContextId;
-    const args = name === 'peek'
-        ? {cmid: opener.dataset.cmid || 0}
-        : {teaching: panel.dataset.teaching, peek: panel.dataset.peek};
+    const contextId = opener.dataset.contextid || siteContextId;
+    const args = {
+        courses: {teaching: panel.dataset.teaching, peek: panel.dataset.peek},
+        help: {title: opener.dataset.title, address: opener.dataset.address},
+        peek: {cmid: opener.dataset.cmid || 0},
+    }[name];
     const key = `${contextId}-${args.cmid || 0}`;
     if (panel.dataset.loaded === key) {
         return;
@@ -82,7 +84,7 @@ const load = async(panel, opener, name) => {
         }
     } catch (error) {
         delete panel.dataset.loaded;
-        window.location.assign(opener.href);
+        window.location.assign(opener.href || opener.dataset.address);
     }
     pending.resolve();
 };

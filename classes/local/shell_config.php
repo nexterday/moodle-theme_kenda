@@ -58,6 +58,12 @@ final class shell_config {
     /** @var string[] How activities open in the focus view: values of stage_modes by module name. */
     public readonly array $stagemodes;
 
+    /** @var bool Whether people who learn get Simple view. */
+    public readonly bool $simple;
+
+    /** @var bool Whether Simple view is used anywhere, so that people who teach or manage can look at it. */
+    public readonly bool $simplepreview;
+
     /**
      * Creates the navigation. Everything that is left out gets a default.
      *
@@ -69,6 +75,8 @@ final class shell_config {
      * @param shell_item[] $pins Pages that the person pinned.
      * @param shell_item[] $tools Buttons that act on the page.
      * @param string[] $stagemodes How activities open in the focus view: values of stage_modes by module name.
+     * @param bool $simple Whether people who learn get Simple view.
+     * @param bool $simplepreview Whether Simple view is used anywhere, so that people who teach or manage can look at it.
      */
     public function __construct(
         string $variant = self::RAIL,
@@ -79,6 +87,8 @@ final class shell_config {
         array $pins = [],
         array $tools = [],
         array $stagemodes = stage_modes::DEFAULTS,
+        bool $simple = false,
+        bool $simplepreview = false,
     ) {
         $this->variant = $variant === self::TOP ? self::TOP : self::RAIL;
         $this->items = $items;
@@ -88,5 +98,27 @@ final class shell_config {
         $this->pins = $pins;
         $this->tools = $tools;
         $this->stagemodes = $stagemodes;
+        $this->simple = $simple;
+        $this->simplepreview = $simplepreview;
+    }
+
+    /**
+     * Returns the navigation with the parts that Simple view has.
+     *
+     * @return self
+     */
+    public function for_simple_view(): self {
+        return new self(
+            self::RAIL,
+            $this->items,
+            $this->spaces,
+            ['commandpalette' => false] + $this->features,
+            $this->terms,
+            $this->pins,
+            $this->tools,
+            $this->stagemodes,
+            $this->simple,
+            $this->simplepreview,
+        );
     }
 }

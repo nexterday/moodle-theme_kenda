@@ -26,6 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 use theme_kenda\local\setting_stage_modes;
+use theme_kenda\local\small_blocks;
 use theme_kenda\local\studios;
 use theme_kenda\local\tokens;
 
@@ -90,6 +91,26 @@ if ($ADMIN->fulltree) {
         PARAM_TEXT,
     ));
 
+    $settings->add($page);
+
+    $page = new admin_settingpage('theme_kenda_learning', get_string('learningsettings', 'theme_kenda'));
+    foreach (['home' => 1, 'celebrate' => 1, 'simpleview' => 0] as $name => $default) {
+        $page->add(new admin_setting_configcheckbox(
+            "theme_kenda/{$name}",
+            get_string($name, 'theme_kenda'),
+            get_string("{$name}_desc", 'theme_kenda'),
+            $default,
+        ));
+    }
+    $page->add(new admin_setting_configtextarea(
+        'theme_kenda/smallblocks',
+        get_string('smallblocks', 'theme_kenda'),
+        get_string('smallblocks_desc', 'theme_kenda'),
+        small_blocks::DEFAULTS,
+        PARAM_TEXT,
+        60,
+        4,
+    ));
     $settings->add($page);
 
     $page = new admin_settingpage('theme_kenda_stage', get_string('stage', 'theme_kenda'));

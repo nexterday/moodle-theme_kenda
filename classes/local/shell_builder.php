@@ -53,7 +53,7 @@ class shell_builder {
      */
     private function get_default(moodle_page $page): shell_config {
         if (!isloggedin() || isguestuser()) {
-            return new shell_config();
+            return new shell_config(simple: simple_view::is_site_default());
         }
 
         $courses = new shell_item('courses', get_string('mycourses'), course_list::get_url(), 'i/course', true);
@@ -75,7 +75,7 @@ class shell_builder {
             'learning' => [$dashboard, $courses, $calendar, $grades],
             'teaching' => [$courses, $calendar, $grades],
             'admin' => $this->get_admin_items($page),
-        ]);
+        ], simple: simple_view::is_site_default());
     }
 
     /**

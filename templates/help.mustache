@@ -1,0 +1,70 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/help
+
+    Ways to get help. Nothing is sent before the person presses the button.
+
+    Context variables required for this template:
+    * teachers, hasteachers, several, teacher - People to write to: id, name.
+    * title, address - The page, as text.
+    * course - The course, optional: name as HTML, url.
+    * supporturl - Page to write to the support of the site, empty if there is none.
+
+    Example context (json):
+    {
+        "teachers": [{"id": 4, "name": "Terry Teacher"}],
+        "hasteachers": true,
+        "several": false,
+        "teacher": {"id": 4, "name": "Terry Teacher"},
+        "title": "Draw a cell",
+        "address": "https://example.com/mod/assign/view.php?id=4",
+        "course": {"name": "Biology", "url": "https://example.com/course/view.php?id=2"},
+        "supporturl": "https://example.com/user/contactsitesupport.php"
+    }
+}}
+{{#hasteachers}}
+    <form data-region="kenda-help" data-title="{{title}}" data-address="{{address}}">
+        <h3 class="h6">{{#str}}helpwrite, theme_kenda{{/str}}</h3>
+        {{#several}}
+            <label class="form-label" for="kenda-help-to">{{#str}}helpto, theme_kenda{{/str}}</label>
+            <select class="form-select mb-3" id="kenda-help-to" name="to">
+                {{#teachers}}<option value="{{id}}">{{name}}</option>{{/teachers}}
+            </select>
+        {{/several}}
+        {{^several}}
+            {{#teacher}}
+                <p>{{#str}}helptoone, theme_kenda, {{name}}{{/str}}</p>
+                <input type="hidden" name="to" value="{{id}}">
+            {{/teacher}}
+        {{/several}}
+        <label class="form-label" for="kenda-help-text">{{#str}}helptext, theme_kenda{{/str}}</label>
+        <textarea class="form-control" id="kenda-help-text" name="text" rows="4" maxlength="2000"></textarea>
+        <p class="form-text">{{#str}}helppage, theme_kenda, {{title}}{{/str}}</p>
+        <button type="submit" class="btn btn-primary kenda-hero-button">{{#str}}helpsend, theme_kenda{{/str}}</button>
+        <p class="mt-3" role="status" data-region="kenda-help-status"></p>
+    </form>
+{{/hasteachers}}
+{{^hasteachers}}<p>{{#str}}helpnobody, theme_kenda{{/str}}</p>{{/hasteachers}}
+<ul class="kenda-list">
+    {{#course}}
+        <li><a class="kenda-item" href="{{url}}">{{#str}}helpcourse, theme_kenda, {{{name}}}{{/str}}</a></li>
+    {{/course}}
+    {{#supporturl}}
+        <li><a class="kenda-item" href="{{supporturl}}">{{#str}}helpsupport, theme_kenda{{/str}}</a></li>
+    {{/supporturl}}
+</ul>

@@ -1,0 +1,113 @@
+// Simple view: a few fixed places, larger targets, and the steps as a list.
+
+.kenda-item[hidden],
+.kenda-list > li:has(> .kenda-item[hidden]) {
+    display: none;
+}
+
+.kenda-simple {
+    .kenda-rail .kenda-item {
+        min-height: 4.5rem;
+        font-size: 0.875rem;
+    }
+
+    .kenda-rail .kenda-item-icon {
+        font-size: 1.5rem;
+    }
+
+    .btn-primary {
+        &.kenda-hero-button {
+            min-height: 3.25rem;
+            font-size: 1.125rem;
+        }
+    }
+}
+
+// The rest of the dashboard is there after a press on the button. Without scripts, it is always there.
+.jsenabled.kenda-simple:not(.kenda-simple-all):has(.kenda-show-all) #block-region-content {
+    display: none;
+}
+
+.kenda-show-all {
+    justify-self: start;
+    min-height: 2.75rem;
+}
+
+.kenda-pathsteps {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.kenda-pathstep {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    min-height: 3.5rem;
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--kenda-border);
+    border-radius: var(--kenda-radius-sm);
+    color: var(--kenda-text);
+    text-decoration: none;
+
+    &:focus-visible {
+        outline: 3px solid var(--bs-link-color);
+        outline-offset: 2px;
+    }
+}
+
+a.kenda-pathstep:hover {
+    background-color: var(--kenda-primary-soft);
+}
+
+.kenda-pathstep-now {
+    background-color: var(--kenda-primary-soft);
+    border-color: var(--kenda-primary);
+}
+
+.kenda-pathstep-name {
+    flex: 1 1 12rem;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.kenda-pathstep-type {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.kenda-pathstep-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 600;
+
+    .icon {
+        margin: 0;
+    }
+}
+
+.kenda-pathstep-reason {
+    flex: 1 1 100%;
+}
+
+@each $size in (100, 110, 125, 150) {
+    .kenda-size-#{$size} {
+        font-size: 1rem * $size * 0.01;
+    }
+}
+
+.kenda-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-end: 1rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--kenda-primary-soft);
+    border-radius: var(--kenda-radius-sm);
+    color: var(--kenda-text);
+}

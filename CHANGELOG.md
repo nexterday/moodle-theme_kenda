@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0
+
+- The dashboard starts with the next step for people who learn, then the dates of the week, the courses with their progress and the
+  last feedback. Courses in which everything open is done say what the next step waits for.
+- Courses, activities and the grades in a course have a line with the units, the steps and the place of the person. As soon as an
+  activity is done, it offers the next one. During an attempt of a quiz it is not there.
+- A short line of text when a step or a unit is complete. It respects reduced motion and can be switched off.
+- **Simple view** for people who learn, off until the site turns it on: next step, few fixed places, text size, listening
+  and **Get help** with a message to a teacher. People who teach or manage can open a preview.
+- Blocks are cards. Small ones share a row on the dashboard, the setting **Small blocks** says which. Activities have a button
+  with the number of blocks for their drawer.
+- `shell_config` has the options `simple` and `simplepreview` for plugins, and pages have a class for their kind, such as
+  `kenda-pattern-list`.
+
 ## 0.8.0
 
 - Pages and books have a bar with an outline or the chapters, the time for reading, and choices for the text: letters, size, space

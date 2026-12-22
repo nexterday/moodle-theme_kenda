@@ -25,5 +25,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+if ($OUTPUT instanceof \theme_kenda\output\core_renderer) {
+    $OUTPUT->prepare_page();
+}
+
 // Boost builds the page: its regions, ids and drawers are what plugins rely on, and they differ between Moodle versions.
 require($CFG->dirroot . '/theme/boost/layout/drawers.php');

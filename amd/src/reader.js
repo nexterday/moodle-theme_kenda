@@ -28,6 +28,7 @@ import Pending from 'core/pending';
 import {getString} from 'core/str';
 import {setUserPreference} from 'core_user/repository';
 import {countWords, getBlocks, getHeadings, getRoot} from 'theme_kenda/reader_text';
+import {createUtterance, getLanguage, getVoices, isSupported} from 'theme_kenda/voices';
 
 const SELECTORS = {
     bar: '[data-region="kenda-reader"]',
@@ -236,23 +237,6 @@ const changeComfort = async(input) => {
 };
 
 /**
- * Returns the voices on this device that speak the language of the text. Others would send the text to a service.
- *
- * @param {String} language The language.
- * @returns {SpeechSynthesisVoice[]}
- */
-const getVoices = (language) => window.speechSynthesis.getVoices().filter((voice) => voice.localService
-    && voice.lang.toLowerCase().split(/[-_]/)[0] === language.toLowerCase().split(/[-_]/)[0]);
-
-/**
- * Returns the language of an element.
- *
- * @param {HTMLElement} element The element.
- * @returns {String}
- */
-const getLanguage = (element) => element.closest('[lang]')?.lang || 'en';
-
-/**
  * Shows whether the text is read aloud.
  *
  * @param {Boolean} active Whether it is.
@@ -290,15 +274,12 @@ const speak = (index, id) => {
         return;
     }
     const {element, text} = blocks[index];
-    const utterance = new SpeechSynthesisUtterance(text.replace(/\s+/g, ' ').trim());
-    utterance.lang = getLanguage(element);
-    const voices = getVoices(utterance.lang);
-    if (!voices.length) {
+    const utterance = createUtterance(element, text);
+    if (!utterance) {
         // A quotation in a language that this device does not speak.
         speak(index + 1, id);
         return;
     }
-    utterance.voice = voices.find((voice) => voice.default) ?? voices[0];
     utterance.addEventListener('end', () => speak(index + 1, id));
     utterance.addEventListener('error', () => {
         if (id === speech) {
@@ -332,7 +313,7 @@ const startListening = () => {
  * Offers to listen, if this device has a voice for the text.
  */
 const setupListening = () => {
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    if (!isSupported()) {
         return;
     }
     const button = bar.querySelector(SELECTORS.listen);
