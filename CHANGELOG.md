@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.10.0
+
+- Three layouts for the start of a course page: **Units**, **Playlist** and **Board**. The setting **Layout of the course page** is for
+  the site, and every course can choose its own. The choice is part of backups. The page of the course format follows below.
+- **Add to the course**: a window that finds activities by name and puts them in a chosen place. The key / opens it in the content of
+  the course.
+- Showing, hiding, indenting and moving activities and sections shows at once, and the last change can be undone. If the site does
+  not accept a change, the page goes back to how it was.
+- The bar for changing several activities has the button **Completion**.
+- Keyboard shortcuts for building a course, off until a person turns them on.
+- An empty course says how to start: add something, copy from another course, or choose the format.
+- Long forms start with the sections that are open. All others are behind **More settings**.
+- The search offers what a person can do, the activities opened last, and people to write to.
+- What an activity is waiting for looks like a label.
+- `shell_config` has the option `courselayout` and the features `courseline`, `coursenext` and `quickadd` for plugins.
+
 ## 0.9.0
 
 - The dashboard starts with the next step for people who learn, then the dates of the week, the courses with their progress and the

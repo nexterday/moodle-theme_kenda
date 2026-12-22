@@ -216,6 +216,7 @@ class shell implements renderable, templatable {
             'searchurl' => (new moodle_url('/course/search.php'))->out(false),
             'search' => isloggedin(),
             'courseid' => (int) $this->page->course->id === (int) SITEID ? 0 : (int) $this->page->course->id,
+            'cmid' => (int) ($this->page->cm->id ?? 0),
             'contextid' => \context_system::instance()->id,
         ];
     }

@@ -20,6 +20,7 @@ use core_block\output\block_contents;
 use theme_kenda\local\page_pattern;
 use theme_kenda\local\shell_config;
 use theme_kenda\local\small_blocks;
+use theme_kenda\local\studios;
 use theme_kenda\local\text_size;
 
 /**
@@ -46,6 +47,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
     /** @var reader|null|false The help for reading, false as long as nobody asked for it. */
     private reader|null|false $reader = false;
 
+    /** @var course_start|null|false The start of a course page, false as long as nobody asked for it. */
+    private course_start|null|false $coursestart = false;
+
     /** @var int Number of blocks in the drawer. */
     private int $blockcount = 0;
 
@@ -59,6 +63,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
             if ($shell->hides_tabs()) {
                 $this->page->set_secondary_navigation(false);
             }
+        }
+        if ($shell && page_pattern::get($this->page) === 'form' && studios::is_enabled(studios::FORM)) {
+            $this->page->requires->js_call_amd('theme_kenda/form', 'init');
         }
     }
 
@@ -180,8 +187,13 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 'url' => (new \core\url('/theme/kenda/simple.php'))->out(false),
                 'sesskey' => sesskey(),
             ]) : '', '');
-        return $notice . $header . $this->render_enhancement(function (): string {
-            $line = course_line::create($this->page);
+        return $notice . $header . $this->render_enhancement(function (shell $shell): string {
+            if (!$shell->config->features['courseline']) {
+                return '';
+            }
+            // The start of a course says the next step in larger letters.
+            $hasnext = $shell->config->features['coursenext'] && !$this->get_course_start($shell);
+            $line = course_line::create($this->page, $hasnext);
             return $line ? $this->render_from_template('theme_kenda/course_line', $line->export_for_template($this)) : '';
         }, '');
     }
@@ -230,7 +242,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
-     * Returns what comes before the content, with the next step on the dashboard and the bar of the reader.
+     * Returns what comes before the content: the next step on the dashboard, the start of a course, and the bar of the reader.
      *
      * @param bool $onlyifnotcalledbefore Whether to return it only once.
      * @return string
@@ -239,6 +251,14 @@ class core_renderer extends \theme_boost\output\core_renderer {
         $home = $this->render_enhancement(function (shell $shell): string {
             $home = home::create($this->page, $shell);
             return $home ? $this->render_from_template('theme_kenda/home', $home->export_for_template($this)) : '';
+        }, '');
+        $home .= $this->render_enhancement(function (shell $shell): string {
+            $tools = course_tools::create($this->page, $shell);
+            return $tools ? $this->render_from_template('theme_kenda/course_tools', $tools->export_for_template($this)) : '';
+        }, '');
+        $home .= $this->render_enhancement(function (shell $shell): string {
+            $start = $this->get_course_start($shell);
+            return $start ? $this->render_from_template('theme_kenda/course_start', $start->export_for_template($this)) : '';
         }, '');
         return parent::course_content_header($onlyifnotcalledbefore) . $home . $this->render_reader(
             fn(reader $reader) => $this->render_from_template('theme_kenda/reader', $reader->export_for_template($this)),
@@ -307,6 +327,21 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $this->stage = stage::create($this->page, $shell);
         }
         return $this->stage;
+    }
+
+    /**
+     * Returns the start of a course page.
+     *
+     * @param shell $shell The navigation around the page.
+     * @return course_start|null Null if the page does not have one.
+     */
+    private function get_course_start(shell $shell): ?course_start {
+        if ($this->coursestart === false) {
+            // If this fails, it is not tried again.
+            $this->coursestart = null;
+            $this->coursestart = course_start::create($this->page, $shell);
+        }
+        return $this->coursestart;
     }
 
     /**

@@ -18,6 +18,7 @@ namespace theme_kenda;
 
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
+use theme_kenda\local\course_layout;
 
 /**
  * Tests for the upgrade steps.
@@ -30,13 +31,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversFunction('xmldb_theme_kenda_upgrade')]
 final class upgrade_test extends \advanced_testcase {
     /**
-     * Sites with additions get the reader, sites without any stay without.
+     * Sites with additions get the new ones, sites without any stay without.
      *
      * @param string|null $before The setting before, null if it was never saved.
      * @param string|false $after The setting after.
      */
     #[DataProvider('studios_provider')]
-    public function test_reader_is_added(?string $before, string|false $after): void {
+    public function test_additions(?string $before, string|false $after): void {
         global $CFG;
 
         require_once("{$CFG->libdir}/upgradelib.php");
@@ -50,17 +51,38 @@ final class upgrade_test extends \advanced_testcase {
     }
 
     /**
+     * The table for the layouts of courses is created once.
+     */
+    public function test_table(): void {
+        global $CFG, $DB;
+
+        require_once("{$CFG->libdir}/upgradelib.php");
+        require_once("{$CFG->dirroot}/theme/kenda/db/upgrade.php");
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        course_layout::set_choice((int) $course->id, course_layout::BOARD);
+        set_config('version', 2026122208, 'theme_kenda');
+
+        $this->assertTrue(xmldb_theme_kenda_upgrade(2026122208));
+        $this->assertSame(course_layout::BOARD, course_layout::get_choice((int) $course->id));
+        $this->assertSame([], $DB->get_manager()->check_database_schema(
+            $DB->get_manager()->get_install_xml_schema(),
+            ['extratables' => false],
+        )['theme_kenda_courses'] ?? []);
+    }
+
+    /**
      * Settings before and after the upgrade.
      *
      * @return array[]
      */
     public static function studios_provider(): array {
         return [
-            'everything' => ['quiz,assign,forum', 'quiz,assign,forum,reader'],
-            'one' => ['forum', 'forum,reader'],
+            'everything' => ['quiz,assign,forum', 'quiz,assign,forum,reader,course,form'],
+            'one' => ['forum', 'forum,reader,course,form'],
             'nothing' => ['', ''],
             'never saved' => [null, false],
-            'done already' => ['quiz,reader', 'quiz,reader'],
+            'reader already' => ['quiz,reader', 'quiz,reader,course,form'],
         ];
     }
 }

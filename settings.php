@@ -25,6 +25,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+use theme_kenda\local\course_layout;
 use theme_kenda\local\setting_stage_modes;
 use theme_kenda\local\small_blocks;
 use theme_kenda\local\studios;
@@ -102,6 +103,13 @@ if ($ADMIN->fulltree) {
             $default,
         ));
     }
+    $page->add(new admin_setting_configselect(
+        'theme_kenda/courselayout',
+        get_string('courselayout', 'theme_kenda'),
+        get_string('courselayout_desc', 'theme_kenda'),
+        '',
+        ['' => get_string('courselayoutdefault', 'theme_kenda')] + course_layout::get_names(),
+    ));
     $page->add(new admin_setting_configtextarea(
         'theme_kenda/smallblocks',
         get_string('smallblocks', 'theme_kenda'),

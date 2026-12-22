@@ -2,6 +2,18 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.10.0
+
+- New table `theme_kenda_courses` for the layout that a course chose.
+- The theme alone does not change how courses start. With `local_kenda`, courses get the layout of the preset. Choose **Course format
+  only** under **Layout of the course page** to keep them as they are.
+- The help for building courses and the shorter forms are switched on for sites that use at least one of the **Clearer activities**.
+  Switch them off there.
+- The course page wraps some functions of the course editor of Moodle, such as `cmMove` and `cmHide`. The original functions still make
+  every change. A course format that brings its own keeps them if it adds them before the state of the course is ready.
+- Behat tests that open closed sections of a form have to use "I expand all fieldsets", or press **More settings** first.
+- Behat tests that look for the name of an activity on a course page may find it in the layout as well.
+
 ## 0.9.0
 
 - The next step on the dashboard is on. Switch it off under **Learning** in the settings of the theme if a block or plugin already

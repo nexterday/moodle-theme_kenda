@@ -1,0 +1,229 @@
+// The course page: its start in one of the layouts, and the tools for people who build it. Also the settings of activities.
+
+.kenda-start {
+    display: grid;
+    gap: 1.5rem;
+    margin-block-end: 1rem;
+    color: var(--kenda-text);
+}
+
+.kenda-start-units,
+.kenda-start-list {
+    min-width: 0;
+}
+
+.kenda-start-unit {
+    border-block-end: 1px solid var(--kenda-border);
+
+    &:first-child {
+        border-block-start: 1px solid var(--kenda-border);
+    }
+}
+
+.kenda-start-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin: 0;
+    padding: 0.75rem 0.5rem;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+summary.kenda-start-head {
+    // The browser only draws its arrow for list items.
+    &::before {
+        flex: 0 0 auto;
+        width: 0.5rem;
+        height: 0.5rem;
+        align-self: center;
+        border-block-end: 2px solid currentcolor;
+        border-inline-end: 2px solid currentcolor;
+        content: "";
+        rotate: -45deg;
+    }
+
+    &:dir(rtl)::before {
+        rotate: 45deg;
+    }
+
+    &:hover {
+        background-color: var(--kenda-primary-soft);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--bs-link-color);
+        outline-offset: -3px;
+    }
+}
+
+.kenda-start-unit[open] > .kenda-start-head::before {
+    rotate: 45deg;
+}
+
+.kenda-start-name {
+    flex: 1 1 0;
+    min-width: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.kenda-start-done {
+    color: var(--kenda-text-muted);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.kenda-start-more {
+    display: inline-block;
+    padding: 0.5rem;
+}
+
+.kenda-start-rest {
+    margin: 0.5rem 0 0;
+    font-size: 1.25rem;
+}
+
+.kenda-start-columns {
+    display: grid;
+    grid-auto-columns: minmax(13rem, 1fr);
+    grid-auto-flow: column;
+    gap: 1rem;
+    overflow-x: auto;
+}
+
+.kenda-start-column {
+    min-width: 0;
+    padding: 0.25rem 0.5rem 0.5rem;
+    border: 1px solid var(--kenda-border);
+    border-radius: var(--kenda-radius);
+}
+
+.kenda-start-list,
+.kenda-start-columns {
+    &:focus-visible {
+        outline: 3px solid var(--bs-link-color);
+        outline-offset: 2px;
+    }
+}
+
+// The list beside the next step scrolls on its own, so that both stay in sight.
+@include media-breakpoint-up(lg) {
+    .kenda-start-playlist:not(.kenda-start-open) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+        .kenda-hero {
+            align-content: center;
+            min-height: 20rem;
+        }
+
+        .kenda-start-list {
+            max-height: 28rem;
+            overflow-y: auto;
+        }
+
+        .kenda-start-rest {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+// Tools for building a course.
+.kenda-empty {
+    margin-block-end: 1rem;
+}
+
+.kenda-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.kenda-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-block-end: 1rem;
+}
+
+.kenda-insert-where {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-block-end: 1px solid var(--kenda-border);
+
+    > label {
+        margin: 0;
+    }
+
+    > :last-child {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+}
+
+.kenda-undo {
+    position: fixed;
+    inset-block-end: 5.5rem;
+    inset-inline: 1rem;
+    z-index: $zindex-sticky + 1;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.kenda-undo-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 40rem;
+    padding: 0.5rem 1rem;
+    background-color: var(--kenda-surface);
+    border: 1px solid var(--kenda-border);
+    border-radius: var(--kenda-radius);
+    box-shadow: $box-shadow;
+    color: var(--kenda-text);
+    pointer-events: auto;
+}
+
+.kenda-undo-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.kenda-chosen {
+    outline: 3px solid var(--bs-link-color);
+    outline-offset: 2px;
+}
+
+// Why something is not open yet reads as one label.
+.kenda-workspace .availability-excerpt {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    background-color: var(--kenda-primary-soft);
+    border-radius: 1rem;
+    color: var(--kenda-text);
+}
+
+// Long forms.
+.kenda-form-later {
+    display: none;
+}
+
+.kenda-form-more {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    margin-block: 1rem;
+}
+
+.kenda-form-names {
+    margin: 0;
+    color: var(--kenda-text-muted);
+    font-size: 0.875rem;
+}

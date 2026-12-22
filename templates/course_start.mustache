@@ -1,0 +1,121 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/course_start
+
+    The start of a course page: the step to go on with, and all steps in units, in a list or on a board.
+
+    Context variables required for this template:
+        * hero - The step to go on with, null if nobody keeps track of the progress. The place in the course and what is done are
+          empty if the line above the page says it.
+        * syllabus, playlist, board - Which layout it is.
+        * units - The units with name as HTML, url, done, steps, more (whether steps are missing here) and open.
+        * columns - The columns of the board, like units. The url is empty if a column is not a unit.
+
+    Example context (json):
+    {
+        "hero": {
+            "title": "Draw a cell",
+            "text": "Assignment",
+            "reason": "",
+            "place": "Unit 1 of 3: Cells",
+            "done": "1 of 5 done",
+            "url": "https://example.com/mod/assign/view.php?id=4",
+            "button": "Continue"
+        },
+        "syllabus": true,
+        "playlist": false,
+        "board": false,
+        "units": [
+            {
+                "name": "Cells",
+                "url": "https://example.com/course/section.php?id=2",
+                "done": "1 of 2 done",
+                "steps": [
+                    {
+                        "name": "Draw a cell",
+                        "type": "Assignment",
+                        "url": "https://example.com/mod/assign/view.php?id=4",
+                        "state": "now",
+                        "label": "Now",
+                        "icon": "",
+                        "reason": "",
+                        "now": true
+                    }
+                ],
+                "count": 1,
+                "more": false,
+                "hassteps": true,
+                "open": true
+            }
+        ],
+        "columns": []
+    }
+}}
+<div class="kenda-start{{#syllabus}} kenda-start-syllabus{{/syllabus}}{{#playlist}} kenda-start-playlist{{/playlist}}{{!
+    }}{{#board}} kenda-start-board{{/board}}{{^hero}} kenda-start-open{{/hero}}">
+    {{#hero}}
+        <section class="kenda-hero" aria-labelledby="kenda-start-title-{{uniqid}}">
+            {{#done}}<p class="kenda-hero-place">{{place}}<span class="kenda-hero-step">{{done}}</span></p>{{/done}}
+            <h2 class="kenda-hero-title" id="kenda-start-title-{{uniqid}}">{{{title}}}</h2>
+            {{#text}}<p>{{{text}}}</p>{{/text}}
+            {{#reason}}<div>{{{reason}}}</div>{{/reason}}
+            {{#url}}<a class="btn btn-primary kenda-hero-button" href="{{url}}">{{button}}</a>{{/url}}
+        </section>
+    {{/hero}}
+    {{#syllabus}}
+        <section class="kenda-start-units" aria-label="{{#str}}courseunits, theme_kenda{{/str}}">
+            {{#units}}
+                <details class="kenda-start-unit"{{#open}} open{{/open}}>
+                    <summary class="kenda-start-head">
+                        <span class="kenda-start-name">{{{name}}}</span>
+                        {{#done}}<span class="kenda-start-done">{{done}}</span>{{/done}}
+                    </summary>
+                    {{#hassteps}}{{> theme_kenda/path_steps }}{{/hassteps}}
+                    {{#more}}<a class="kenda-start-more" href="{{url}}">{{#str}}pathallsteps, theme_kenda{{/str}}</a>{{/more}}
+                </details>
+            {{/units}}
+        </section>
+    {{/syllabus}}
+    {{#playlist}}
+        <section class="kenda-start-list" aria-label="{{#str}}courseunits, theme_kenda{{/str}}" tabindex="0">
+            {{#units}}
+                <h3 class="kenda-start-head">
+                    <span class="kenda-start-name">{{{name}}}</span>
+                    {{#done}}<span class="kenda-start-done">{{done}}</span>{{/done}}
+                </h3>
+                {{#hassteps}}{{> theme_kenda/path_steps }}{{/hassteps}}
+                {{#more}}<a class="kenda-start-more" href="{{url}}">{{#str}}pathallsteps, theme_kenda{{/str}}</a>{{/more}}
+            {{/units}}
+        </section>
+    {{/playlist}}
+    {{#board}}
+        <div class="kenda-start-columns" role="group" aria-label="{{#str}}courselayout_kanban_sprint, theme_kenda{{/str}}" tabindex="0">
+            {{#columns}}
+                <section class="kenda-start-column">
+                    <h3 class="kenda-start-head">
+                        <span class="kenda-start-name">{{{name}}}</span>
+                        <span class="kenda-start-done">{{#str}}unitsteps, theme_kenda, {{count}}{{/str}}</span>
+                    </h3>
+                    {{#hassteps}}{{> theme_kenda/path_steps }}{{/hassteps}}
+                    {{#more}}{{#url}}<a class="kenda-start-more" href="{{url}}">{{#str}}pathallsteps, theme_kenda{{/str}}</a>{{/url}}{{/more}}
+                </section>
+            {{/columns}}
+        </div>
+    {{/board}}
+    <h2 class="kenda-start-rest">{{#str}}coursecontent, theme_kenda{{/str}}</h2>
+</div>

@@ -17,7 +17,7 @@
  * The search of the navigation.
  *
  * It finds what is on the page right away, such as entries of the navigation, tabs and the menu of the person, and asks the
- * site for courses, activities and pages of the administration.
+ * site for actions, courses, activities, people and pages of the administration.
  *
  * @module     theme_kenda/palette
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -29,6 +29,7 @@ import Fragment from 'core/fragment';
 import Pending from 'core/pending';
 import {getStrings} from 'core/str';
 import Templates from 'core/templates';
+import {getOptions, handleFieldKey, updateOptions} from 'theme_kenda/listbox';
 import {isTaken} from 'theme_kenda/shell';
 
 const SELECTORS = {
@@ -40,10 +41,10 @@ const SELECTORS = {
     key: '[data-region="kenda-palette-key"]',
     opener: '[data-kenda-panel="palette"]',
     option: '.kenda-palette-option',
-    selected: '.kenda-palette-option[aria-selected="true"]',
     // The bar at the bottom and the panel "More" have everything between them, on every size of the window.
     navigation: '.kenda-bar .kenda-item:not([data-kenda-panel="more"]), #kenda-panel-more .kenda-item:not([aria-current="true"])',
     tabs: '.secondary-navigation a[href]',
+    editing: '.editmode-switch-form input[name="setmode"]',
     account: '[data-region="usermenu"] a.dropdown-item[href]',
     label: '.kenda-item-label',
     icon: '.kenda-item-icon',
@@ -51,6 +52,7 @@ const SELECTORS = {
 
 const STRINGS = [
     'palettego', 'palettepage', 'paletteaccount', 'palettecount', 'palettenothing', 'palettefailed',
+    'paletteediton', 'paletteeditoff',
 ];
 
 // Shortest text for the site, and how long to wait for the next letter in milliseconds.
@@ -102,6 +104,7 @@ const collect = (selector, group) => [...document.querySelectorAll(selector)]
  * Reads the page. Plugins and other scripts may have changed it since the last time.
  */
 const readPage = () => {
+    const editing = document.querySelector(SELECTORS.editing);
     const seen = new Set();
     entries = [
         ...collect(SELECTORS.navigation, 'palettego'),
@@ -111,6 +114,11 @@ const readPage = () => {
         const key = `${text} ${url}`;
         return !seen.has(key) && seen.add(key);
     });
+    if (editing && !editing.disabled) {
+        // The switch itself only says "Edit mode".
+        const string = editing.checked ? 'paletteeditoff' : 'paletteediton';
+        entries.push({element: editing, group: 'palettepage', string, text: '', label: '', icon: '', url: ''});
+    }
 };
 
 /**
@@ -126,42 +134,16 @@ const findHere = (query, strings) => {
         label: strings[group],
         items: entries
             // The number starts with 1, because templates skip 0.
-            .map((entry, index) => ({...entry, entry: index + 1}))
+            .map((entry, index) => ({
+                ...entry,
+                entry: index + 1,
+                text: entry.string ? strings[entry.string] : entry.text,
+                label: entry.string ? escape(strings[entry.string]) : entry.label,
+            }))
             .filter((entry) => entry.group === group && (words.length > 0 || group === 'palettego'))
             .filter((entry) => words.every((word) => entry.text.toLocaleLowerCase().includes(word)))
             .map(({label, icon, url, entry}) => ({label, icon, url, entry})),
     })).filter((group) => group.items.length > 0);
-};
-
-/**
- * Selects a result. The focus stays in the field.
- *
- * @param {HTMLElement|undefined} option The result.
- */
-const select = (option) => {
-    panel.querySelectorAll(SELECTORS.selected).forEach((other) => other.setAttribute('aria-selected', 'false'));
-    if (option) {
-        option.setAttribute('aria-selected', 'true');
-        field.setAttribute('aria-activedescendant', option.id);
-        option.scrollIntoView({block: 'nearest'});
-    } else {
-        field.removeAttribute('aria-activedescendant');
-    }
-};
-
-/**
- * Prepares the results after a part of them has changed. The first one is selected if there is no other.
- */
-const updateOptions = () => {
-    const options = [...panel.querySelectorAll(SELECTORS.option)];
-    options.forEach((option, index) => {
-        option.id = `kenda-palette-option-${index}`;
-        option.setAttribute('role', 'option');
-    });
-    // The others have to say that they are not selected.
-    const selected = panel.querySelector(SELECTORS.selected) ?? options[0];
-    options.forEach((option) => option.setAttribute('aria-selected', 'false'));
-    select(selected);
 };
 
 /**
@@ -172,17 +154,19 @@ const updateOptions = () => {
  * @returns {Promise<Boolean>} Whether this is still what the person looks for.
  */
 const findOnSite = async(query, number) => {
-    await new Promise((resolve) => setTimeout(resolve, DELAY));
+    if (query !== '') {
+        await new Promise((resolve) => setTimeout(resolve, DELAY));
+    }
     if (number !== latest) {
         return false;
     }
-    const args = {query, courseid: panel.dataset.courseid};
+    const args = {query, courseid: panel.dataset.courseid, cmid: panel.dataset.activity};
     const html = await Promise.resolve(Fragment.loadFragment('theme_kenda', 'palette', siteContextId, args));
     if (number !== latest) {
         return false;
     }
     panel.querySelector(SELECTORS.found).innerHTML = html;
-    updateOptions();
+    updateOptions(panel, field);
     return true;
 };
 
@@ -204,13 +188,13 @@ const search = async() => {
             // Results for another text must not be opened by mistake.
             panel.querySelector(SELECTORS.found).innerHTML = '';
             panel.querySelector(SELECTORS.here).innerHTML = html;
-            updateOptions();
-            if (panel.dataset.search === '1' && query.length >= MIN_LENGTH) {
+            updateOptions(panel, field);
+            if (panel.dataset.search === '1' && (query === '' || query.length >= MIN_LENGTH)) {
                 isCurrent = await findOnSite(query, number);
             }
         }
         if (isCurrent) {
-            const count = panel.querySelectorAll(SELECTORS.option).length;
+            const count = getOptions(panel).length;
             status.textContent = count ? strings.palettecount.replace('{count}', count) : strings.palettenothing;
         }
     } catch (error) {
@@ -219,29 +203,6 @@ const search = async() => {
         }
     }
     pending.resolve();
-};
-
-/**
- * Handles the keyboard in the field.
- *
- * @param {KeyboardEvent} event The event.
- */
-const handleFieldKey = (event) => {
-    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-        return;
-    }
-    const options = [...panel.querySelectorAll(SELECTORS.option)];
-    const index = options.findIndex((option) => option.matches(SELECTORS.selected));
-    if (event.key === 'ArrowDown') {
-        select(options[(index + 1) % options.length]);
-    } else if (event.key === 'ArrowUp') {
-        select(options[(Math.max(index, 0) - 1 + options.length) % options.length]);
-    } else if (event.key === 'Enter') {
-        options[index]?.click();
-    } else {
-        return;
-    }
-    event.preventDefault();
 };
 
 /**
@@ -318,7 +279,7 @@ export const init = (contextId) => {
     });
     panel.addEventListener('click', handleClick);
     field.addEventListener('input', search);
-    field.addEventListener('keydown', handleFieldKey);
+    field.addEventListener('keydown', (event) => handleFieldKey(panel, field, event));
     document.addEventListener('keydown', handleShortcut);
 
     document.querySelectorAll(SELECTORS.key).forEach((key) => {

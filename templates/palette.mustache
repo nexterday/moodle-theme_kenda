@@ -22,17 +22,19 @@
     Context variables required for this template:
     * search - Whether to ask the site as well. Visitors only search the entries of the page.
     * courseid - The course that is open, 0 for none.
+    * cmid - The activity that is open, 0 for none.
     * contextid - The context of the site.
 
     Example context (json):
     {
         "search": true,
         "courseid": 2,
+        "cmid": 0,
         "contextid": 1
     }
 }}
 <dialog class="kenda-panel kenda-palette d-print-none" id="kenda-panel-palette" aria-label="{{#str}}palette, theme_kenda{{/str}}"{{!
-    }} data-search="{{#search}}1{{/search}}{{^search}}0{{/search}}" data-courseid="{{courseid}}">
+    }} data-search="{{#search}}1{{/search}}{{^search}}0{{/search}}" data-courseid="{{courseid}}" data-activity="{{cmid}}">
     <div class="kenda-panel-head">
         <input type="text" class="form-control form-control-lg" id="kenda-palette-field" role="combobox" autofocus{{!
             }} autocomplete="off" spellcheck="false" maxlength="100" aria-expanded="true" aria-autocomplete="list"{{!

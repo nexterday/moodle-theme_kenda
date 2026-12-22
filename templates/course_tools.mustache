@@ -1,0 +1,117 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/course_tools
+
+    Tools for people who build a course: a window for adding something, the last change with undo, and help with an empty course.
+
+    Context variables required for this template:
+        * editing - Whether the course is being edited.
+        * quickadd - Whether there is the window for adding something.
+        * courseid, contextid - The course.
+        * completionurl - The page for the completion of several activities, empty if the course does not track it.
+        * keys - The list of keyboard shortcuts, see theme_kenda/keys.
+        * empty - Whether the course has no content yet.
+        * addurl, importurl, settingsurl - What to start with. An address is empty if the person may not do it.
+
+    Example context (json):
+    {
+        "editing": true,
+        "quickadd": true,
+        "courseid": 2,
+        "contextid": 15,
+        "completionurl": "https://example.com/course/editbulkcompletion.php?id=2",
+        "keys": {"page": "course", "turnpages": true, "on": false, "keys": [{"key": "/", "what": "Add something"}]},
+        "empty": true,
+        "addurl": "https://example.com/course/view.php?id=2&edit=1#kenda-add",
+        "importurl": "https://example.com/backup/import.php?id=2",
+        "settingsurl": "https://example.com/course/edit.php?id=2"
+    }
+}}
+{{#empty}}
+    <section class="kenda-hero kenda-empty d-print-none" aria-labelledby="kenda-empty-{{uniqid}}">
+        <h2 class="kenda-hero-title" id="kenda-empty-{{uniqid}}">{{#str}}buildempty, theme_kenda{{/str}}</h2>
+        <p>{{#str}}buildempty_desc, theme_kenda{{/str}}</p>
+        <div class="kenda-empty-actions">
+            <a class="btn btn-primary kenda-hero-button" href="{{addurl}}"{{#quickadd}} data-kenda-panel="insert"{{/quickadd}}>{{!
+                }}{{#str}}actionadd, theme_kenda{{/str}}</a>
+            {{#importurl}}<a class="btn btn-link" href="{{importurl}}">{{#str}}buildimport, theme_kenda{{/str}}</a>{{/importurl}}
+            {{#settingsurl}}<a class="btn btn-link" href="{{settingsurl}}">{{#str}}buildsettings, theme_kenda{{/str}}</a>{{/settingsurl}}
+        </div>
+    </section>
+{{/empty}}
+{{#editing}}
+    <div class="kenda-tools d-print-none">
+        {{#quickadd}}
+            <button type="button" class="btn btn-outline-secondary" data-kenda-panel="insert" aria-haspopup="dialog">{{!
+                }}{{#str}}insert, theme_kenda{{/str}} <kbd class="kenda-palette-key" aria-hidden="true">/</kbd></button>
+        {{/quickadd}}
+        {{#keys}}{{> theme_kenda/keys }}{{/keys}}
+    </div>
+    {{#quickadd}}
+        <dialog class="kenda-panel kenda-palette d-print-none" id="kenda-panel-insert" data-contextid="{{contextid}}"{{!
+            }} aria-label="{{#str}}insert, theme_kenda{{/str}}">
+            <div class="kenda-panel-head">
+                <input type="text" class="form-control form-control-lg" id="kenda-insert-field" role="combobox" autofocus{{!
+                    }} autocomplete="off" spellcheck="false" maxlength="100" aria-expanded="true" aria-autocomplete="list"{{!
+                    }} aria-controls="kenda-insert-list" aria-label="{{#str}}insertfield, theme_kenda{{/str}}"{{!
+                    }} placeholder="{{#str}}insertfield, theme_kenda{{/str}}">
+                <form method="dialog"><button type="submit" class="btn-close" aria-label="{{#str}}closebuttontitle{{/str}}"></button></form>
+            </div>
+            <div class="kenda-insert-where">
+                <label for="kenda-insert-place">{{#str}}insertplace, theme_kenda{{/str}}</label>
+                <select class="form-select" id="kenda-insert-place"></select>
+            </div>
+            <div class="kenda-panel-body" id="kenda-insert-list" role="listbox" aria-label="{{#str}}insert, theme_kenda{{/str}}">
+                <div data-region="kenda-insert-list"></div>
+                <div data-region="kenda-insert-structure"></div>
+            </div>
+            <p class="kenda-palette-status" role="status" data-region="kenda-insert-status"></p>
+        </dialog>
+    {{/quickadd}}
+    {{#completionurl}}
+        <template data-region="kenda-bulk-completion">
+            <li class="nav-item">
+                <button type="button" class="btn py-0 d-flex flex-column disabled" tabindex="-1" data-bulk="cm" data-for="bulkaction">
+                    <span class="bulkaction-icon w-100 ps-2">{{#pix}}i/completion-auto-enabled{{/pix}}</span>
+                    <span class="bulkaction-name">{{#str}}buildcompletion, theme_kenda{{/str}}</span>
+                </button>
+            </li>
+        </template>
+    {{/completionurl}}
+    <div class="kenda-undo d-print-none">
+        <div role="status" data-region="kenda-undo-status">
+            <div class="kenda-undo-bar" data-region="kenda-undo" hidden>
+                <span class="kenda-undo-text" data-region="kenda-undo-text"></span>
+                <button type="button" class="btn btn-link" data-action="kenda-undo">{{#str}}undo, theme_kenda{{/str}}</button>
+                <button type="button" class="btn-close" data-action="kenda-undo-close" aria-label="{{#str}}undoclose, theme_kenda{{/str}}"></button>
+            </div>
+        </div>
+    </div>
+    {{#js}}
+    require(['theme_kenda/course_edit'], function(edit) {
+        edit.init('{{{completionurl}}}');
+    });
+    {{/js}}
+    {{#quickadd}}
+        {{#js}}
+        require(['theme_kenda/insert'], function(insert) {
+            insert.init();
+        });
+        {{/js}}
+    {{/quickadd}}
+{{/editing}}

@@ -259,4 +259,66 @@ class behat_theme_kenda extends behat_base {
             throw new ExpectationException('The elements are not next to each other', $this->getSession());
         }
     }
+
+    /**
+     * Lets every change of the course page fail from now on.
+     *
+     * @Given the site refuses changes on the course page
+     */
+    public function the_site_refuses_changes_on_the_course_page(): void {
+        $this->execute_script(<<<'JS'
+            // Older versions of Moodle ask with jQuery, newer ones without it.
+            const change = (url) => String(url).includes('core_courseformat_update_course')
+                ? M.cfg.wwwroot + '/theme/kenda/pix/screenshot.png' : url;
+            const original = window.fetch;
+            window.fetch = (request, options) => original.call(window, change(request), options);
+            require(['jquery'], ($) => $.ajaxPrefilter((options) => {
+                options.url = change(options.url);
+            }));
+        JS);
+        $this->wait_for_pending_js();
+    }
+
+    /**
+     * Presses a command of an activity and looks at the page before the site can answer.
+     *
+     * @When hiding the activity :name shows before the site has answered
+     * @param string $name Name of the activity.
+     */
+    public function hiding_the_activity_shows_at_once(string $name): void {
+        $name = json_encode($name);
+        $this->wait_for_pending_js();
+        $shown = $this->evaluate_script(<<<JS
+            return (() => {
+                const activity = [...document.querySelectorAll('.course-content [data-for="cmitem"]')]
+                    .find((item) => item.textContent.includes({$name}));
+                activity.querySelector('[data-action="cmHide"]').click();
+                return activity.querySelector('.activity-item').classList.contains('hiddenactivity');
+            })();
+        JS);
+        if (!$shown) {
+            throw new ExpectationException('The page waits for the site', $this->getSession());
+        }
+        $this->wait_for_pending_js();
+    }
+
+    /**
+     * Checks the order of the activities of a section.
+     *
+     * @Then the activities of section :number should be :names
+     * @param int $number Number of the section.
+     * @param string $names The names, separated by a comma.
+     */
+    public function the_activities_of_section_should_be(int $number, string $names): void {
+        $this->spin(function () use ($number, $names): bool {
+            $found = $this->evaluate_script(<<<JS
+                return [...document.querySelectorAll('.course-content [data-for="section"][data-number="{$number}"] .activityname')]
+                    .map((name) => (name.querySelector('.instancename')?.firstChild ?? name).textContent.trim()).join(', ');
+            JS);
+            if ($found !== $names) {
+                throw new ExpectationException("The activities are: {$found}", $this->getSession());
+            }
+            return true;
+        });
+    }
 }

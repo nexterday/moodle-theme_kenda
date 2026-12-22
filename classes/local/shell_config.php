@@ -32,7 +32,14 @@ final class shell_config {
     public const TOP = 'top_mega_bar';
 
     /** @var bool[] Parts that can be switched off, with their defaults. */
-    public const FEATURES = ['breadcrumbs' => true, 'commandpalette' => true, 'peek' => true];
+    public const FEATURES = [
+        'breadcrumbs' => true,
+        'commandpalette' => true,
+        'courseline' => true,
+        'coursenext' => true,
+        'peek' => true,
+        'quickadd' => true,
+    ];
 
     /** @var string RAIL or TOP. */
     public readonly string $variant;
@@ -64,6 +71,9 @@ final class shell_config {
     /** @var bool Whether Simple view is used anywhere, so that people who teach or manage can look at it. */
     public readonly bool $simplepreview;
 
+    /** @var string How the pages of courses start that did not choose it themselves, one of the constants of course_layout. */
+    public readonly string $courselayout;
+
     /**
      * Creates the navigation. Everything that is left out gets a default.
      *
@@ -77,6 +87,7 @@ final class shell_config {
      * @param string[] $stagemodes How activities open in the focus view: values of stage_modes by module name.
      * @param bool $simple Whether people who learn get Simple view.
      * @param bool $simplepreview Whether Simple view is used anywhere, so that people who teach or manage can look at it.
+     * @param string $courselayout How the pages of courses start, one of the constants of course_layout.
      */
     public function __construct(
         string $variant = self::RAIL,
@@ -89,6 +100,7 @@ final class shell_config {
         array $stagemodes = stage_modes::DEFAULTS,
         bool $simple = false,
         bool $simplepreview = false,
+        string $courselayout = course_layout::PLAIN,
     ) {
         $this->variant = $variant === self::TOP ? self::TOP : self::RAIL;
         $this->items = $items;
@@ -100,6 +112,7 @@ final class shell_config {
         $this->stagemodes = $stagemodes;
         $this->simple = $simple;
         $this->simplepreview = $simplepreview;
+        $this->courselayout = $courselayout;
     }
 
     /**
@@ -119,6 +132,7 @@ final class shell_config {
             $this->stagemodes,
             $this->simple,
             $this->simplepreview,
+            $this->courselayout,
         );
     }
 }

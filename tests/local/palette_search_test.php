@@ -29,6 +29,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[CoversClass(palette_search::class)]
+#[CoversClass(palette_actions::class)]
+#[CoversClass(palette_people::class)]
+#[CoversClass(palette_recent::class)]
 #[CoversClass(admin_search::class)]
 final class palette_search_test extends \advanced_testcase {
     #[\Override]
@@ -77,6 +80,98 @@ final class palette_search_test extends \advanced_testcase {
         // People who may not enter the course do not hear about its activities.
         $this->setUser($generator->create_user());
         $this->assertSame([], $this->find('cells', (int) $course->id));
+    }
+
+    /**
+     * The search offers what the person can do in the course that is open.
+     */
+    public function test_actions(): void {
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $generator->create_module('assign', ['course' => $course->id, 'name' => 'Lab report']);
+        $student = $generator->create_and_enrol($course, 'student');
+        $assistant = $generator->create_and_enrol($course, 'teacher');
+        $teacher = $generator->create_and_enrol($course, 'editingteacher');
+        $id = (int) $course->id;
+
+        $this->setUser($teacher);
+        $this->assertSame(['Do' => ['Add an activity']], $this->find('add act', $id));
+        $this->assertSame(['Grade: Lab report'], $this->find('grade lab', $id)['Do']);
+        $this->assertSame(
+            ['Add an activity', 'Open the gradebook', 'Change the settings of this course', 'Write a message'],
+            $this->find('', $id)['Do'],
+        );
+        $this->assertSame(['Write a message'], $this->find('')['Do']);
+
+        $this->setUser($assistant);
+        $this->assertSame(['Open the gradebook', 'Write a message'], $this->find('', $id)['Do']);
+
+        $this->setUser($student);
+        $this->assertSame(['Write a message'], $this->find('', $id)['Do']);
+        $this->assertArrayNotHasKey('Do', $this->find('grade lab', $id));
+
+        set_config('messaging', 0);
+        $this->assertSame([], $this->find('', $id));
+        $this->setGuestUser();
+        set_config('messaging', 1);
+        $this->assertSame([], $this->find(''));
+    }
+
+    /**
+     * People are found as the messaging of Moodle allows it.
+     */
+    public function test_people(): void {
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $this->setUser($generator->create_and_enrol($course));
+        $mia = $generator->create_user(['firstname' => 'Mia', 'lastname' => 'Miller']);
+        $generator->enrol_user($mia->id, $course->id);
+        $generator->create_user(['firstname' => 'Mio', 'lastname' => 'Miller']);
+
+        $this->assertSame(['People' => ['Write to Mia Miller']], $this->find('miller'));
+        $this->assertSame([], $this->find('mi'));
+        $groups = (new palette_search('miller'))->get_groups();
+        $this->assertStringEndsWith("/message/index.php?id={$mia->id}", $groups[0]['items'][0]['url']);
+
+        set_config('messaging', 0);
+        $this->assertSame([], $this->find('miller'));
+    }
+
+    /**
+     * Without a text, the activities that were opened last are there, as long as they can still be opened.
+     */
+    public function test_recent(): void {
+        global $DB, $USER;
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['shortname' => 'BIO']);
+        $left = $generator->create_course();
+        $this->setUser($generator->create_and_enrol($course));
+        $create = function (\stdClass $course, string $name, int $time, int $visible = 1) use ($generator, $DB, $USER): int {
+            $cmid = (int) $generator->create_module('page', [
+                'course' => $course->id,
+                'name' => $name,
+                'visible' => $visible,
+            ])->cmid;
+            $DB->insert_record('block_recentlyaccesseditems', [
+                'userid' => $USER->id,
+                'courseid' => $course->id,
+                'cmid' => $cmid,
+                'timeaccess' => $time,
+            ]);
+            return $cmid;
+        };
+        $create($course, 'Older', 100);
+        $create($course, 'Newer', 200);
+        $create($course, 'Hidden', 300, 0);
+        $create($left, 'Elsewhere', 400);
+        $open = $create($course, 'Open now', 500);
+
+        $groups = (new palette_search('', (int) $course->id, $open))->get_groups();
+        $this->assertSame('Opened last', $groups[0]['label']);
+        $this->assertSame(['Newer', 'Older'], array_column($groups[0]['items'], 'label'));
+        $this->assertSame('BIO', $groups[0]['items'][0]['hint']);
+        $this->assertSame(['Open now', 'Newer', 'Older'], $this->find('')['Opened last']);
     }
 
     /**

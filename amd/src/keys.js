@@ -164,6 +164,18 @@ const PAGES = {
         arrowright: () => turnPage(true),
         arrowleft: () => turnPage(false),
     },
+    // The scripts of the course page add theirs.
+    course: {},
+};
+
+/**
+ * Adds keys to a page.
+ *
+ * @param {String} page The page.
+ * @param {Object} actions What the keys do. Each function returns whether it did something.
+ */
+export const addKeys = (page, actions) => {
+    Object.assign(PAGES[page], actions);
 };
 
 /**
@@ -180,7 +192,7 @@ const isBusy = () => {
  * Handles a key.
  *
  * @param {KeyboardEvent} event The event.
- * @param {String} page quiz, grader or book.
+ * @param {String} page quiz, grader, book or course.
  * @param {Object} actions What the keys do.
  */
 const handleKey = (event, page, actions) => {
@@ -207,13 +219,13 @@ const handleKey = (event, page, actions) => {
 /**
  * Starts the module.
  *
- * @param {String} page quiz, grader or book.
+ * @param {String} page quiz, grader, book or course.
  * @param {Boolean} turnPages Whether there are keys for the pages of a quiz.
  */
 export const init = (page, turnPages) => {
     const keys = document.querySelector(SELECTORS.keys);
     const toggle = keys.querySelector(SELECTORS.toggle);
-    const actions = {...PAGES[page]};
+    const actions = PAGES[page];
     if (!turnPages) {
         delete actions.n;
         delete actions.p;

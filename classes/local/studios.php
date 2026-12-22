@@ -17,7 +17,7 @@
 namespace theme_kenda\local;
 
 /**
- * Activities that Kenda shows in a clearer way.
+ * Activities and pages that Kenda shows in a clearer way.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -37,11 +37,17 @@ class studios {
     /** @var string Pages, books, files and links. */
     public const READER = 'reader';
 
+    /** @var string Building a course: adding from the keyboard, changes that show at once, undo. */
+    public const COURSE = 'course';
+
+    /** @var string Settings of activities and courses: the rest of a long form behind a button. */
+    public const FORM = 'form';
+
     /** @var string[] All of them. */
-    public const ALL = [self::QUIZ, self::ASSIGN, self::FORUM, self::READER];
+    public const ALL = [self::QUIZ, self::ASSIGN, self::FORUM, self::READER, self::COURSE, self::FORM];
 
     /**
-     * Tells whether an activity gets the additions of Kenda.
+     * Tells whether an activity or a page gets the additions of Kenda.
      *
      * @param string $studio One of the constants.
      * @return bool

@@ -39,16 +39,19 @@ class keys implements renderable, templatable {
     /** @var string Keys for the chapters of a book. */
     public const BOOK = 'book';
 
+    /** @var string Keys for building a course. */
+    public const COURSE = 'course';
+
     /**
      * Creates the list.
      *
-     * @param string $page QUIZ, GRADER or BOOK.
-     * @param bool $turnpages Whether there are keys for the previous and the next page of a quiz.
+     * @param string $page QUIZ, GRADER, BOOK or COURSE.
+     * @param bool $turnpages Whether there are keys for the previous and the next page of a quiz, or for adding to a course.
      */
     public function __construct(
-        /** @var string QUIZ, GRADER or BOOK. */
+        /** @var string QUIZ, GRADER, BOOK or COURSE. */
         private readonly string $page,
-        /** @var bool Whether there are keys for the previous and the next page of a quiz. */
+        /** @var bool Whether there are keys for the pages of a quiz, or for adding to a course. */
         private readonly bool $turnpages = true,
     ) {
     }
@@ -73,6 +76,16 @@ class keys implements renderable, templatable {
             self::BOOK => right_to_left()
                 ? ['←' => 'keysnextchapter', '→' => 'keyspreviouschapter']
                 : ['→' => 'keysnextchapter', '←' => 'keyspreviouschapter'],
+            self::COURSE => ($this->turnpages ? ['/' => 'keysadd'] : []) + [
+                'J' => 'keysnextitem',
+                'K' => 'keyspreviousitem',
+                'E' => 'keysedit',
+                'H' => 'keyshide',
+                'M' => 'keysmove',
+                'D' => 'keysduplicate',
+                'X' => 'keysselect',
+                'Z' => 'keysundo',
+            ],
         };
         return [
             'page' => $this->page,

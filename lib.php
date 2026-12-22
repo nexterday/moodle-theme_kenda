@@ -26,6 +26,7 @@
 use core\di;
 use core\hook\manager;
 use theme_kenda\hook\site_tokens;
+use theme_kenda\local\insert_list;
 use theme_kenda\local\palette_search;
 use theme_kenda\local\reading_comfort;
 use theme_kenda\local\shortcuts;
@@ -50,7 +51,7 @@ function theme_kenda_get_main_scss_content($theme) {
     require_once($CFG->dirroot . '/theme/boost/lib.php');
 
     $scss = theme_boost_get_main_scss_content($theme);
-    foreach (['tokens', 'shell', 'palette', 'stage', 'exam', 'studios', 'reader', 'path', 'home', 'simple'] as $file) {
+    foreach (['tokens', 'shell', 'palette', 'stage', 'exam', 'studios', 'reader', 'path', 'home', 'simple', 'course'] as $file) {
         $scss .= "\n" . file_get_contents(__DIR__ . "/scss/{$file}.scss");
     }
 
@@ -170,7 +171,7 @@ function theme_kenda_output_fragment_help(array $args): string {
 /**
  * Returns what the search of the navigation finds.
  *
- * @param array $args query, the text, and courseid, the course that is open.
+ * @param array $args query, the text, courseid, the course that is open, and cmid, the activity that is open.
  * @return string HTML.
  */
 function theme_kenda_output_fragment_palette(array $args): string {
@@ -179,6 +180,7 @@ function theme_kenda_output_fragment_palette(array $args): string {
     $search = new palette_search(
         clean_param($args['query'] ?? '', PARAM_RAW_TRIMMED),
         clean_param($args['courseid'] ?? 0, PARAM_INT),
+        clean_param($args['cmid'] ?? 0, PARAM_INT),
     );
     $groups = $search->get_groups();
     foreach ($groups as &$group) {
@@ -187,6 +189,26 @@ function theme_kenda_output_fragment_palette(array $args): string {
         }
     }
     return $OUTPUT->render_from_template('theme_kenda/palette_results', ['groups' => $groups]);
+}
+
+/**
+ * Returns what the person can add to a course.
+ *
+ * The web service has already checked that the person may enter the course.
+ *
+ * @param array $args context, the one of a course.
+ * @return string HTML.
+ */
+function theme_kenda_output_fragment_insert(array $args): string {
+    global $OUTPUT;
+
+    $context = $args['context'];
+    if (!$context instanceof context_course) {
+        throw new invalid_parameter_exception('Only courses have activities');
+    }
+    require_capability('moodle/course:manageactivities', $context);
+    $list = new insert_list(get_course($context->instanceid));
+    return $OUTPUT->render_from_template('theme_kenda/palette_results', ['groups' => $list->get_groups()]);
 }
 
 /**

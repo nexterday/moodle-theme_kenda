@@ -24,7 +24,7 @@ use moodle_url;
 use stdClass;
 
 /**
- * Finds activities, courses and pages of the site administration by their names.
+ * Finds actions, activities, courses, people and pages of the site administration by their names.
  *
  * Everything in the result is something that the current person may open.
  *
@@ -43,6 +43,12 @@ class palette_search {
     /** @var int Largest number of results of each kind. */
     public const LIMIT = 8;
 
+    /** @var int Largest number of people. */
+    private const MAX_PEOPLE = 5;
+
+    /** @var int Largest number of activities that were opened last. */
+    private const MAX_RECENT = 5;
+
     /** @var string The text, in lower case. */
     private readonly string $query;
 
@@ -54,11 +60,14 @@ class palette_search {
      *
      * @param string $query What the person typed.
      * @param int $courseid The course that is open, 0 for none.
+     * @param int $cmid The activity that is open, 0 for none.
      */
     public function __construct(
         string $query,
         /** @var int The course that is open. */
         private readonly int $courseid = 0,
+        /** @var int The activity that is open. */
+        private readonly int $cmid = 0,
     ) {
         $this->query = trim(core_text::substr(core_text::strtolower($query), 0, self::MAX_LENGTH));
         $this->words = preg_split('/\s+/u', $this->query, -1, PREG_SPLIT_NO_EMPTY) ?: [];
@@ -70,16 +79,56 @@ class palette_search {
      * @return array[] Groups with a label as plain text and items: label and hint as HTML, url and icon.
      */
     public function get_groups(): array {
+        if ($this->query === '') {
+            return $this->get_suggestions();
+        }
         if (core_text::strlen($this->query) < self::MIN_LENGTH) {
             return [];
         }
 
+        $actions = new palette_actions($this->get_course());
         $groups = [
+            ['label' => get_string('palettedo', 'theme_kenda'), 'items' => $actions->find($this->rank(...), self::LIMIT)],
             ['label' => get_string('paletteactivities', 'theme_kenda'), 'items' => $this->find_activities()],
             ['label' => get_string('courses'), 'items' => $this->find_courses()],
+            [
+                'label' => get_string('palettepeople', 'theme_kenda'),
+                'items' => (new palette_people())->find($this->query, self::MAX_PEOPLE),
+            ],
             ['label' => get_string('administrationsite'), 'items' => (new admin_search($this->rank(...)))->find(self::LIMIT)],
         ];
         return array_values(array_filter($groups, fn(array $group) => (bool) $group['items']));
+    }
+
+    /**
+     * Returns what the person may want before they type anything: the last activities, and what they can do here.
+     *
+     * @return array[]
+     */
+    private function get_suggestions(): array {
+        $groups = [
+            [
+                'label' => get_string('paletterecent', 'theme_kenda'),
+                'items' => (new palette_recent())->find(self::MAX_RECENT, $this->cmid),
+            ],
+            [
+                'label' => get_string('palettedo', 'theme_kenda'),
+                'items' => (new palette_actions($this->get_course()))->get_general(),
+            ],
+        ];
+        return array_values(array_filter($groups, fn(array $group) => (bool) $group['items']));
+    }
+
+    /**
+     * Returns the course that is open.
+     *
+     * @return stdClass|null Null if there is none, or if the person may not enter it.
+     */
+    private function get_course(): ?stdClass {
+        global $DB;
+
+        $course = $this->courseid ? $DB->get_record('course', ['id' => $this->courseid]) : false;
+        return $course && can_access_course($course, null, '', true) ? $course : null;
     }
 
     /**
@@ -109,10 +158,8 @@ class palette_search {
      * @return array[]
      */
     private function find_activities(): array {
-        global $DB;
-
-        $course = $this->courseid ? $DB->get_record('course', ['id' => $this->courseid]) : false;
-        if (!$course || !can_access_course($course, null, '', true)) {
+        $course = $this->get_course();
+        if (!$course) {
             return [];
         }
 

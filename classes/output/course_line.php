@@ -42,12 +42,15 @@ class course_line implements renderable, templatable {
      *
      * @param course_path $path The way through the course.
      * @param int $cmid The activity that is open, 0 for none.
+     * @param bool $hasnext Whether to offer the next step.
      */
     private function __construct(
         /** @var course_path The way through the course. */
         private readonly course_path $path,
         /** @var int The activity that is open. */
         private readonly int $cmid,
+        /** @var bool Whether to offer the next step. */
+        private readonly bool $hasnext = true,
     ) {
     }
 
@@ -55,9 +58,10 @@ class course_line implements renderable, templatable {
      * Creates the line of a page.
      *
      * @param moodle_page $page The page.
+     * @param bool $hasnext Whether to offer the next step.
      * @return self|null Null if the page is not about a step, or if there is nothing to show.
      */
-    public static function create(moodle_page $page): ?self {
+    public static function create(moodle_page $page, bool $hasnext = true): ?self {
         if (!self::has_place($page)) {
             return null;
         }
@@ -67,7 +71,7 @@ class course_line implements renderable, templatable {
         if (count($path->get_all_steps()) < 2 || (!$path->tracked && !$path->get_step($cmid))) {
             return null;
         }
-        return new self($path, $cmid);
+        return new self($path, $cmid, $hasnext);
     }
 
     /**
@@ -78,7 +82,7 @@ class course_line implements renderable, templatable {
      */
     public function export_for_template(renderer_base $output): array {
         $view = new path_view($this->path, $this->cmid);
-        $next = $this->get_next();
+        $next = $this->hasnext ? $this->get_next() : null;
         return [
             'place' => $view->get_place() ?: get_string('pathall', 'theme_kenda'),
             'done' => $view->get_done(),
