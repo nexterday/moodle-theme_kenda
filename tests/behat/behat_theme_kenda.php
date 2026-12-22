@@ -90,4 +90,14 @@ class behat_theme_kenda extends behat_base {
             throw new ExpectationException("Something changes the coordinates: {$found}", $this->getSession());
         }
     }
+
+    /**
+     * Changes the time that is left in the attempt, as the quiz does when a teacher extends it.
+     *
+     * @When the quiz has :seconds seconds left
+     * @param int $seconds The time.
+     */
+    public function the_quiz_has_seconds_left(int $seconds): void {
+        $this->execute_script("M.mod_quiz.timer.updateEndTime({$seconds});");
+    }
 }

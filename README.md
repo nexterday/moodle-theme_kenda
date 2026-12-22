@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.4.0, not ready for production.
+**Status:** development version 0.5.0, not ready for production.
 
 ![Course page with the Kenda theme](docs/screenshots/course.png)
 
@@ -20,7 +20,9 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   tool again, and navigation that an activity adds as a block, such as the one of a quiz, stays within reach.
 - **Your colours, few settings.** Choose a brand colour, an accent colour and how round the corners are.
 - **Quiet exams.** A quiz in Safe Exam Browser or in a full-screen window shows a bar with the name and the ID number of the
-  student, the questions and the quiz navigation. Nothing on the page leads out of the attempt.
+  student and the questions in full width. The quiz navigation opens with a button, the text can be larger, the remaining time
+  stays calm until it gets short, and questions with a drawing area can fill the window. Nothing of Kenda leads out of the
+  attempt.
 - **Friendly to plugins.** Standard pages keep the structure of Boost, and the rules of Kenda only address its own elements,
   so plugins look the way they were made. If the navigation of Kenda fails, the page shows the one of Boost.
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
@@ -55,8 +57,8 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
 Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
-without it. With it, the site also chooses the entries of the navigation, a bar at the top instead of the rail, links of its
-own and pinned pages.
+without it. With it, the preset can also switch off the quiet time and the larger work area in exams, and the site chooses
+the entries of the navigation, a bar at the top instead of the rail, links of its own and pinned pages.
 
 The "My courses" page is switched off on new sites since Moodle 5.3. The course drawer works without it; its link to all
 courses then leads to the course categories.
@@ -66,11 +68,14 @@ Whether the login information and the language menu appear during an exam is dec
 
 ## Privacy
 
-Kenda stores one user preference, the space that a person chose last. Preferences for the drawers and the colour mode belong
-to Boost. The browser remembers until its tab is closed for which activities you left the focus view.
+Kenda stores two user preferences: the space that a person chose last and the size of the text in exams. Preferences for the
+drawers and the colour mode belong to Boost. The browser remembers until its tab is closed for which activities you left the
+focus view.
 
 ## Limitations
 
+- Images with places to drop something keep their size when the text gets larger. Boxes for dragged words get the new size on
+  the next page of the exam.
 - Kenda does not decide who may take an exam. That is the job of Safe Exam Browser and the quiz settings.
 - Dark mode needs Moodle 5.3.
 - A plugin with a floating button at the bottom of the page can cover a part of the bar on phones. The menu button at the top
@@ -82,7 +87,6 @@ to Boost. The browser remembers until its tab is closed for which activities you
 
 ## Roadmap
 
-- Question overview, text size and canvas tools for exams
 - A command palette
 
 ## Contributing and support

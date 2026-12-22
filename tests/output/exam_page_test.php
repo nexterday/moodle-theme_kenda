@@ -20,6 +20,10 @@ use core\context\course as context_course;
 use core\url;
 use moodle_page;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use theme_kenda\hook\build_exam;
+use theme_kenda\local\exam_config;
+use theme_kenda\local\text_size;
 
 /**
  * Tests for the exam page and the renderer.
@@ -31,6 +35,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
  */
 #[CoversClass(exam_page::class)]
 #[CoversClass(core_renderer::class)]
+#[CoversClass(build_exam::class)]
+#[CoversClass(exam_config::class)]
+#[CoversClass(text_size::class)]
+#[CoversFunction('theme_kenda_user_preferences')]
 final class exam_page_test extends \advanced_testcase {
     /**
      * Prepares a page with this theme.
@@ -124,5 +132,64 @@ final class exam_page_test extends \advanced_testcase {
             $kenda = array_filter($found, fn($class) => str_starts_with($class, 'kenda'));
             $this->assertEqualsCanonicalizing($classes, $kenda, $layout);
         }
+    }
+
+    /**
+     * A plugin can switch parts of the page off, and one that fails does not get in the way of the exam.
+     */
+    public function test_options(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+
+        $this->redirectHook(build_exam::class, fn() => null);
+        $data = $this->export($user);
+        $this->assertTrue($data['calmtimer']);
+        $this->assertTrue($data['expandcanvas']);
+
+        $this->redirectHook(build_exam::class, fn(build_exam $hook) => $hook->set_config(new exam_config(false, false)));
+        $data = $this->export($user);
+        $this->assertFalse($data['calmtimer']);
+        $this->assertFalse($data['expandcanvas']);
+
+        $this->redirectHook(build_exam::class, function (build_exam $hook): void {
+            $hook->set_config(new exam_config(false, false));
+            throw new \coding_exception('Broken plugin');
+        });
+        $data = $this->export($user);
+        $this->assertDebuggingCalled();
+        $this->assertTrue($data['calmtimer']);
+        $this->assertTrue($data['expandcanvas']);
+    }
+
+    /**
+     * Only exams have the size of the text, and only sizes that the stylesheet knows.
+     */
+    public function test_text_size(): void {
+        $this->resetAfterTest();
+        $this->setUser($this->getDataGenerator()->create_user());
+        $get = fn(string $layout) => $this->create_page($layout)
+            ->get_renderer('core', null, RENDERER_TARGET_GENERAL)->htmlattributes();
+
+        $this->assertStringEndsWith(' data-kenda-text="100"', $get('secure'));
+        set_user_preference(text_size::PREFERENCE, 125);
+        $this->assertStringEndsWith(' data-kenda-text="125"', $get('secure'));
+        $this->assertStringNotContainsString('data-kenda-text', $get('course'));
+        set_user_preference(text_size::PREFERENCE, 999);
+        $this->assertStringEndsWith(' data-kenda-text="100"', $get('secure'));
+    }
+
+    /**
+     * People can change the size for themselves only, and to nothing but the sizes that exist.
+     */
+    public function test_text_size_preference(): void {
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+
+        $this->assertTrue(\core_user::can_edit_preference(text_size::PREFERENCE, $user));
+        $other = $this->getDataGenerator()->create_user();
+        $this->assertFalse(\core_user::can_edit_preference(text_size::PREFERENCE, $other));
+        $this->assertEquals(150, \core_user::clean_preference('150', text_size::PREFERENCE));
+        $this->assertEquals(100, \core_user::clean_preference('7', text_size::PREFERENCE));
     }
 }

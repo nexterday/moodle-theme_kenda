@@ -20,9 +20,10 @@ use core_privacy\local\metadata\collection;
 use core_privacy\local\request\user_preference_provider;
 use core_privacy\local\request\writer;
 use theme_kenda\local\spaces;
+use theme_kenda\local\text_size;
 
 /**
- * Privacy provider. The theme only remembers which space someone chose.
+ * Privacy provider. The theme remembers which space and which size of the text in exams someone chose.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -38,6 +39,7 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
      */
     public static function get_metadata(collection $collection): collection {
         $collection->add_user_preference(spaces::PREFERENCE, 'privacy:metadata:preference:space');
+        $collection->add_user_preference(text_size::PREFERENCE, 'privacy:metadata:preference:examtext');
         return $collection;
     }
 
@@ -48,14 +50,23 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
      */
     public static function export_user_preferences(int $userid) {
         $space = get_user_preferences(spaces::PREFERENCE, null, $userid);
-        if ($space === null) {
-            return;
+        if ($space !== null) {
+            writer::export_user_preference(
+                'theme_kenda',
+                spaces::PREFERENCE,
+                in_array($space, spaces::ALL, true) ? get_string("space_{$space}", 'theme_kenda') : $space,
+                get_string('privacy:metadata:preference:space', 'theme_kenda'),
+            );
         }
-        writer::export_user_preference(
-            'theme_kenda',
-            spaces::PREFERENCE,
-            in_array($space, spaces::ALL, true) ? get_string("space_{$space}", 'theme_kenda') : $space,
-            get_string('privacy:metadata:preference:space', 'theme_kenda'),
-        );
+
+        $size = get_user_preferences(text_size::PREFERENCE, null, $userid);
+        if ($size !== null) {
+            writer::export_user_preference(
+                'theme_kenda',
+                text_size::PREFERENCE,
+                get_string('percents', 'core', $size),
+                get_string('privacy:metadata:preference:examtext', 'theme_kenda'),
+            );
+        }
     }
 }

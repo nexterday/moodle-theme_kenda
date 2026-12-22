@@ -26,6 +26,7 @@
 use core\di;
 use core\hook\manager;
 use theme_kenda\hook\site_tokens;
+use theme_kenda\local\text_size;
 use theme_kenda\local\tokens;
 use theme_kenda\output\course_drawer;
 use theme_kenda\output\peek;
@@ -67,6 +68,23 @@ function theme_kenda_get_pre_scss($theme) {
     // Boost keeps this distance between the edge of the window and its drawers. The rail needs some of it.
     return tokens::from_settings($theme->settings, $hook->get_tokens())->get_scss()
         . "\$drawer-edge-gap: calc(var(--mds-spacing-lg, 1.25rem) + var(--kenda-rail-space, 0px)) !default;\n";
+}
+
+/**
+ * Returns the preferences that people can change from the browser.
+ *
+ * @return array[]
+ */
+function theme_kenda_user_preferences(): array {
+    return [
+        text_size::PREFERENCE => [
+            'type' => PARAM_INT,
+            'null' => NULL_NOT_ALLOWED,
+            'default' => text_size::SIZES[0],
+            'choices' => text_size::SIZES,
+            'permissioncallback' => [core_user::class, 'is_current_user'],
+        ],
+    ];
 }
 
 /**

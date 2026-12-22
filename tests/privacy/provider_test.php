@@ -21,6 +21,7 @@ use core_privacy\local\metadata\collection;
 use core_privacy\local\request\writer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use theme_kenda\local\spaces;
+use theme_kenda\local\text_size;
 
 /**
  * Tests for the privacy provider.
@@ -33,16 +34,16 @@ use theme_kenda\local\spaces;
 #[CoversClass(provider::class)]
 final class provider_test extends \core_privacy\tests\provider_testcase {
     /**
-     * The preference is described.
+     * The preferences are described.
      */
     public function test_metadata(): void {
         $items = provider::get_metadata(new collection('theme_kenda'))->get_collection();
-        $this->assertCount(1, $items);
-        $this->assertSame(spaces::PREFERENCE, $items[0]->get_name());
+        $names = array_map(fn($item) => $item->get_name(), $items);
+        $this->assertSame([spaces::PREFERENCE, text_size::PREFERENCE], $names);
     }
 
     /**
-     * The chosen space is exported, if there is one.
+     * The choices are exported, if there are any.
      */
     public function test_export(): void {
         $this->resetAfterTest();
@@ -54,5 +55,11 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         provider::export_user_preferences((int) $user->id);
         $data = writer::with_context(context_system::instance())->get_user_preferences('theme_kenda');
         $this->assertSame('Teaching', $data->{spaces::PREFERENCE}->value);
+        $this->assertObjectNotHasProperty(text_size::PREFERENCE, $data);
+
+        set_user_preference(text_size::PREFERENCE, 125, $user);
+        provider::export_user_preferences((int) $user->id);
+        $data = writer::with_context(context_system::instance())->get_user_preferences('theme_kenda');
+        $this->assertSame('125%', $data->{text_size::PREFERENCE}->value);
     }
 }

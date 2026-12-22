@@ -31,6 +31,9 @@
     * languagemenu - HTML of the language menu, empty unless the site allows it here
     * logininfo - HTML of the login information, empty unless the site shows it here
     * hasblocks - Whether there are blocks, usually the quiz navigation
+    * calmtimer - Whether the remaining time is shown in quiet colours
+    * expandcanvas - Whether questions with a tool can fill the window
+    * textsizes - The sizes of the text in percent as JSON
     * sidepreblocks - HTML of the blocks
     * headercontent - Data for the activity header
 
@@ -51,6 +54,9 @@
         "idnumber": "2026-0042",
         "languagemenu": "",
         "logininfo": "",
+        "calmtimer": true,
+        "expandcanvas": true,
+        "textsizes": "[100, 110, 125, 150]",
         "hasblocks": true,
         "sidepreblocks": "<section data-block=\"quiz_navblock\"><h2>Quiz navigation</h2></section>"
     }
@@ -60,7 +66,7 @@
 <body {{{ bodyattributes }}}>
 {{> core/local/toast/wrapper}}
 
-<div id="page-wrapper">
+<div id="page-wrapper"{{#calmtimer}} class="kenda-exam-calm"{{/calmtimer}}>
 
     {{{ output.standard_top_of_body_html }}}
 
@@ -79,7 +85,34 @@
             {{^logininfo}}{{#hasperson}}<div class="kenda-exam-name">{{fullname}}</div>{{/hasperson}}{{/logininfo}}
             {{#idnumber}}<div class="kenda-exam-idnumber">{{#str}} examidnumber, theme_kenda, {{idnumber}} {{/str}}</div>{{/idnumber}}
         </div>
+        <div class="kenda-exam-tools">
+            {{#hasblocks}}
+                <button type="button" class="kenda-exam-button" data-action="kenda-exam-questions">
+                    {{#pix}} i/menubars, core {{/pix}}
+                    <span class="kenda-exam-label">{{#str}} examquestions, theme_kenda {{/str}}</span>
+                    <span class="kenda-exam-flags" data-region="kenda-exam-flags" hidden></span>
+                </button>
+            {{/hasblocks}}
+            <button type="button" class="kenda-exam-button" data-kenda-textstep="-1"{{!
+                }} aria-label="{{#str}} examtextsmaller, theme_kenda {{/str}}">
+                <span class="kenda-exam-smaller" aria-hidden="true">A&minus;</span>
+            </button>
+            <button type="button" class="kenda-exam-button" data-kenda-textstep="1"{{!
+                }} aria-label="{{#str}} examtextlarger, theme_kenda {{/str}}">
+                <span class="kenda-exam-larger" aria-hidden="true">A+</span>
+            </button>
+        </div>
+        <div class="visually-hidden" role="status" data-region="kenda-exam-status"></div>
     </div>
+    {{#expandcanvas}}
+        <template id="kenda-exam-expand">
+            <button type="button" class="btn btn-secondary btn-sm kenda-exam-expand" data-action="kenda-exam-expand">
+                {{#pix}} e/fullscreen, core {{/pix}}
+                <span data-region="label" data-collapse="{{#str}} examcollapse, theme_kenda {{/str}}">{{!
+                    }}{{#str}} examexpand, theme_kenda {{/str}}</span>
+            </button>
+        </template>
+    {{/expandcanvas}}
 
     <div id="page" class="container-fluid">
         <header id="page-header" class="row" data-for="page-heading">
@@ -94,7 +127,7 @@
 
         <div id="page-content" class="row">
             <div id="region-main-box" class="col-12">
-                <div id="region-main" {{#hasblocks}}class="has-blocks"{{/hasblocks}}>
+                <div id="region-main" class="kenda-exam-main{{#hasblocks}} has-blocks{{/hasblocks}}">
 
                     {{{ output.course_content_header }}}
                     {{#headercontent}}
@@ -105,7 +138,7 @@
 
                 </div>
                 {{#hasblocks}}
-                <div data-region="blocks-column">
+                <div id="kenda-exam-questions" class="kenda-exam-panel" data-region="blocks-column">
                     {{{ sidepreblocks }}}
                 </div>
                 {{/hasblocks}}
@@ -126,5 +159,10 @@
 M.util.js_pending('theme_boost/loader');
 require(['theme_boost/loader'], function() {
     M.util.js_complete('theme_boost/loader');
+});
+M.util.js_pending('theme_kenda/exam');
+require(['theme_kenda/exam'], function(exam) {
+    exam.init({{{textsizes}}});
+    M.util.js_complete('theme_kenda/exam');
 });
 {{/js}}

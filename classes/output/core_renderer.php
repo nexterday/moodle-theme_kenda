@@ -17,6 +17,7 @@
 namespace theme_kenda\output;
 
 use theme_kenda\local\shell_config;
+use theme_kenda\local\text_size;
 
 /**
  * Core renderer of the theme.
@@ -38,6 +39,17 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
     /** @var stage|null|false The focus view of the page, false as long as nobody asked for it. */
     private stage|null|false $stage = false;
+
+    /**
+     * Returns the attributes of the html tag, in exams with the size of the text.
+     *
+     * @return string
+     */
+    public function htmlattributes() {
+        $attributes = parent::htmlattributes();
+        $file = $this->page->theme->layouts[$this->page->pagelayout]['file'] ?? '';
+        return $file === 'exam.php' ? $attributes . ' data-kenda-text="' . text_size::get_current() . '"' : $attributes;
+    }
 
     /**
      * Returns the attributes of the body tag, with classes that tell which Kenda layout is shown.

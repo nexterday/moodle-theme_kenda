@@ -44,7 +44,9 @@ Feature: Take a quiz without distractions
     And ".primary-navigation" "css_element" should not exist
     And ".breadcrumb" "css_element" should not exist
     And I should see "Cells have a wall"
-    And "Quiz navigation" "block" should exist
+    And "Quiz navigation" "block" should not be visible
+    And I should not see "Finish attempt ..." in the "#page" "css_element"
+    And I click on "Questions" "button"
     And I follow "Finish attempt ..."
     And I should see "Summary of attempt"
     And ".kenda-exam-bar" "css_element" should exist
@@ -60,3 +62,7 @@ Feature: Take a quiz without distractions
     And I press "Next page"
     And I should see "Plants need light"
     And "Quiz navigation" "block" should exist
+    And I click on "Questions" "button"
+    And "Quiz navigation" "block" should be visible
+    And I click on "Question 1" "link" in the "Quiz navigation" "block"
+    And I should see "Cells have a wall"

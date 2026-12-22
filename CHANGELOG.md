@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+
+- Exams have the whole width for the questions. The quiz navigation opens with the button **Questions** in the bar, which also
+  counts the flagged questions.
+- The remaining time has quiet colours until ten minutes are left, changes again at two minutes, and is announced to screen
+  readers at both moments unless it is hidden.
+- Larger and smaller text in exams. The choice is a user preference, so it is the same on every page and computer.
+- **Larger work area** for questions with a drawing area or an embedded tool. Answers are kept and tools are not loaded again.
+- The buttons to the previous and the next page stay in view.
+- New hook `theme_kenda\hook\build_exam` for plugins that switch the quiet time or the larger work area off.
+
 ## 0.4.0
 
 - Focus view for activities: the navigation steps aside, and a slim bar has the way back to the course, **Course at a glance**

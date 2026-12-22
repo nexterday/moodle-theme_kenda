@@ -158,10 +158,12 @@ final class theme_test extends \advanced_testcase {
         $this->assert_css('/\.kenda-shell \.primary-navigation\s*{\s*display:\s*none/', $css);
         $this->assert_css('/\.kenda-item\[aria-current\][^{]*{\s*background-color:\s*var\(--kenda-primary-soft\)/', $css);
         $this->assert_css('/\.kenda-exam-bar\s*{\s*position:\s*fixed/', $css);
+        $this->assert_css('/\.kenda-exam-panel:popover-open\s*{\s*position:\s*fixed/', $css);
+        $this->assert_css('/\[data-kenda-text="?125"?\]\s*{\s*font-size:\s*125%/', $css);
     }
 
     /**
-     * Every Kenda rule has a class of Kenda.
+     * Every Kenda rule has a class of Kenda, or the attribute for the size of the text in exams.
      */
     public function test_rules_have_a_class_of_kenda(): void {
         $this->resetAfterTest();
@@ -176,7 +178,7 @@ final class theme_test extends \advanced_testcase {
         $this->assertGreaterThan(50, count($selectors));
         foreach (array_diff($selectors, [':where(:root)']) as $selector) {
             foreach (explode(',', $selector) as $part) {
-                $this->assertStringContainsString('.kenda-', $part);
+                $this->assertMatchesRegularExpression('/\.kenda-|\[data-kenda-text/', $part);
             }
         }
     }
@@ -214,7 +216,8 @@ final class theme_test extends \advanced_testcase {
                 if (!str_contains($selector, '.kenda-') || str_contains(end($parts), '.kenda-') && count($parts) > 1) {
                     continue;
                 }
-                $isbody = (bool) preg_match('/\.kenda-(shell|stage|workspace)(-rail|-top)?(?![\w-])/', end($parts));
+                $around = '/\.kenda-(shell|stage|workspace|exam)(-rail|-top|-main|-calm|-large|-expanded)?(?![\w-])/';
+                $isbody = (bool) preg_match($around, end($parts));
                 if (str_contains(end($parts), '.kenda-') && !$isbody) {
                     continue;
                 }

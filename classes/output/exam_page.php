@@ -17,11 +17,16 @@
 namespace theme_kenda\output;
 
 use context_course;
+use core\di;
+use core\hook\manager;
 use moodle_page;
 use renderable;
 use renderer_base;
 use stdClass;
 use templatable;
+use theme_kenda\hook\build_exam;
+use theme_kenda\local\exam_config;
+use theme_kenda\local\text_size;
 
 /**
  * The page around a quiz attempt in Safe Exam Browser or in a full-screen window.
@@ -57,6 +62,7 @@ class exam_page implements renderable, templatable {
         global $SITE;
 
         $blocks = $output->blocks('side-pre');
+        $config = $this->get_config();
         $logo = $output->should_display_navbar_logo() ? $output->get_compact_logo_url() : null;
 
         $data = [
@@ -69,6 +75,9 @@ class exam_page implements renderable, templatable {
             'logourl' => $logo ? $logo->out(false) : '',
             'sidepreblocks' => $blocks,
             'hasblocks' => str_contains($blocks, 'data-block='),
+            'calmtimer' => $config->calmtimer,
+            'expandcanvas' => $config->expandcanvas,
+            'textsizes' => json_encode(text_size::SIZES),
             'languagemenu' => $output->secure_layout_language_menu(),
             'logininfo' => $output->secure_layout_login_info(),
         ];
@@ -79,6 +88,22 @@ class exam_page implements renderable, templatable {
         }
 
         return $data;
+    }
+
+    /**
+     * Returns what the page offers. A plugin that fails here must not get in the way of an exam.
+     *
+     * @return exam_config
+     */
+    protected function get_config(): exam_config {
+        $hook = new build_exam($this->page);
+        try {
+            di::get(manager::class)->dispatch($hook);
+        } catch (\Throwable $e) {
+            debugging("Kenda uses its own options for this exam: {$e->getMessage()}", DEBUG_DEVELOPER, $e->getTrace());
+            return new exam_config();
+        }
+        return $hook->get_config();
     }
 
     /**

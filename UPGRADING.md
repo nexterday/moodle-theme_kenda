@@ -2,6 +2,14 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.5.0
+
+- In exams, the blocks are a panel that the button **Questions** opens. Tell students before the first exam. Behat tests that
+  use the quiz navigation in the `secure` layout have to open it first.
+- The blocks column of the `secure` layout has the id `kenda-exam-questions`. Its place in the page has not changed.
+- Plugins can answer the hook `theme_kenda\hook\build_exam` with a `theme_kenda\local\exam_config`. If an answer fails, the
+  exam has the options of the theme.
+
 ## 0.4.0
 
 - External tools, H5P and SCORM packages now open in the focus view. Change that under **Focus view** in the settings of the
