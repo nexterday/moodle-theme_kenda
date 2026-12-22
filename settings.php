@@ -1,0 +1,108 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * Settings of the Kenda theme.
+ *
+ * @package    theme_kenda
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+use theme_kenda\local\tokens;
+
+// The names of settings that Boost has as well are the same, because the SCSS callbacks of Boost read them from here.
+if ($ADMIN->fulltree) {
+    $settings = new theme_boost_admin_settingspage_tabs('themesettingkenda', get_string('configtitle', 'theme_kenda'));
+
+    $page = new admin_settingpage('theme_kenda_general', get_string('generalsettings', 'theme_kenda'));
+
+    $setting = new admin_setting_configcolourpicker(
+        'theme_kenda/brandcolor',
+        get_string('brandcolor', 'theme_kenda'),
+        get_string('brandcolor_desc', 'theme_kenda'),
+        '',
+    );
+    $setting->set_updatedcallback('theme_reset_all_caches');
+    $page->add($setting);
+
+    $setting = new admin_setting_configcolourpicker(
+        'theme_kenda/accentcolor',
+        get_string('accentcolor', 'theme_kenda'),
+        get_string('accentcolor_desc', 'theme_kenda'),
+        tokens::DEFAULT_ACCENT,
+    );
+    $setting->set_updatedcallback('theme_reset_all_caches');
+    $page->add($setting);
+
+    $choices = [];
+    foreach (tokens::RADIUS_CHOICES as $radius) {
+        $choices[$radius] = $radius
+            ? get_string('radiuspixels', 'theme_kenda', $radius)
+            : get_string('radiussquare', 'theme_kenda');
+    }
+    $setting = new admin_setting_configselect(
+        'theme_kenda/radius',
+        get_string('radius', 'theme_kenda'),
+        get_string('radius_desc', 'theme_kenda'),
+        tokens::DEFAULT_RADIUS,
+        $choices,
+    );
+    $setting->set_updatedcallback('theme_reset_all_caches');
+    $page->add($setting);
+
+    foreach (['backgroundimage', 'loginbackgroundimage'] as $name) {
+        $setting = new admin_setting_configstoredfile(
+            "theme_kenda/{$name}",
+            get_string($name, 'theme_kenda'),
+            get_string("{$name}_desc", 'theme_kenda'),
+            $name,
+            0,
+            ['maxfiles' => 1, 'accepted_types' => ['web_image']],
+        );
+        $setting->set_updatedcallback('theme_reset_all_caches');
+        $page->add($setting);
+    }
+
+    $page->add(new admin_setting_configtext(
+        'theme_kenda/unaddableblocks',
+        get_string('unaddableblocks', 'theme_kenda'),
+        get_string('unaddableblocks_desc', 'theme_kenda'),
+        'navigation,settings,course_list',
+        PARAM_TEXT,
+    ));
+
+    $settings->add($page);
+
+    $page = new admin_settingpage('theme_kenda_advanced', get_string('advancedsettings', 'theme_kenda'));
+
+    foreach (['scsspre' => 'rawscsspre', 'scss' => 'rawscss'] as $name => $string) {
+        $setting = new admin_setting_scsscode(
+            "theme_kenda/{$name}",
+            get_string($string, 'theme_kenda'),
+            get_string("{$string}_desc", 'theme_kenda'),
+            '',
+            PARAM_RAW,
+        );
+        $setting->set_updatedcallback('theme_reset_all_caches');
+        $page->add($setting);
+    }
+
+    $settings->add($page);
+}

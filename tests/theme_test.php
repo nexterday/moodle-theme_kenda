@@ -1,0 +1,137 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace theme_kenda;
+
+use core_plugin_manager;
+use PHPUnit\Framework\Attributes\CoversFunction;
+use theme_config;
+
+/**
+ * Tests for the configuration and the stylesheet of the theme.
+ *
+ * @package    theme_kenda
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+#[CoversFunction('theme_kenda_get_main_scss_content')]
+#[CoversFunction('theme_kenda_get_pre_scss')]
+final class theme_test extends \advanced_testcase {
+    /**
+     * Compiles the stylesheet.
+     *
+     * @return string
+     */
+    private function compile(): string {
+        return theme_config::load('kenda')->get_css_content_debug('scss', null, null);
+    }
+
+    /**
+     * Checks that the stylesheet has a rule, without printing all of it on failure.
+     *
+     * @param string $pattern Regular expression.
+     * @param string $css The stylesheet.
+     */
+    private function assert_css(string $pattern, string $css): void {
+        $this->assertSame(1, preg_match($pattern, $css), $pattern);
+    }
+
+    /**
+     * Checks that something is not in the stylesheet, without printing all of it on failure.
+     *
+     * @param string $pattern Regular expression.
+     * @param string $css The stylesheet.
+     */
+    private function assert_not_css(string $pattern, string $css): void {
+        $this->assertSame(0, preg_match($pattern, $css), $pattern);
+    }
+
+    /**
+     * Every layout has the regions and options of Boost, only the files differ.
+     */
+    public function test_layouts_match_boost(): void {
+        $kenda = theme_config::load('kenda');
+        $boost = theme_config::load('boost');
+
+        $this->assertEqualsCanonicalizing(array_keys($boost->layouts), array_keys($kenda->layouts));
+        foreach ($boost->layouts as $name => $layout) {
+            $file = match ($layout['file']) {
+                'drawers.php' => 'workspace.php',
+                'secure.php' => 'exam.php',
+                default => $layout['file'],
+            };
+            $this->assertEquals(['file' => $file] + $layout, $kenda->layouts[$name], $name);
+        }
+    }
+
+    /**
+     * The theme installs without the other plugins of the suite, which depend on it.
+     */
+    public function test_depends_on_boost_only(): void {
+        $plugin = core_plugin_manager::instance()->get_plugin_info('theme_kenda');
+
+        $this->assertSame(['theme_boost'], array_keys($plugin->get_other_required_plugins()));
+    }
+
+    /**
+     * The stylesheet compiles, with Boost outside and Kenda inside of cascade layers.
+     */
+    public function test_stylesheet(): void {
+        $this->resetAfterTest();
+        $css = $this->compile();
+
+        $this->assert_css('/@layer kenda-tokens,\s*kenda-shell;/', $css);
+        $this->assert_css('/--kenda-primary:\s*#2563eb/', $css);
+        $this->assert_css('/--kenda-on-primary:\s*(#fff|white)/', $css);
+        $this->assert_css('/\.kenda-exam-bar/', $css);
+        $this->assert_css('/\.btn-primary/', $css);
+        $this->assert_not_css('/\$kenda/', $css);
+        $this->assertGreaterThan(strpos($css, '.btn-primary'), strpos($css, '.kenda-exam-bar'));
+    }
+
+    /**
+     * The settings change the stylesheet, and the SCSS of the administrator has the last word.
+     */
+    public function test_settings_change_stylesheet(): void {
+        $this->resetAfterTest();
+        set_config('brandcolor', '#ffdd00', 'theme_kenda');
+        set_config('accentcolor', '#123456', 'theme_kenda');
+        set_config('radius', 0, 'theme_kenda');
+        set_config('scsspre', '$kenda-radius-sm: 3px;', 'theme_kenda');
+        set_config('scss', '.my-own-rule { color: $kenda-accent; }', 'theme_kenda');
+        $css = $this->compile();
+
+        $this->assert_css('/--kenda-primary:\s*(#ffdd00|#fd0)/', $css);
+        $this->assert_not_css('/--kenda-on-primary:\s*(#fff|white)/', $css);
+        $this->assert_css('/--kenda-radius:\s*0px/', $css);
+        $this->assert_css('/--kenda-radius-sm:\s*3px/', $css);
+        $this->assert_css('/\.my-own-rule\s*{[^}]*color:\s*#123456/', $css);
+    }
+
+    /**
+     * Kenda rules only address their own elements, never the content of a page or a plugin.
+     */
+    public function test_rules_stay_out_of_the_content(): void {
+        global $CFG;
+
+        foreach (glob("{$CFG->dirroot}/theme/kenda/scss/*.scss") as $file) {
+            $scss = preg_replace('~//.*$~m', '', file_get_contents($file));
+            $this->assertDoesNotMatchRegularExpression('/#region-main|\.que\b|\biframe\b|\bcanvas\b/', $scss, $file);
+            $this->assertDoesNotMatchRegularExpression('/^\s*(transform|zoom|filter)\s*:/m', $scss, $file);
+        }
+    }
+}
