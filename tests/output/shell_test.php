@@ -369,6 +369,34 @@ final class shell_test extends \advanced_testcase {
     }
 
     /**
+     * The search is in the bar at the top and knows the course, unless a plugin switches it off. Exams never have it.
+     */
+    public function test_palette(): void {
+        [$user, $course] = $this->create_person('student');
+        $this->setUser($user);
+        $data = $this->export($this->create_page("/course/view.php?id={$course->id}", $course, 'course'));
+        $this->assertTrue($data['palette']);
+        $this->assertTrue($data['search']);
+        $this->assertSame((int) $course->id, $data['courseid']);
+        $this->assertSame(0, $this->export($this->create_page())['courseid']);
+
+        $output = $this->create_page()->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $this->assertStringContainsString('data-kenda-panel="palette"', $output->navbar_plugin_output());
+        $this->assertStringContainsString('kenda-panel-palette', $output->standard_top_of_body_html());
+
+        $output = $this->create_page('/my/', null, 'secure')->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $this->assertStringNotContainsString('palette', $output->navbar_plugin_output());
+        $this->assertStringNotContainsString('palette', $output->standard_top_of_body_html());
+
+        $this->redirectHook(build_shell::class, fn(build_shell $hook) => $hook->set_config(
+            new shell_config(items: $hook->get_config()->items, features: ['commandpalette' => false]),
+        ));
+        $output = $this->create_page()->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $this->assertStringNotContainsString('palette', $output->navbar_plugin_output());
+        $this->assertStringNotContainsString('palette', $output->standard_top_of_body_html());
+    }
+
+    /**
      * The breadcrumbs lead back to the course from an activity, and to the courses from a course.
      */
     public function test_breadcrumbs(): void {

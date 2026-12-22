@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0
+
+- **Search** in the bar at the top, or with Ctrl+K (Cmd+K on a Mac): the navigation, pinned pages, the tabs of the page and
+  the menu of the person, activities of the course, courses, and pages and settings of the site administration. It only finds
+  what a person may open, and works in the focus view too. Exams do not have it.
+- `shell_config` has the new feature `commandpalette` for plugins that switch the search off.
+- In a low window, the list at the side scrolls and leaves the corner at the bottom to the floating buttons of plugins.
+- Entries of the navigation that belong to a page, such as the inbox of `local_kenda`, are marked when that page is open.
+
 ## 0.5.0
 
 - Exams have the whole width for the questions. The quiz navigation opens with the button **Questions** in the bar, which also

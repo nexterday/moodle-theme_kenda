@@ -44,6 +44,15 @@ const SELECTORS = {
 let siteContextId = 0;
 
 /**
+ * Tells whether a key belongs to the element that has the focus, or to a window in front of the page.
+ *
+ * @param {KeyboardEvent} event The event.
+ * @returns {Boolean}
+ */
+export const isTaken = (event) => event.defaultPrevented || !!event.target.closest?.(SELECTORS.typing)
+    || !!document.querySelector('.modal.show');
+
+/**
  * Loads the content of a panel. If that fails, the link is followed instead.
  *
  * @param {HTMLDialogElement} panel The panel.
@@ -88,6 +97,7 @@ const open = (opener) => {
     const panel = document.getElementById(`kenda-panel-${name}`);
     document.querySelectorAll(`${SELECTORS.panel}[open]`).forEach((other) => other.close());
     panel.showModal();
+    panel.dispatchEvent(new CustomEvent('theme_kenda/shell:opened'));
     if (panel.querySelector(SELECTORS.content)) {
         load(panel, opener, name);
     }
@@ -143,11 +153,11 @@ const handleKey = (event) => {
     }
 
     const digit = (event.code || '').match(/^Digit([1-9])$/);
-    if (!digit || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) {
+    if (!digit || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
         return;
     }
     // In the focus view, a key must not lead away from the work in a tool.
-    if (event.target.closest?.(SELECTORS.typing) || document.querySelector('.modal.show, body.kenda-stage')) {
+    if (isTaken(event) || document.body.classList.contains('kenda-stage')) {
         return;
     }
     const button = document.querySelector(`${SELECTORS.space}[data-kenda-key="${digit[1]}"]`);

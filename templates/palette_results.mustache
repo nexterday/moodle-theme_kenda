@@ -1,0 +1,50 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/palette_results
+
+    Results of the search of the navigation. The script makes them options of the list that it puts them into.
+
+    Context variables required for this template:
+    * groups - Groups of results: label, items (label and hint as HTML, url, icon as HTML, and entry, the number of an entry of
+      the page that is pressed instead of following the link).
+
+    Example context (json):
+    {
+        "groups": [
+            {
+                "label": "Courses",
+                "items": [
+                    {"label": "Biology", "hint": "Science", "url": "https://example.com/course/view.php?id=2", "icon": ""}
+                ]
+            }
+        ]
+    }
+}}
+{{#groups}}
+    <div role="group" aria-label="{{label}}">
+        <div class="kenda-panel-label" aria-hidden="true">{{label}}</div>
+        {{#items}}
+            <a class="kenda-item kenda-palette-option" tabindex="-1" href="{{url}}"{{!
+                }}{{#entry}} data-kenda-entry="{{entry}}"{{/entry}}>
+                <span class="kenda-item-icon" aria-hidden="true">{{{icon}}}</span>
+                <span class="kenda-item-label">{{{label}}}</span>
+                {{#hint}}<span class="kenda-palette-hint">{{{hint}}}</span>{{/hint}}
+            </a>
+        {{/items}}
+    </div>
+{{/groups}}

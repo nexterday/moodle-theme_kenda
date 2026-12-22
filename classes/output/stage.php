@@ -41,6 +41,7 @@ class stage implements renderable, templatable {
      * @param moodle_page $page The page of an activity.
      * @param string $mode One of the modes that offer the view.
      * @param bool $peek Whether the bar offers a look at the course.
+     * @param bool $palette Whether the bar offers the search.
      */
     private function __construct(
         /** @var moodle_page The page of an activity. */
@@ -49,6 +50,8 @@ class stage implements renderable, templatable {
         public readonly string $mode,
         /** @var bool Whether the bar offers a look at the course. */
         private readonly bool $peek,
+        /** @var bool Whether the bar offers the search. */
+        private readonly bool $palette,
     ) {
     }
 
@@ -74,7 +77,8 @@ class stage implements renderable, templatable {
         if ($tab && $tab->key !== 'modulepage') {
             $mode = stage_modes::BUTTON;
         }
-        return new self($page, $mode, $shell->config->features['peek']);
+        $features = $shell->config->features;
+        return new self($page, $mode, $features['peek'], $features['commandpalette']);
     }
 
     /**
@@ -93,6 +97,8 @@ class stage implements renderable, templatable {
             'contextid' => $context->id,
             'cmid' => (int) $this->page->cm->id,
             'peek' => $this->peek,
+            'palette' => $this->palette,
+            'searchurl' => (new moodle_url('/course/search.php'))->out(false),
             'mode' => $this->mode,
         ];
     }

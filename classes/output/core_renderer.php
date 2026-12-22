@@ -112,6 +112,22 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
+     * Returns what plugins add to the bar at the top, after the button that opens the search.
+     *
+     * @return string
+     */
+    public function navbar_plugin_output() {
+        $button = $this->render_enhancement(
+            fn(shell $shell) => $shell->config->features['commandpalette']
+                ? $this->render_from_template('theme_kenda/palette_button', [
+                    'url' => (new \core\url('/course/search.php'))->out(false),
+                ]) : '',
+            '',
+        );
+        return $button . parent::navbar_plugin_output();
+    }
+
+    /**
      * Returns the breadcrumbs, with the button for the focus view.
      *
      * @return string

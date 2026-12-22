@@ -176,6 +176,10 @@ class shell implements renderable, templatable {
             'coursesurl' => course_list::get_url()->out(false),
             'teaching' => $this->space === 'teaching',
             'peek' => $this->config->features['peek'],
+            'palette' => $this->config->features['commandpalette'],
+            'searchurl' => (new moodle_url('/course/search.php'))->out(false),
+            'search' => isloggedin(),
+            'courseid' => (int) $this->page->course->id === (int) SITEID ? 0 : (int) $this->page->course->id,
             'contextid' => \context_system::instance()->id,
         ];
     }
@@ -234,7 +238,7 @@ class shell implements renderable, templatable {
      * @return string[] The value for aria-current by the name of the entry, at most one.
      */
     private function find_current(): array {
-        $all = [...$this->items, ...$this->config->pins, ...$this->more];
+        $all = [...$this->items, ...$this->config->tools, ...$this->config->pins, ...$this->more];
         if ($this->page->has_set_url()) {
             foreach ($all as $item) {
                 if ($item->leads_to($this->page->url)) {

@@ -32,7 +32,7 @@ final class shell_config {
     public const TOP = 'top_mega_bar';
 
     /** @var bool[] Parts that can be switched off, with their defaults. */
-    public const FEATURES = ['breadcrumbs' => true, 'peek' => true];
+    public const FEATURES = ['breadcrumbs' => true, 'commandpalette' => true, 'peek' => true];
 
     /** @var string RAIL or TOP. */
     public readonly string $variant;

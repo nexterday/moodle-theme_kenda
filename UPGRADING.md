@@ -2,6 +2,13 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.6.0
+
+- The bar at the top has a button for the search, in front of what plugins add there. Ctrl+K and Cmd+K open it, except while
+  typing. A plugin that uses the same keys keeps them if it calls `preventDefault()`.
+- The search reads the links of the page when it opens. Entries that a plugin adds to the main menu, the tabs or the menu of
+  the person are found without any changes.
+
 ## 0.5.0
 
 - In exams, the blocks are a panel that the button **Questions** opens. Tell students before the first exam. Behat tests that

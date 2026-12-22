@@ -26,6 +26,7 @@
     * contextid - The context of the course.
     * cmid - The activity.
     * peek - Whether to offer a look at the course.
+    * palette, searchurl - Whether to offer the search, and the page to search without it.
     * mode - auto, always or button.
 
     Example context (json):
@@ -36,6 +37,8 @@
         "contextid": 20,
         "cmid": 5,
         "peek": true,
+        "palette": true,
+        "searchurl": "https://example.com/course/search.php",
         "mode": "button"
     }
 }}
@@ -53,6 +56,12 @@
             <span class="kenda-stage-label">{{#str}}peek, theme_kenda{{/str}}</span>
         </a>
     {{/peek}}
+    {{#palette}}
+        <a class="kenda-stage-link" href="{{searchurl}}" role="button" data-kenda-panel="palette">
+            <span aria-hidden="true">{{#pix}}i/search, core{{/pix}}</span>
+            <span class="kenda-stage-label">{{#str}}palette, theme_kenda{{/str}}</span>
+        </a>
+    {{/palette}}
     <button type="button" class="kenda-stage-link" data-action="kenda-stage-leave">
         <span aria-hidden="true">{{#pix}}e/cancel, core{{/pix}}</span>
         <span class="kenda-stage-label">{{#str}}stageleave, theme_kenda{{/str}}</span>

@@ -26,6 +26,7 @@
 use core\di;
 use core\hook\manager;
 use theme_kenda\hook\site_tokens;
+use theme_kenda\local\palette_search;
 use theme_kenda\local\text_size;
 use theme_kenda\local\tokens;
 use theme_kenda\output\course_drawer;
@@ -45,7 +46,7 @@ function theme_kenda_get_main_scss_content($theme) {
     require_once($CFG->dirroot . '/theme/boost/lib.php');
 
     $scss = theme_boost_get_main_scss_content($theme);
-    foreach (['tokens', 'shell', 'stage', 'exam'] as $file) {
+    foreach (['tokens', 'shell', 'palette', 'stage', 'exam'] as $file) {
         $scss .= "\n" . file_get_contents(__DIR__ . "/scss/{$file}.scss");
     }
 
@@ -117,6 +118,28 @@ function theme_kenda_output_fragment_peek(array $args): string {
     }
     $peek = new peek(get_course($context->instanceid), clean_param($args['cmid'] ?? 0, PARAM_INT));
     return $OUTPUT->render_from_template('theme_kenda/peek', $peek->export_for_template($OUTPUT));
+}
+
+/**
+ * Returns what the search of the navigation finds.
+ *
+ * @param array $args query, the text, and courseid, the course that is open.
+ * @return string HTML.
+ */
+function theme_kenda_output_fragment_palette(array $args): string {
+    global $OUTPUT;
+
+    $search = new palette_search(
+        clean_param($args['query'] ?? '', PARAM_RAW_TRIMMED),
+        clean_param($args['courseid'] ?? 0, PARAM_INT),
+    );
+    $groups = $search->get_groups();
+    foreach ($groups as &$group) {
+        foreach ($group['items'] as &$item) {
+            $item['icon'] = $OUTPUT->pix_icon($item['icon'], '');
+        }
+    }
+    return $OUTPUT->render_from_template('theme_kenda/palette_results', ['groups' => $groups]);
 }
 
 /**

@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/palette
+
+    The search of the navigation. Its script fills the two regions: with entries of the page, and with what the site finds.
+
+    Context variables required for this template:
+    * search - Whether to ask the site as well. Visitors only search the entries of the page.
+    * courseid - The course that is open, 0 for none.
+    * contextid - The context of the site.
+
+    Example context (json):
+    {
+        "search": true,
+        "courseid": 2,
+        "contextid": 1
+    }
+}}
+<dialog class="kenda-panel kenda-palette d-print-none" id="kenda-panel-palette" aria-label="{{#str}}palette, theme_kenda{{/str}}"{{!
+    }} data-search="{{#search}}1{{/search}}{{^search}}0{{/search}}" data-courseid="{{courseid}}">
+    <div class="kenda-panel-head">
+        <input type="text" class="form-control form-control-lg" id="kenda-palette-field" role="combobox" autofocus{{!
+            }} autocomplete="off" spellcheck="false" maxlength="100" aria-expanded="true" aria-autocomplete="list"{{!
+            }} aria-controls="kenda-palette-list" aria-label="{{#str}}palettefield, theme_kenda{{/str}}"{{!
+            }} placeholder="{{#str}}palettefield, theme_kenda{{/str}}">
+        <form method="dialog"><button type="submit" class="btn-close" aria-label="{{#str}}closebuttontitle{{/str}}"></button></form>
+    </div>
+    <div class="kenda-panel-body" id="kenda-palette-list" role="listbox" aria-label="{{#str}}paletteoptions, theme_kenda{{/str}}">
+        <div data-region="kenda-palette-here"></div>
+        <div data-region="kenda-palette-found"></div>
+    </div>
+    <p class="kenda-palette-status" role="status" data-region="kenda-palette-status"></p>
+</dialog>
+{{#js}}
+require(['theme_kenda/palette'], function(palette) {
+    palette.init({{contextid}});
+});
+{{/js}}

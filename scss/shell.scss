@@ -4,6 +4,7 @@
 // because the parser that Moodle uses for languages from right to left does not know them.
 
 $kenda-rail-width: 5.5rem !default;
+$kenda-rail-corner: 4.5rem !default;
 $kenda-bar-height: 4rem !default;
 
 // The menu of Boost has the same entries as the shell.
@@ -71,12 +72,13 @@ $kenda-bar-height: 4rem !default;
     flex-direction: column;
     gap: 0.5rem;
     width: $kenda-rail-width;
-    padding: 0.5rem;
+    padding: 0.5rem 0.5rem $kenda-rail-corner;
     background-color: var(--kenda-surface);
     border-inline-end: 1px solid var(--kenda-border);
 }
 
-// Plugins like to put floating buttons into the corners at the bottom, so everything starts at the top.
+// Plugins like to put floating buttons into the corners at the bottom, so everything starts at the top and the corner stays
+// free. In a low window, the list scrolls.
 .kenda-rail-scroll {
     flex: 0 1 auto;
     min-height: 0;

@@ -34,6 +34,7 @@ use theme_kenda\local\course_list;
 #[CoversClass(course_drawer::class)]
 #[CoversClass(peek::class)]
 #[CoversFunction('theme_kenda_output_fragment_courses')]
+#[CoversFunction('theme_kenda_output_fragment_palette')]
 #[CoversFunction('theme_kenda_output_fragment_peek')]
 final class panels_test extends \advanced_testcase {
     #[\Override]
@@ -152,6 +153,22 @@ final class panels_test extends \advanced_testcase {
         $activities = array_merge(...array_column($data['sections'], 'activities'));
         $this->assertContains('Secret', array_column($activities, 'name'));
         $this->assertFalse($data['hasprogress']);
+    }
+
+    /**
+     * The search returns links that are safe to show.
+     */
+    public function test_palette(): void {
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['fullname' => 'Cells <b>& more</b>']);
+        $this->setUser($generator->create_and_enrol($course));
+
+        $result = $this->call('palette', context_system::instance()->id, ['query' => 'cells', 'courseid' => $course->id]);
+        $this->assertFalse($result['error'], $result['exception']->message ?? '');
+        $this->assertStringContainsString('Cells &amp; more', $result['data']['html']);
+        $this->assertStringContainsString("/course/view.php?id={$course->id}", $result['data']['html']);
+        $result = $this->call('palette', context_system::instance()->id, ['query' => '<script>', 'courseid' => 0]);
+        $this->assertSame('', trim($result['data']['html']));
     }
 
     /**

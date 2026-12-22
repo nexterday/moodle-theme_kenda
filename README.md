@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.5.0, not ready for production.
+**Status:** development version 0.6.0, not ready for production.
 
 ![Course page with the Kenda theme](docs/screenshots/course.png)
 
@@ -14,6 +14,9 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   Press Alt+1, Alt+2 or Alt+3, or use the buttons. A space is only a view: it never changes what a person may do.
 - **Your courses, from anywhere.** The course drawer lists the courses visited last. **Course at a glance** shows the outline,
   the progress and the next dates of a course without leaving the page.
+- **Search from anywhere.** Press Ctrl+K (Cmd+K on a Mac) or the button at the top, and type a part of a name. The search finds
+  pages of the navigation, tabs, activities of the course, courses and, for administrators, pages and settings. It only finds
+  what you may open.
 - **Always a way back.** The breadcrumbs start at the first page of the space. On a phone, they are a single step back.
 - **Room for the work.** In the **focus view**, an activity has the whole window, with a slim bar that leads back. External
   tools, H5P and SCORM packages open in it by themselves; all other activities have a button. Going in and out never loads a
@@ -58,7 +61,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 
 Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
 without it. With it, the preset can also switch off the quiet time and the larger work area in exams, and the site chooses
-the entries of the navigation, a bar at the top instead of the rail, links of its own and pinned pages.
+the entries of the navigation, a bar at the top instead of the rail, links of its own, pinned pages and an inbox.
 
 The "My courses" page is switched off on new sites since Moodle 5.3. The course drawer works without it; its link to all
 courses then leads to the course categories.
@@ -82,12 +85,15 @@ focus view.
   has the same entries.
 - The course drawer lists up to 50 courses, and the look into a course is an extract of long courses.
 - Tools that choose their height once, when they load, keep it in the focus view.
+- The search looks for names, not for text inside activities, and shows up to eight results of each kind. Activities are found in
+  the course that is open.
 - A person who teaches their first course may have to wait up to five minutes, or log in again, to be offered the space for
   teaching.
 
 ## Roadmap
 
-- A command palette
+- Quizzes, assignments and forums with a clearer view
+- A reader for pages and books
 
 ## Contributing and support
 
