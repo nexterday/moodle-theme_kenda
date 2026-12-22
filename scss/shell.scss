@@ -109,6 +109,7 @@ $kenda-bar-height: 4rem !default;
     display: -webkit-box;
     max-width: 100%;
     overflow: hidden;
+    hyphens: auto;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
 }

@@ -20,12 +20,13 @@ use core_privacy\local\metadata\collection;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\user_preference_provider;
 use core_privacy\local\request\writer;
+use theme_kenda\local\reading_comfort;
 use theme_kenda\local\shortcuts;
 use theme_kenda\local\spaces;
 use theme_kenda\local\text_size;
 
 /**
- * Privacy provider. The theme remembers the space, the size of the text in exams and the keys someone chose.
+ * Privacy provider. The theme remembers the space, the look of text and the keys someone chose. Notes stay in the browser.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -43,6 +44,14 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
         $collection->add_user_preference(spaces::PREFERENCE, 'privacy:metadata:preference:space');
         $collection->add_user_preference(text_size::PREFERENCE, 'privacy:metadata:preference:examtext');
         $collection->add_user_preference(shortcuts::PREFERENCE, 'privacy:metadata:preference:shortcuts');
+        foreach (reading_comfort::NAMES as $preference => $name) {
+            $collection->add_user_preference($preference, "privacy:metadata:preference:read{$name}");
+        }
+        $collection->add_external_location_link('browser', [
+            'text' => 'privacy:metadata:browser:text',
+            'place' => 'privacy:metadata:browser:place',
+            'time' => 'privacy:metadata:browser:time',
+        ], 'privacy:metadata:browser');
         return $collection;
     }
 
@@ -80,6 +89,17 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
                 transform::yesno($shortcuts),
                 get_string('privacy:metadata:preference:shortcuts', 'theme_kenda'),
             );
+        }
+
+        foreach (reading_comfort::NAMES as $preference => $name) {
+            if (get_user_preferences($preference, null, $userid) !== null) {
+                writer::export_user_preference(
+                    'theme_kenda',
+                    $preference,
+                    reading_comfort::get_label($preference, reading_comfort::get($preference, $userid)),
+                    get_string("privacy:metadata:preference:read{$name}", 'theme_kenda'),
+                );
+            }
         }
     }
 }

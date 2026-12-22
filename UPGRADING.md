@@ -2,6 +2,13 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.0
+
+- The reader is switched on for sites that use at least one of the **Clearer activities**. Switch it off there.
+- The bar comes before the content of the page, and the end of a chapter after it. Their classes start with `kenda-`; the content
+  and the navigation of the book are not changed, except that headings without an id get one for the outline.
+- Behat tests that look for the title of the next chapter find it in the list of chapters and at the end of the chapter, too.
+
 ## 0.7.0
 
 - The theme now has its own renderers for `mod_quiz`, `mod_assign` and `mod_forum`. They add to what the renderers of Moodle

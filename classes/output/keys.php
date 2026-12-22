@@ -36,14 +36,17 @@ class keys implements renderable, templatable {
     /** @var string Keys for grading an assignment. */
     public const GRADER = 'grader';
 
+    /** @var string Keys for the chapters of a book. */
+    public const BOOK = 'book';
+
     /**
      * Creates the list.
      *
-     * @param string $page QUIZ or GRADER.
+     * @param string $page QUIZ, GRADER or BOOK.
      * @param bool $turnpages Whether there are keys for the previous and the next page of a quiz.
      */
     public function __construct(
-        /** @var string QUIZ or GRADER. */
+        /** @var string QUIZ, GRADER or BOOK. */
         private readonly string $page,
         /** @var bool Whether there are keys for the previous and the next page of a quiz. */
         private readonly bool $turnpages = true,
@@ -66,6 +69,10 @@ class keys implements renderable, templatable {
                 'K' => 'keyspreviousperson',
                 'Ctrl + Enter' => 'keyssave',
             ],
+            // The arrows point to where the pages of a book are in this language.
+            self::BOOK => right_to_left()
+                ? ['←' => 'keysnextchapter', '→' => 'keyspreviouschapter']
+                : ['→' => 'keysnextchapter', '←' => 'keyspreviouschapter'],
         };
         return [
             'page' => $this->page,

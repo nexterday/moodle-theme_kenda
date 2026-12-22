@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+- Pages and books have a bar with an outline or the chapters, the time for reading, and choices for the text: letters, size, space
+  between lines, and one paragraph at a time. The choices are user preferences.
+  The clear letters are the font Atkinson Hyperlegible Next, which comes with the theme.
+- **Listen** reads the text aloud on devices with a voice for its language. Voices that need a service are not used.
+- **Notes** beside pages, books, files and links. They stay in the browser and can be saved as a Markdown file or printed.
+- Chapters of a book end with the progress and a button to the next chapter, or back to the course. The arrow keys turn the
+  pages for people who use the keyboard shortcuts.
+- New choice for pages, books, files and links under **Clearer activities**.
+
 ## 0.7.0
 
 - Quizzes: a card with the number of questions, the time and the attempts before an attempt starts.

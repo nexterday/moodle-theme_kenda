@@ -40,6 +40,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
     /** @var stage|null|false The focus view of the page, false as long as nobody asked for it. */
     private stage|null|false $stage = false;
 
+    /** @var reader|null|false The help for reading, false as long as nobody asked for it. */
+    private reader|null|false $reader = false;
+
     /**
      * Returns the attributes of the html tag, in exams with the size of the text.
      *
@@ -70,6 +73,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
         if (isset(self::LAYOUT_CLASSES[$file])) {
             $additionalclasses[] = self::LAYOUT_CLASSES[$file];
         }
+
+        array_push($additionalclasses, ...$this->render_reader(fn(reader $reader) => $reader->get_body_classes(), []));
 
         return parent::body_attributes($additionalclasses);
     }
@@ -139,6 +144,52 @@ class core_renderer extends \theme_boost\output\core_renderer {
             '',
         );
         return $button ? \core\output\html_writer::div($html . $button, 'kenda-gps-row') : $html;
+    }
+
+    /**
+     * Returns what comes before the content, with the bar of the reader.
+     *
+     * @param bool $onlyifnotcalledbefore Whether to return it only once.
+     * @return string
+     */
+    public function course_content_header($onlyifnotcalledbefore = false) {
+        return parent::course_content_header($onlyifnotcalledbefore) . $this->render_reader(
+            fn(reader $reader) => $this->render_from_template('theme_kenda/reader', $reader->export_for_template($this)),
+            '',
+        );
+    }
+
+    /**
+     * Returns what comes right after the content, in a book the way to the next chapter.
+     *
+     * @return string
+     */
+    public function activity_navigation() {
+        return $this->render_reader(function (reader $reader): string {
+            $end = $reader->export_end($this);
+            return $end ? $this->render_from_template('theme_kenda/reader_end', $end) : '';
+        }, '') . parent::activity_navigation();
+    }
+
+    /**
+     * Uses the reader of this page. If something goes wrong, the page is shown without it.
+     *
+     * @param callable $use Gets the reader.
+     * @param mixed $fallback What to return if there is no reader, or if it fails.
+     * @return mixed
+     */
+    private function render_reader(callable $use, mixed $fallback): mixed {
+        try {
+            if ($this->reader === false) {
+                $this->reader = null;
+                $this->reader = reader::create($this->page);
+            }
+            return $this->reader ? $use($this->reader) : $fallback;
+        } catch (\Throwable $e) {
+            $this->reader = null;
+            debugging("Kenda could not show its reader: {$e->getMessage()}", DEBUG_DEVELOPER, $e->getTrace());
+            return $fallback;
+        }
     }
 
     /**

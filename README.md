@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.7.0, not ready for production.
+**Status:** development version 0.8.0, not ready for production.
 
 ![Course page with the Kenda theme](docs/screenshots/course.png)
 
@@ -31,8 +31,13 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   rubric or marking guide before they hand it in.
 - **Forums that stay readable.** Replies can be folded, posts of teachers have a mark, and a quick reply stays at the bottom of
   the window while you read on.
-- **Keys for quizzes and grading.** Choose answers and rubric levels with the number keys, and go to the next page or person
-  without the mouse. They are off until you turn them on under **Keyboard shortcuts**.
+- **Keys for quizzes, grading and books.** Choose answers and rubric levels with the number keys, and go to the next page, person
+  or chapter without the mouse. They are off until you turn them on under **Keyboard shortcuts**.
+- **Reading in comfort.** Pages and books have an outline, the time it takes to read them, and text the way you like it: other
+  letters, larger, with more space, or one paragraph at a time. On devices with a voice for the language, you can listen.
+- **Notes beside the text.** Write while you read a page, book, file or link. Notes stay in your browser; save them as a file or
+  print them.
+- **Books that lead on.** Every chapter ends with how far you are and a button to the next one.
 - **Friendly to plugins.** Standard pages keep the structure of Boost, and the rules of Kenda only address its own elements,
   so plugins look the way they were made. If the navigation of Kenda fails, the page shows the one of Boost.
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
@@ -64,7 +69,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Background image, login page background image | As in Boost |
 | Unneeded blocks | Blocks left out of the "Add a block" menu |
 | Focus view | For every activity: opens by itself, always or only with a large tool, has a button, or is off |
-| Clearer activities | Whether quizzes, assignments and forums have the additions of Kenda |
+| Clearer activities | Whether quizzes, assignments, forums, and things to read have the additions of Kenda |
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
 Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
@@ -79,8 +84,10 @@ Whether the login information and the language menu appear during an exam is dec
 
 ## Privacy
 
-Kenda stores three user preferences: the space that a person chose last, the size of the text in exams and whether the
-keyboard shortcuts are on. What students tick in the list for checking their work is not stored. Preferences for the
+Kenda stores these user preferences: the space that a person chose last, the size of the text in exams, whether the keyboard
+shortcuts are on, and how text looks for reading. Notes are kept in a database of the browser and never sent to the site, so
+they are not part of data exports or backups of the site. People who share a user account of a computer could find them with the
+tools of the browser. Listening only uses voices that work on the device itself. What students tick in the list for checking their work is not stored. Preferences for the
 drawers and the colour mode belong to Boost. The browser remembers until its tab is closed for which activities you left the
 focus view.
 
@@ -101,11 +108,14 @@ focus view.
 
 - The list for checking the work needs a rubric or marking guide that students may see before they are graded.
 - The experimental nested view of forums has no marks and no folding.
+- Notes do not move to another browser or device. Guests, and administrators who are logged in as somebody else, have none.
+- The clear letters cover Latin scripts. Other scripts use a font of the device.
+- The look of the text is inherited, so content with its own fonts or sizes keeps them. PDF files and pages in frames do, too.
 - The keyboard shortcuts are not part of exams in Safe Exam Browser or in a full-screen window.
 
 ## Roadmap
 
-- A reader for pages and books
+- Cards for blocks on the dashboard
 
 ## Contributing and support
 
@@ -116,3 +126,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [SUPPORT.md](SUPPORT.md). Report secu
 
 Copyright 2026 [Nexterday](https://github.com/Nexterday). GNU GPL v3 or later, see [LICENSE](LICENSE).
 Use at your own risk.
+
+The theme contains the font [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), copyright
+2020-2024 The Atkinson Hyperlegible Next Project Authors, under the [SIL Open Font License 1.1](fonts/OFL.txt).

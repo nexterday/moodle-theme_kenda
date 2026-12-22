@@ -129,4 +129,114 @@ class behat_theme_kenda extends behat_base {
             throw new ExpectationException("Answer {$found} is chosen.", $this->getSession());
         }
     }
+
+    /**
+     * Creates a page with two headings and enough text to scroll.
+     *
+     * @Given a page to read :name exists in course :course
+     * @param string $name Name of the activity.
+     * @param string $course Short name of the course.
+     */
+    public function a_page_to_read_exists_in_course(string $name, string $course): void {
+        global $DB;
+
+        $text = '<p>' . str_repeat('Every cell has a job to do. ', 14) . '</p>';
+        testing_util::get_data_generator()->create_module('page', [
+            'course' => $DB->get_field('course', 'id', ['shortname' => $course], MUST_EXIST),
+            'name' => $name,
+            'content' => '<h3>Overview</h3>' . str_repeat($text, 3) . '<h3>Walls</h3>' . str_repeat($text, 4),
+            'contentformat' => FORMAT_HTML,
+        ]);
+    }
+
+    /**
+     * Checks that a link to a heading does not hide it behind the bar.
+     *
+     * @Then the heading :text should be right below the reader
+     * @param string $text The heading.
+     */
+    public function the_heading_should_be_right_below_the_reader(string $text): void {
+        $text = json_encode($text);
+        $this->spin(function () use ($text): bool {
+            $distance = $this->evaluate_script(
+                "[...document.querySelectorAll('[role=main] h3')].find((heading) => heading.textContent === {$text})"
+                    . ".getBoundingClientRect().top - document.querySelector('.kenda-reader').getBoundingClientRect().bottom",
+            );
+            if ($distance < 0 || $distance > 60) {
+                throw new ExpectationException("The distance is {$distance} pixels.", $this->getSession());
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Checks that people can read while they write.
+     *
+     * @Then the notes should not cover the text
+     */
+    public function the_notes_should_not_cover_the_text(): void {
+        $covered = $this->evaluate_script(
+            "document.querySelector('[role=main] p').getBoundingClientRect().right"
+                . " - document.querySelector('.kenda-notes').getBoundingClientRect().left",
+        );
+        if ($covered > 0) {
+            throw new ExpectationException("The notes cover {$covered} pixels of the text.", $this->getSession());
+        }
+    }
+
+    /**
+     * Checks that the browser got the file of a font.
+     *
+     * @Then the font :name should be loaded
+     * @param string $name The name of the font.
+     */
+    public function the_font_should_be_loaded(string $name): void {
+        $name = json_encode($name);
+        $this->spin(function () use ($name): bool {
+            $loaded = $this->evaluate_script(
+                "[...document.fonts].some((font) => font.family.replace(/[\"']/g, '') === {$name} && font.status === 'loaded')",
+            );
+            if (!$loaded) {
+                throw new ExpectationException("The font {$name} is not loaded.", $this->getSession());
+            }
+            return true;
+        });
+    }
+
+    /**
+     * Replaces the voices of the browser, which has none in tests.
+     *
+     * @Given /^this device has a voice (?P<kind>of its own|from a service only)$/
+     * @param string $kind Whether the voice works without a service.
+     */
+    public function this_device_has_a_voice(string $kind): void {
+        $local = json_encode($kind === 'of its own');
+        $this->execute_script(<<<JS
+            (() => {
+                const synthesis = window.speechSynthesis;
+                window.SpeechSynthesisUtterance = class extends EventTarget {
+                    constructor(text) {
+                        super();
+                        this.text = text;
+                    }
+                };
+                synthesis.getVoices = () => [{lang: 'en-GB', localService: {$local}, default: true}];
+                synthesis.speak = () => null;
+                synthesis.dispatchEvent(new Event('voiceschanged'));
+            })();
+            JS);
+    }
+
+    /**
+     * Presses an arrow key while nothing on the page has the focus.
+     *
+     * @When I press the arrow key :direction on the page
+     * @param string $direction left or right.
+     */
+    public function i_press_the_arrow_key_on_the_page(string $direction): void {
+        $this->execute_script('document.activeElement.blur();');
+        $key = $direction === 'left' ? behat_keys::ARROW_LEFT : behat_keys::ARROW_RIGHT;
+        behat_base::type_keys($this->getSession(), [$key]);
+        $this->wait_for_pending_js();
+    }
 }

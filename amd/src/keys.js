@@ -14,7 +14,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Keys for the attempt of a quiz and for grading. They press the buttons that are on the page, so nothing works differently.
+ * Keys for the attempt of a quiz, for grading and for books.
+ *
+ * They press the buttons that are on the page, so nothing works differently.
  *
  * @module     theme_kenda/keys
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -44,6 +46,10 @@ const SELECTORS = {
     save: '[data-region="grading-actions-form"]:not(.hide) [name="saveandshownext"]',
     criterion: '.gradingform_rubric .criterion',
     level: '.level[role="radio"]',
+    // Arrows change what is chosen in these, or move the cursor.
+    arrows: 'input, [role="tab"], [role="radio"], [role="treeitem"], [role="menuitem"], [role="separator"]',
+    nextChapter: '[data-action="kenda-chapter-next"]',
+    previousChapter: '[data-action="kenda-chapter-previous"]',
 };
 
 const PREFERENCE = 'theme_kenda_shortcuts';
@@ -128,6 +134,20 @@ const flagQuestion = () => {
     return !!question && press(question.querySelector(SELECTORS.flag));
 };
 
+/**
+ * Goes to a chapter of a book.
+ *
+ * @param {Boolean} isRight Whether the arrow to the right was pressed. In some languages, that is the way back.
+ * @returns {Boolean}
+ */
+const turnPage = (isRight) => {
+    if (document.activeElement.closest(SELECTORS.arrows)) {
+        return false;
+    }
+    const isNext = isRight !== (document.documentElement.dir === 'rtl');
+    return press(document.querySelector(isNext ? SELECTORS.nextChapter : SELECTORS.previousChapter));
+};
+
 const PAGES = {
     quiz: {
         choose: chooseAnswer,
@@ -139,6 +159,10 @@ const PAGES = {
         choose: chooseLevel,
         j: () => press(document.querySelector(SELECTORS.nextPerson)),
         k: () => press(document.querySelector(SELECTORS.previousPerson)),
+    },
+    book: {
+        arrowright: () => turnPage(true),
+        arrowleft: () => turnPage(false),
     },
 };
 
@@ -156,7 +180,7 @@ const isBusy = () => {
  * Handles a key.
  *
  * @param {KeyboardEvent} event The event.
- * @param {String} page quiz or grader.
+ * @param {String} page quiz, grader or book.
  * @param {Object} actions What the keys do.
  */
 const handleKey = (event, page, actions) => {
@@ -170,8 +194,8 @@ const handleKey = (event, page, actions) => {
     } else if (!event.ctrlKey && !event.metaKey && !event.altKey && !isBusy()) {
         const action = actions[event.key.toLowerCase()];
         if (/^[1-9]$/.test(event.key)) {
-            done = actions.choose(Number(event.key));
-        } else if (event.key.length === 1 && action) {
+            done = !!actions.choose?.(Number(event.key));
+        } else if (action && (event.key.length === 1 || !event.shiftKey)) {
             done = action();
         }
     }
@@ -183,7 +207,7 @@ const handleKey = (event, page, actions) => {
 /**
  * Starts the module.
  *
- * @param {String} page quiz or grader.
+ * @param {String} page quiz, grader or book.
  * @param {Boolean} turnPages Whether there are keys for the pages of a quiz.
  */
 export const init = (page, turnPages) => {

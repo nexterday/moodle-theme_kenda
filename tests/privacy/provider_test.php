@@ -20,6 +20,7 @@ use context_system;
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\writer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use theme_kenda\local\reading_comfort;
 use theme_kenda\local\shortcuts;
 use theme_kenda\local\spaces;
 use theme_kenda\local\text_size;
@@ -40,7 +41,13 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
     public function test_metadata(): void {
         $items = provider::get_metadata(new collection('theme_kenda'))->get_collection();
         $names = array_map(fn($item) => $item->get_name(), $items);
-        $this->assertSame([spaces::PREFERENCE, text_size::PREFERENCE, shortcuts::PREFERENCE], $names);
+        $this->assertSame([
+            spaces::PREFERENCE,
+            text_size::PREFERENCE,
+            shortcuts::PREFERENCE,
+            ...array_keys(reading_comfort::CHOICES),
+            'browser',
+        ], $names);
     }
 
     /**
@@ -68,5 +75,13 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         provider::export_user_preferences((int) $user->id);
         $data = writer::with_context(context_system::instance())->get_user_preferences('theme_kenda');
         $this->assertSame('Yes', $data->{shortcuts::PREFERENCE}->value);
+        $this->assertObjectNotHasProperty(reading_comfort::FONT, $data);
+
+        set_user_preference(reading_comfort::FONT, 'serif', $user);
+        set_user_preference(reading_comfort::LINES, '200', $user);
+        provider::export_user_preferences((int) $user->id);
+        $data = writer::with_context(context_system::instance())->get_user_preferences('theme_kenda');
+        $this->assertSame('Like in a book', $data->{reading_comfort::FONT}->value);
+        $this->assertSame('Most', $data->{reading_comfort::LINES}->value);
     }
 }

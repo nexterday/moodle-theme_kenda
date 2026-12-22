@@ -145,6 +145,21 @@ final class theme_test extends \advanced_testcase {
     }
 
     /**
+     * The font for reading comes from the theme, not from another site, and its licence is there.
+     */
+    public function test_font(): void {
+        global $CFG;
+
+        $this->resetAfterTest();
+        $css = theme_config::load('kenda')->get_css_content();
+        foreach (['atkinson-hyperlegible-next.woff2', 'atkinson-hyperlegible-next-italic.woff2'] as $file) {
+            $this->assertStringStartsWith('wOF2', file_get_contents("{$CFG->dirroot}/theme/kenda/fonts/{$file}"));
+            $this->assert_css('~url\([^)]*/theme/font\.php[^)]*/kenda/theme/[^)]*' . preg_quote($file, '~') . '~', $css);
+        }
+        $this->assertFileExists("{$CFG->dirroot}/theme/kenda/fonts/OFL.txt");
+    }
+
+    /**
      * Languages from right to left get the same rules. Moodle parses the stylesheet for them, which not all of CSS survives.
      */
     public function test_right_to_left(): void {

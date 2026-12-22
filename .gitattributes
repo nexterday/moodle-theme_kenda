@@ -2,6 +2,7 @@
 * text=auto eol=lf
 
 *.png binary
+*.woff2 binary
 *.zip binary
 
 # Repository-only files stay out of release archives.

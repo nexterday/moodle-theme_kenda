@@ -34,8 +34,11 @@ class studios {
     /** @var string Discussions of forums. */
     public const FORUM = 'forum';
 
+    /** @var string Pages, books, files and links. */
+    public const READER = 'reader';
+
     /** @var string[] All of them. */
-    public const ALL = [self::QUIZ, self::ASSIGN, self::FORUM];
+    public const ALL = [self::QUIZ, self::ASSIGN, self::FORUM, self::READER];
 
     /**
      * Tells whether an activity gets the additions of Kenda.

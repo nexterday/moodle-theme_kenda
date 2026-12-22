@@ -1,0 +1,60 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/reader_end
+
+    The end of a chapter: how far the person is, and the way to the next chapter or back to the course.
+
+    Context variables required for this template:
+    * place, number, count - Which chapter this is, in words and as numbers.
+    * previous, next - title as HTML and url of the chapters around this one. Can be missing.
+    * courseurl - Address of the course.
+    * keys - Data for theme_kenda/keys.
+
+    Example context (json):
+    {
+        "place": "Chapter 2 of 3",
+        "number": 2,
+        "count": 3,
+        "previous": {"title": "1. Cells", "url": "https://example.com/1"},
+        "next": {"title": "2. Tissue", "url": "https://example.com/3"},
+        "courseurl": "https://example.com/course/view.php?id=2",
+        "keys": {"page": "book", "turnpages": true, "on": false, "keys": [{"key": "→", "what": "Next chapter"}]}
+    }
+}}
+<nav class="kenda-chapter-end d-print-none" aria-label="{{#str}}chapters, theme_kenda{{/str}}">
+    <p class="kenda-chapter-place" id="kenda-chapter-place">{{^next}}{{#str}}chapterend, theme_kenda{{/str}} {{/next}}{{place}}</p>
+    <progress class="kenda-chapter-progress" max="{{count}}" value="{{number}}" aria-labelledby="kenda-chapter-place"></progress>
+    <div class="kenda-chapter-links">
+        {{#next}}
+            <a class="btn btn-primary kenda-chapter-link" href="{{url}}" data-action="kenda-chapter-next">
+                <span>{{#str}}chapternext, theme_kenda{{/str}} <strong>{{{title}}}</strong></span>
+            </a>
+        {{/next}}
+        {{^next}}
+            <a class="btn btn-primary kenda-chapter-link" href="{{courseurl}}">{{#str}}chaptertocourse, theme_kenda{{/str}}</a>
+        {{/next}}
+        {{#previous}}
+            <a class="btn btn-secondary kenda-chapter-link" href="{{url}}" data-action="kenda-chapter-previous">
+                <span>{{#str}}chapterprevious, theme_kenda{{/str}} <strong>{{{title}}}</strong></span>
+            </a>
+        {{/previous}}
+    </div>
+</nav>
+{{#keys}}
+    {{> theme_kenda/keys }}
+{{/keys}}

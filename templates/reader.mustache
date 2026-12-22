@@ -1,0 +1,135 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/reader
+
+    The bar above something to read. Parts that need a script are only shown if scripts run, or when the script has filled them.
+
+    Context variables required for this template:
+    * hastext - Whether there is text to work with.
+    * chapters - The chapters of a book: place and items with title as HTML, url, sub, hidden and current. Can be missing.
+    * comfort - Groups of choices for the text: name of the preference, short name, title and choices.
+    * focus, focusname - Whether one paragraph at a time is on, and its preference.
+    * notes - What is saved with a note, see theme_kenda/notes. Can be missing.
+
+    Example context (json):
+    {
+        "hastext": true,
+        "chapters": {
+            "place": "Chapter 2 of 3",
+            "items": [
+                {"title": "1. Cells", "url": "https://example.com/1", "sub": false, "hidden": false, "current": false},
+                {"title": "1.1. Walls", "url": "https://example.com/2", "sub": true, "hidden": false, "current": true}
+            ]
+        },
+        "comfort": [
+            {
+                "name": "theme_kenda_readfont",
+                "short": "font",
+                "title": "Letters",
+                "choices": [
+                    {"value": "site", "label": "As on this site", "checked": true},
+                    {"value": "serif", "label": "Like in a book", "checked": false}
+                ]
+            }
+        ],
+        "focus": false,
+        "focusname": "theme_kenda_readfocus",
+        "notes": null
+    }
+}}
+<div class="kenda-reader d-print-none" role="region" aria-label="{{#str}}reader, theme_kenda{{/str}}" data-region="kenda-reader">
+    {{#chapters}}
+        <details class="kenda-reader-menu" data-region="kenda-reader-menu">
+            <summary class="kenda-reader-button">
+                <span aria-hidden="true">{{#pix}}book, core{{/pix}}</span>
+                <span class="kenda-reader-label">{{#str}}chapters, theme_kenda{{/str}}</span>
+            </summary>
+            <nav class="kenda-reader-panel" aria-label="{{#str}}chapters, theme_kenda{{/str}}">
+                <ol class="kenda-reader-list">
+                    {{#items}}
+                        <li{{#sub}} class="kenda-reader-sub"{{/sub}}>
+                            <a class="kenda-reader-link{{#hidden}} kenda-reader-hidden{{/hidden}}" href="{{url}}"{{!
+                                }}{{#current}} aria-current="page"{{/current}}>{{{title}}}{{!
+                                }}{{#hidden}} ({{#str}}hiddenfromstudents{{/str}}){{/hidden}}</a>
+                        </li>
+                    {{/items}}
+                </ol>
+            </nav>
+        </details>
+    {{/chapters}}
+    {{#hastext}}
+        <details class="kenda-reader-menu" data-region="kenda-reader-menu" data-part="outline" hidden>
+            <summary class="kenda-reader-button">
+                <span aria-hidden="true">{{#pix}}i/section, core{{/pix}}</span>
+                <span class="kenda-reader-label">{{#str}}readoutline, theme_kenda{{/str}}</span>
+            </summary>
+            <nav class="kenda-reader-panel" aria-label="{{#str}}readoutline, theme_kenda{{/str}}">
+                <ol class="kenda-reader-list" data-region="kenda-reader-outline"></ol>
+            </nav>
+        </details>
+        <span class="kenda-reader-time" data-region="kenda-reader-time"></span>
+        <details class="kenda-reader-menu kenda-reader-script" data-region="kenda-reader-menu">
+            <summary class="kenda-reader-button">
+                <span aria-hidden="true">{{#pix}}e/styleparagraph, core{{/pix}}</span>
+                <span class="kenda-reader-label">{{#str}}readtext, theme_kenda{{/str}}</span>
+            </summary>
+            <div class="kenda-reader-panel" data-region="kenda-reader-comfort">
+                {{#comfort}}
+                    <fieldset class="kenda-reader-group">
+                        <legend class="kenda-reader-legend">{{title}}</legend>
+                        {{#choices}}
+                            <div class="form-check form-check-inline">
+                                <input type="radio" class="form-check-input" id="kenda-read-{{short}}-{{value}}" name="{{name}}"{{!
+                                    }} value="{{value}}" data-short="{{short}}"{{#checked}} checked{{/checked}}>
+                                <label class="form-check-label" for="kenda-read-{{short}}-{{value}}">{{label}}</label>
+                            </div>
+                        {{/choices}}
+                    </fieldset>
+                {{/comfort}}
+                <div class="form-check form-switch">
+                    <input type="checkbox" role="switch" class="form-check-input" id="kenda-read-focus" name="{{focusname}}"{{!
+                        }} value="1" data-short="focus" aria-describedby="kenda-read-focus-desc"{{#focus}} checked{{/focus}}>
+                    <label class="form-check-label" for="kenda-read-focus">{{#str}}readfocus, theme_kenda{{/str}}</label>
+                </div>
+                <p class="kenda-reader-hint" id="kenda-read-focus-desc">{{#str}}readfocus_desc, theme_kenda{{/str}}</p>
+            </div>
+        </details>
+        <button type="button" class="kenda-reader-button" data-action="kenda-reader-listen" hidden>
+            <span aria-hidden="true">{{#pix}}i/messagecontentaudio, core{{/pix}}</span>
+            <span class="kenda-reader-label" data-region="kenda-reader-listen-label">{{#str}}readaloud, theme_kenda{{/str}}</span>
+        </button>
+    {{/hastext}}
+    {{#notes}}
+        <button type="button" class="kenda-reader-button kenda-reader-last" data-action="kenda-notes-toggle"{{!
+            }} aria-expanded="false" aria-controls="kenda-notes" hidden>
+            <span aria-hidden="true">{{#pix}}i/edit, core{{/pix}}</span>
+            <span class="kenda-reader-label" data-region="kenda-notes-label">{{#str}}notes, theme_kenda{{/str}}</span>
+        </button>
+    {{/notes}}
+</div>
+{{#hastext}}
+    <div class="kenda-reader-frame d-print-none" data-region="kenda-reader-frame" hidden></div>
+    {{#js}}
+    require(['theme_kenda/reader'], function(reader) {
+        reader.init();
+    });
+    {{/js}}
+{{/hastext}}
+{{#notes}}
+    {{> theme_kenda/notes }}
+{{/notes}}

@@ -42,7 +42,7 @@ Feature: Find my way with the Kenda navigation
     When I log in as "<user>"
     Then "Dashboard" "link" should exist in the ".kenda-rail" "css_element"
     And "Teaching" "button" <teaching> in the ".kenda-panel-body" "css_element"
-    And "Administration" "button" <admin> in the ".kenda-panel-body" "css_element"
+    And "Admin" "button" <admin> in the ".kenda-panel-body" "css_element"
 
     Examples:
       | user     | teaching         | admin            |
@@ -68,7 +68,7 @@ Feature: Find my way with the Kenda navigation
 
   Scenario: The space for administration leads to the site administration
     Given I log in as "admin"
-    When I click on "Administration" "button" in the ".kenda-rail" "css_element"
+    When I click on "Admin" "button" in the ".kenda-rail" "css_element"
     Then I should see "Site administration" in the "page-header" "region"
     And I click on "Users" "link" in the ".kenda-rail" "css_element"
     And I should see "Terry Teacher"
