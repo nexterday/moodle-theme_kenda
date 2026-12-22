@@ -23,6 +23,9 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use core\di;
+use core\hook\manager;
+use theme_kenda\hook\site_tokens;
 use theme_kenda\local\tokens;
 
 /**
@@ -51,13 +54,16 @@ function theme_kenda_get_main_scss_content($theme) {
  * Returns the SCSS variables that depend on the theme settings.
  *
  * Boost adds its own part first, with the brand colour and the initial SCSS of the administrator. Everything here is a
- * default, so those keep the last word.
+ * default, so those keep the last word. Other plugins can provide values for settings that are empty.
  *
  * @param theme_config $theme The theme that is being compiled.
  * @return string
  */
 function theme_kenda_get_pre_scss($theme) {
-    return tokens::from_settings($theme->settings)->get_scss();
+    $hook = new site_tokens();
+    di::get(manager::class)->dispatch($hook);
+
+    return tokens::from_settings($theme->settings, $hook->get_tokens())->get_scss();
 }
 
 /**

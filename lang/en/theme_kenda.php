@@ -26,12 +26,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['accentcolor'] = 'Accent colour';
-$string['accentcolor_desc'] = 'A second colour, used sparingly next to the brand colour.';
+$string['accentcolor_desc'] = 'A second colour, used sparingly next to the brand colour. Leave it empty for the colour of Kenda or of the preset.';
 $string['advancedsettings'] = 'Advanced settings';
 $string['backgroundimage'] = 'Background image';
 $string['backgroundimage_desc'] = 'The image to display as a background of the site. It is not shown on small screens.';
 $string['brandcolor'] = 'Brand colour';
-$string['brandcolor_desc'] = 'The main colour for buttons, links and active items. Leave it empty for the blue of Kenda. Pick a colour that is easy to read on white.';
+$string['brandcolor_desc'] = 'The main colour for buttons, links and active items. Leave it empty for the blue of Kenda or the colour of the preset. Pick a colour that is easy to read on white.';
 $string['choosereadme'] = 'Kenda is a calm, clear theme based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.';
 $string['configtitle'] = 'Kenda';
 $string['exambar'] = 'Exam information';
@@ -43,6 +43,7 @@ $string['pluginname'] = 'Kenda';
 $string['privacy:metadata'] = 'The Kenda theme does not store any personal data. Preferences for the drawers and the colour mode belong to the Boost theme.';
 $string['radius'] = 'Rounded corners';
 $string['radius_desc'] = 'How round cards and panels are. Buttons and fields are a little less round.';
+$string['radiusdefault'] = 'As in Kenda or the preset';
 $string['radiuspixels'] = '{$a} pixels';
 $string['radiussquare'] = 'Square';
 $string['rawscss'] = 'Raw SCSS';

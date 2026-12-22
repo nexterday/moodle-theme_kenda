@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Brand colour, accent colour and rounded corners can stay empty. They then come from the preset of the companion plugin
+  `local_kenda`, or from the defaults of Kenda.
+- New hook `theme_kenda\hook\site_tokens` for plugins that provide the colours and corners of the site.
+
 ## 0.1.0
 
 - Kenda as a child theme of Boost for Moodle 5.0 to 5.3. Standard pages keep the structure of Boost.

@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.1.0, not ready for production.
+**Status:** development version 0.2.0, not ready for production.
 
 ![Course page with the Kenda theme](docs/screenshots/course.png)
 
@@ -43,6 +43,9 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Unneeded blocks | Blocks left out of the "Add a block" menu |
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
+Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
+without it.
+
 Whether the login information and the language menu appear during an exam is decided by Moodle, under
 **Site administration > Appearance**.
 
@@ -61,7 +64,6 @@ Kenda stores no personal data. Preferences for the drawers and the colour mode b
 - A distraction-free mode for external tools, H5P and SCORM
 - Question overview, text size and canvas tools for exams
 - A command palette
-- A companion plugin with presets for different kinds of institutions
 
 ## Contributing and support
 

@@ -39,6 +39,12 @@ final class tokens {
     /** @var int[] Corner radius choices in pixels. */
     public const RADIUS_CHOICES = [0, 4, 8, 12, 16, 20];
 
+    /** @var int Largest corner radius in pixels. */
+    public const MAX_RADIUS = 32;
+
+    /** @var float Contrast that WCAG 2.2 AA requires between text and its background. */
+    public const TEXT_CONTRAST = 4.5;
+
     /** @var string Colours that can go into SCSS: hexadecimal, a name, rgb() or hsl(). */
     private const COLOUR_PATTERN = '/^(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]{3,20}|(rgb|hsl)a?\([0-9., %]+\))$/i';
 
@@ -65,20 +71,23 @@ final class tokens {
     ) {
         $this->primary = self::clean_colour($primary, self::DEFAULT_PRIMARY);
         $this->accent = self::clean_colour($accent, self::DEFAULT_ACCENT);
-        $this->radius = in_array($radius, self::RADIUS_CHOICES, true) ? $radius : self::DEFAULT_RADIUS;
+        $this->radius = $radius >= 0 && $radius <= self::MAX_RADIUS ? $radius : self::DEFAULT_RADIUS;
     }
 
     /**
      * Creates the tokens from the settings of the theme.
      *
-     * @param stdClass $settings The theme settings, some of which may not exist yet.
+     * @param stdClass $settings The theme settings, some of which may be empty or not exist yet.
+     * @param self $base The tokens for everything that is not set.
      * @return self
      */
-    public static function from_settings(stdClass $settings): self {
+    public static function from_settings(stdClass $settings, self $base = new self()): self {
+        $radius = $settings->radius ?? '';
+
         return new self(
-            (string) ($settings->brandcolor ?? ''),
-            (string) ($settings->accentcolor ?? ''),
-            (int) ($settings->radius ?? self::DEFAULT_RADIUS),
+            self::clean_colour((string) ($settings->brandcolor ?? ''), $base->primary),
+            self::clean_colour((string) ($settings->accentcolor ?? ''), $base->accent),
+            is_numeric($radius) ? (int) $radius : $base->radius,
         );
     }
 
@@ -114,6 +123,76 @@ final class tokens {
             $scss .= "\${$name}: {$value} !default;\n";
         }
         return $scss;
+    }
+
+    /**
+     * Returns the tokens as a CSS rule for one page, on top of the stylesheet of the site.
+     *
+     * The rule is outside of the cascade layers, so it wins over the tokens in the stylesheet. It only sets properties
+     * that Kenda uses itself, the content of the page keeps the colours of the site.
+     *
+     * @return string
+     */
+    public function get_css(): string {
+        $properties = [
+            'primary' => $this->primary,
+            'on-primary' => self::get_text_colour($this->primary),
+            'primary-soft' => "color-mix(in srgb, {$this->primary} 12%, transparent)",
+            'accent' => $this->accent,
+            'radius' => "{$this->radius}px",
+            'radius-sm' => "{$this->get_small_radius()}px",
+        ];
+
+        $css = '';
+        foreach ($properties as $name => $value) {
+            $css .= "--kenda-{$name}:{$value};";
+        }
+        return ":root{{$css}}";
+    }
+
+    /**
+     * Returns the colour for text on a background: white if it is easy to read, otherwise black.
+     *
+     * @param string $background The background. White is used on anything but a hexadecimal colour.
+     * @return string
+     */
+    public static function get_text_colour(string $background): string {
+        if (!preg_match('/^#([0-9a-f]{3}){1,2}$/i', $background)) {
+            return '#ffffff';
+        }
+        return self::get_contrast($background, '#ffffff') >= self::TEXT_CONTRAST ? '#ffffff' : '#000000';
+    }
+
+    /**
+     * Returns the contrast ratio of two colours as defined by WCAG.
+     *
+     * @param string $first A hexadecimal colour.
+     * @param string $second Another hexadecimal colour.
+     * @return float Between 1 and 21.
+     */
+    public static function get_contrast(string $first, string $second): float {
+        $luminances = [self::get_luminance($first), self::get_luminance($second)];
+        return (max($luminances) + 0.05) / (min($luminances) + 0.05);
+    }
+
+    /**
+     * Returns the relative luminance of a colour as defined by WCAG.
+     *
+     * @param string $colour A hexadecimal colour.
+     * @return float Between 0 and 1.
+     */
+    private static function get_luminance(string $colour): float {
+        $digits = ltrim($colour, '#');
+        if (strlen($digits) === 3) {
+            $digits = preg_replace('/./', '$0$0', $digits);
+        }
+
+        $luminance = 0.0;
+        foreach ([0.2126, 0.7152, 0.0722] as $index => $weight) {
+            $value = hexdec(substr($digits, $index * 2, 2)) / 255;
+            $luminance += $weight * ($value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4);
+        }
+        return $luminance;
     }
 
     /**

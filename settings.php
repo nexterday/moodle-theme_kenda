@@ -46,12 +46,12 @@ if ($ADMIN->fulltree) {
         'theme_kenda/accentcolor',
         get_string('accentcolor', 'theme_kenda'),
         get_string('accentcolor_desc', 'theme_kenda'),
-        tokens::DEFAULT_ACCENT,
+        '',
     );
     $setting->set_updatedcallback('theme_reset_all_caches');
     $page->add($setting);
 
-    $choices = [];
+    $choices = ['' => get_string('radiusdefault', 'theme_kenda')];
     foreach (tokens::RADIUS_CHOICES as $radius) {
         $choices[$radius] = $radius
             ? get_string('radiuspixels', 'theme_kenda', $radius)
@@ -61,7 +61,7 @@ if ($ADMIN->fulltree) {
         'theme_kenda/radius',
         get_string('radius', 'theme_kenda'),
         get_string('radius_desc', 'theme_kenda'),
-        tokens::DEFAULT_RADIUS,
+        '',
         $choices,
     );
     $setting->set_updatedcallback('theme_reset_all_caches');

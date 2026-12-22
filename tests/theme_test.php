@@ -17,8 +17,11 @@
 namespace theme_kenda;
 
 use core_plugin_manager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use theme_config;
+use theme_kenda\hook\site_tokens;
+use theme_kenda\local\tokens;
 
 /**
  * Tests for the configuration and the stylesheet of the theme.
@@ -28,6 +31,7 @@ use theme_config;
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[CoversClass(site_tokens::class)]
 #[CoversFunction('theme_kenda_get_main_scss_content')]
 #[CoversFunction('theme_kenda_get_pre_scss')]
 final class theme_test extends \advanced_testcase {
@@ -92,6 +96,7 @@ final class theme_test extends \advanced_testcase {
      */
     public function test_stylesheet(): void {
         $this->resetAfterTest();
+        $this->redirectHook(site_tokens::class, fn() => null);
         $css = $this->compile();
 
         $this->assert_css('/@layer kenda-tokens,\s*kenda-shell;/', $css);
@@ -120,6 +125,24 @@ final class theme_test extends \advanced_testcase {
         $this->assert_css('/--kenda-radius:\s*0px/', $css);
         $this->assert_css('/--kenda-radius-sm:\s*3px/', $css);
         $this->assert_css('/\.my-own-rule\s*{[^}]*color:\s*#123456/', $css);
+    }
+
+    /**
+     * Another plugin can provide the tokens, and settings that are filled in win over them.
+     */
+    public function test_tokens_from_hook(): void {
+        $this->resetAfterTest();
+        $this->redirectHook(
+            site_tokens::class,
+            fn(site_tokens $hook) => $hook->set_tokens(new tokens('#0f766e', '#0284c7', 10)),
+        );
+        set_config('accentcolor', '#123456', 'theme_kenda');
+        $css = $this->compile();
+
+        $this->assert_css('/--kenda-primary:\s*#0f766e/', $css);
+        $this->assert_css('/--kenda-accent:\s*#123456/', $css);
+        $this->assert_css('/--kenda-radius:\s*10px/', $css);
+        $this->assert_css('/--bs-primary:\s*#0f766e/', $css);
     }
 
     /**
