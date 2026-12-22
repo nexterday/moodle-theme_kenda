@@ -2,6 +2,14 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.7.0
+
+- The theme now has its own renderers for `mod_quiz`, `mod_assign` and `mod_forum`. They add to what the renderers of Moodle
+  return and do not replace templates. If an addition fails, the page is the one of Moodle, with a message for developers.
+- On the first page of a quiz, the card replaces the message about the time limit only if that message is the one of Moodle.
+  Messages of access rules stay as they are.
+- Switch the additions off under **Clearer activities** in the settings of the theme.
+
 ## 0.6.0
 
 - The bar at the top has a button for the search, in front of what plugins add there. Ctrl+K and Cmd+K open it, except while

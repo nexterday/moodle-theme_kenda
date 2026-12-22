@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.6.0, not ready for production.
+**Status:** development version 0.7.0, not ready for production.
 
 ![Course page with the Kenda theme](docs/screenshots/course.png)
 
@@ -26,6 +26,13 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   student and the questions in full width. The quiz navigation opens with a button, the text can be larger, the remaining time
   stays calm until it gets short, and questions with a drawing area can fill the window. Nothing of Kenda leads out of the
   attempt.
+- **Quizzes that say what is coming.** Before an attempt, a card shows the number of questions, the time and the attempts.
+- **Assignments step by step.** Students see where their work stands, from working on it to feedback, and check it against the
+  rubric or marking guide before they hand it in.
+- **Forums that stay readable.** Replies can be folded, posts of teachers have a mark, and a quick reply stays at the bottom of
+  the window while you read on.
+- **Keys for quizzes and grading.** Choose answers and rubric levels with the number keys, and go to the next page or person
+  without the mouse. They are off until you turn them on under **Keyboard shortcuts**.
 - **Friendly to plugins.** Standard pages keep the structure of Boost, and the rules of Kenda only address its own elements,
   so plugins look the way they were made. If the navigation of Kenda fails, the page shows the one of Boost.
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
@@ -57,6 +64,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Background image, login page background image | As in Boost |
 | Unneeded blocks | Blocks left out of the "Add a block" menu |
 | Focus view | For every activity: opens by itself, always or only with a large tool, has a button, or is off |
+| Clearer activities | Whether quizzes, assignments and forums have the additions of Kenda |
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
 Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
@@ -71,7 +79,8 @@ Whether the login information and the language menu appear during an exam is dec
 
 ## Privacy
 
-Kenda stores two user preferences: the space that a person chose last and the size of the text in exams. Preferences for the
+Kenda stores three user preferences: the space that a person chose last, the size of the text in exams and whether the
+keyboard shortcuts are on. What students tick in the list for checking their work is not stored. Preferences for the
 drawers and the colour mode belong to Boost. The browser remembers until its tab is closed for which activities you left the
 focus view.
 
@@ -90,9 +99,12 @@ focus view.
 - A person who teaches their first course may have to wait up to five minutes, or log in again, to be offered the space for
   teaching.
 
+- The list for checking the work needs a rubric or marking guide that students may see before they are graded.
+- The experimental nested view of forums has no marks and no folding.
+- The keyboard shortcuts are not part of exams in Safe Exam Browser or in a full-screen window.
+
 ## Roadmap
 
-- Quizzes, assignments and forums with a clearer view
 - A reader for pages and books
 
 ## Contributing and support

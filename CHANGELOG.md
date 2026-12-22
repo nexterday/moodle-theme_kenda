@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- Quizzes: a card with the number of questions, the time and the attempts before an attempt starts.
+- Assignments: the steps from working on it to feedback, and a list for checking the work against the rubric or marking guide on
+  the page for handing it in. Ticks are not stored.
+- Forums: replies can be folded, posts of people who can see all grades of the forum have the mark **Teacher**, and the quick reply
+  stays at the bottom of the window.
+- Keyboard shortcuts for attempts and for grading, off until a person turns them on: 1 to 9 choose an answer or a rubric level, F
+  flags a question, N and P change the page, J and K the person, and Ctrl+Enter (Cmd+Enter on a Mac) saves and shows the next one.
+- New setting **Clearer activities** to switch these additions off for quizzes, assignments or forums.
+
 ## 0.6.0
 
 - **Search** in the bar at the top, or with Ctrl+K (Cmd+K on a Mac): the navigation, pinned pages, the tabs of the page and

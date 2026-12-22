@@ -27,6 +27,7 @@ use core\di;
 use core\hook\manager;
 use theme_kenda\hook\site_tokens;
 use theme_kenda\local\palette_search;
+use theme_kenda\local\shortcuts;
 use theme_kenda\local\text_size;
 use theme_kenda\local\tokens;
 use theme_kenda\output\course_drawer;
@@ -46,7 +47,7 @@ function theme_kenda_get_main_scss_content($theme) {
     require_once($CFG->dirroot . '/theme/boost/lib.php');
 
     $scss = theme_boost_get_main_scss_content($theme);
-    foreach (['tokens', 'shell', 'palette', 'stage', 'exam'] as $file) {
+    foreach (['tokens', 'shell', 'palette', 'stage', 'exam', 'studios'] as $file) {
         $scss .= "\n" . file_get_contents(__DIR__ . "/scss/{$file}.scss");
     }
 
@@ -83,6 +84,13 @@ function theme_kenda_user_preferences(): array {
             'null' => NULL_NOT_ALLOWED,
             'default' => text_size::SIZES[0],
             'choices' => text_size::SIZES,
+            'permissioncallback' => [core_user::class, 'is_current_user'],
+        ],
+        shortcuts::PREFERENCE => [
+            'type' => PARAM_INT,
+            'null' => NULL_NOT_ALLOWED,
+            'default' => 0,
+            'choices' => [0, 1],
             'permissioncallback' => [core_user::class, 'is_current_user'],
         ],
     ];

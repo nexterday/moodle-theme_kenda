@@ -17,13 +17,15 @@
 namespace theme_kenda\privacy;
 
 use core_privacy\local\metadata\collection;
+use core_privacy\local\request\transform;
 use core_privacy\local\request\user_preference_provider;
 use core_privacy\local\request\writer;
+use theme_kenda\local\shortcuts;
 use theme_kenda\local\spaces;
 use theme_kenda\local\text_size;
 
 /**
- * Privacy provider. The theme remembers which space and which size of the text in exams someone chose.
+ * Privacy provider. The theme remembers the space, the size of the text in exams and the keys someone chose.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -40,6 +42,7 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
     public static function get_metadata(collection $collection): collection {
         $collection->add_user_preference(spaces::PREFERENCE, 'privacy:metadata:preference:space');
         $collection->add_user_preference(text_size::PREFERENCE, 'privacy:metadata:preference:examtext');
+        $collection->add_user_preference(shortcuts::PREFERENCE, 'privacy:metadata:preference:shortcuts');
         return $collection;
     }
 
@@ -66,6 +69,16 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
                 text_size::PREFERENCE,
                 get_string('percents', 'core', $size),
                 get_string('privacy:metadata:preference:examtext', 'theme_kenda'),
+            );
+        }
+
+        $shortcuts = get_user_preferences(shortcuts::PREFERENCE, null, $userid);
+        if ($shortcuts !== null) {
+            writer::export_user_preference(
+                'theme_kenda',
+                shortcuts::PREFERENCE,
+                transform::yesno($shortcuts),
+                get_string('privacy:metadata:preference:shortcuts', 'theme_kenda'),
             );
         }
     }

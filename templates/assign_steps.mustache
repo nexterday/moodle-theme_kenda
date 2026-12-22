@@ -1,0 +1,48 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/assign_steps
+
+    The way of an assignment from the first draft to the feedback.
+
+    Context variables required for this template:
+    * hassteps - Whether there is anything to show.
+    * steps - number, label, done and current.
+
+    Example context (json):
+    {
+        "hassteps": true,
+        "steps": [
+            {"number": 1, "label": "Work on it", "done": true, "current": false},
+            {"number": 2, "label": "Hand it in", "done": false, "current": true},
+            {"number": 3, "label": "Marking", "done": false, "current": false},
+            {"number": 4, "label": "Feedback", "done": false, "current": false}
+        ]
+    }
+}}
+{{#hassteps}}
+<ol class="kenda-steps" aria-label="{{#str}}steps, theme_kenda{{/str}}">
+    {{#steps}}
+        <li class="kenda-step{{#done}} kenda-step-done{{/done}}{{#current}} kenda-step-current{{/current}}"{{!
+            }}{{#current}} aria-current="step"{{/current}}>
+            <span class="kenda-step-number" aria-hidden="true">{{^done}}{{number}}{{/done}}{{#done}}&#10003;{{/done}}</span>
+            <span class="kenda-step-label">{{label}}{{#done}}<span class="visually-hidden"> ({{!
+                }}{{#str}}done, theme_kenda{{/str}})</span>{{/done}}</span>
+        </li>
+    {{/steps}}
+</ol>
+{{/hassteps}}

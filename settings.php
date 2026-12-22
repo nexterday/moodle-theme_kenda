@@ -26,6 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 use theme_kenda\local\setting_stage_modes;
+use theme_kenda\local\studios;
 use theme_kenda\local\tokens;
 
 // The names of settings that Boost has as well are the same, because the SCSS callbacks of Boost read them from here.
@@ -93,6 +94,20 @@ if ($ADMIN->fulltree) {
 
     $page = new admin_settingpage('theme_kenda_stage', get_string('stage', 'theme_kenda'));
     $page->add(new setting_stage_modes());
+    $settings->add($page);
+
+    $page = new admin_settingpage('theme_kenda_studios', get_string('studios', 'theme_kenda'));
+    $choices = [];
+    foreach (studios::ALL as $studio) {
+        $choices[$studio] = get_string("studio_{$studio}", 'theme_kenda');
+    }
+    $page->add(new admin_setting_configmulticheckbox(
+        'theme_kenda/studios',
+        get_string('studios', 'theme_kenda'),
+        get_string('studios_desc', 'theme_kenda'),
+        array_fill_keys(studios::ALL, 1),
+        $choices,
+    ));
     $settings->add($page);
 
     $page = new admin_settingpage('theme_kenda_advanced', get_string('advancedsettings', 'theme_kenda'));

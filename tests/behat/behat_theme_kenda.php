@@ -100,4 +100,33 @@ class behat_theme_kenda extends behat_base {
     public function the_quiz_has_seconds_left(int $seconds): void {
         $this->execute_script("M.mod_quiz.timer.updateEndTime({$seconds});");
     }
+
+    /**
+     * Presses a key while no field has the focus, or while the element that has it does not take text.
+     *
+     * @When I press the key :key on the page
+     * @param string $key The character.
+     */
+    public function i_press_the_key_on_the_page(string $key): void {
+        $this->execute_script(
+            "if (document.activeElement.closest('[data-region=\"kenda-keys\"]')) { document.activeElement.blur(); }",
+        );
+        behat_base::type_keys($this->getSession(), [$key]);
+        $this->wait_for_pending_js();
+    }
+
+    /**
+     * Checks which answer of the only question on the page is chosen.
+     *
+     * @Then answer :number of the question should be chosen
+     * @param int $number The place of the answer, 0 if none is chosen.
+     */
+    public function answer_of_the_question_should_be_chosen(int $number): void {
+        $found = (int) $this->evaluate_script(
+            "[...document.querySelectorAll('.que .answer input[type=radio]')].findIndex((input) => input.checked) + 1",
+        );
+        if ($found !== $number) {
+            throw new ExpectationException("Answer {$found} is chosen.", $this->getSession());
+        }
+    }
 }
