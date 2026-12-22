@@ -2,17 +2,24 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.2.0, not ready for production.
+**Status:** development version 0.3.0, not ready for production.
 
 ![Course page with the Kenda theme](docs/screenshots/course.png)
 
 ## What it does
 
+- **One place to start from.** A slim rail on the left, or a bar at the bottom of a phone, leads to the dashboard, courses,
+  dates and grades. Everything else in the main menu, plugins included, is under **More**.
+- **Spaces for what you do.** People who teach or manage the site can switch between learning, teaching and administration.
+  Press Alt+1, Alt+2 or Alt+3, or use the buttons. A space is only a view: it never changes what a person may do.
+- **Your courses, from anywhere.** The course drawer lists the courses visited last. **Course at a glance** shows the outline,
+  the progress and the next dates of a course without leaving the page.
+- **Always a way back.** The breadcrumbs start at the first page of the space. On a phone, they are a single step back.
 - **Your colours, few settings.** Choose a brand colour, an accent colour and how round the corners are.
 - **Quiet exams.** A quiz in Safe Exam Browser or in a full-screen window shows a bar with the name and the ID number of the
   student, the questions and the quiz navigation. Nothing on the page leads out of the attempt.
-- **Friendly to plugins.** Standard pages keep the structure of Boost, and the rules of Kenda sit in cascade layers, so the
-  stylesheet of a plugin always wins.
+- **Friendly to plugins.** Standard pages keep the structure of Boost, and the rules of Kenda only address its own elements,
+  so plugins look the way they were made. If the navigation of Kenda fails, the page shows the one of Boost.
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
 - **Nothing from outside.** No external fonts, scripts or services.
 
@@ -44,23 +51,32 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
 Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
-without it.
+without it. With it, the site also chooses the entries of the navigation, a bar at the top instead of the rail, links of its
+own and pinned pages.
+
+The "My courses" page is switched off on new sites since Moodle 5.3. The course drawer works without it; its link to all
+courses then leads to the course categories.
 
 Whether the login information and the language menu appear during an exam is decided by Moodle, under
 **Site administration > Appearance**.
 
 ## Privacy
 
-Kenda stores no personal data. Preferences for the drawers and the colour mode belong to Boost.
+Kenda stores one user preference, the space that a person chose last. Preferences for the drawers and the colour mode belong
+to Boost.
 
 ## Limitations
 
 - Kenda does not decide who may take an exam. That is the job of Safe Exam Browser and the quiz settings.
 - Dark mode needs Moodle 5.3.
+- A plugin with a floating button at the bottom of the page can cover a part of the bar on phones. The menu button at the top
+  has the same entries.
+- The course drawer lists up to 50 courses, and the look into a course is an extract of long courses.
+- A person who teaches their first course may have to wait up to five minutes, or log in again, to be offered the space for
+  teaching.
 
 ## Roadmap
 
-- A new shell with an app rail, a course drawer and clear breadcrumbs
 - A distraction-free mode for external tools, H5P and SCORM
 - Question overview, text size and canvas tools for exams
 - A command palette

@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/shell_spaces
+
+    Buttons to switch between the spaces. They work without JavaScript.
+
+    Context variables required for this template:
+    * spaceurl - Address that switches the space.
+    * sesskey - Session key.
+    * spaces - The spaces: name, label, icon, key (number of the keyboard shortcut), current.
+
+    Example context (json):
+    {
+        "spaceurl": "https://example.com/theme/kenda/space.php",
+        "sesskey": "abc",
+        "spaces": [
+            {"name": "learning", "label": "Learning", "icon": "", "key": 1, "current": true},
+            {"name": "teaching", "label": "Teaching", "icon": "", "key": 2, "current": false}
+        ]
+    }
+}}
+<form class="kenda-spaces" method="post" action="{{spaceurl}}">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    {{#spaces}}
+        <button type="submit" class="kenda-item kenda-space" name="space" value="{{name}}" data-kenda-key="{{key}}"{{!
+            }} aria-keyshortcuts="Alt+{{key}}" title="{{#str}}spacehint, theme_kenda, {{key}}{{/str}}"{{!
+            }}{{#current}} aria-current="true"{{/current}}>
+            <span class="kenda-item-icon" aria-hidden="true">{{{icon}}}</span>
+            <span class="kenda-item-label">{{label}}</span>
+        </button>
+    {{/spaces}}
+</form>

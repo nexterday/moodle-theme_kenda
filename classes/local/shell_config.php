@@ -1,0 +1,86 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace theme_kenda\local;
+
+/**
+ * The navigation around a page: what it looks like and what is in it.
+ *
+ * @package    theme_kenda
+ * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
+ * @author     Nexterday
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class shell_config {
+    /** @var string A bar with icons at the side. */
+    public const RAIL = 'app_rail';
+
+    /** @var string Links in the bar at the top. */
+    public const TOP = 'top_mega_bar';
+
+    /** @var bool[] Parts that can be switched off, with their defaults. */
+    public const FEATURES = ['breadcrumbs' => true, 'peek' => true];
+
+    /** @var string RAIL or TOP. */
+    public readonly string $variant;
+
+    /** @var shell_item[][] The entries of each space. */
+    public readonly array $items;
+
+    /** @var string[] The spaces that may be offered, in their order. */
+    public readonly array $spaces;
+
+    /** @var bool[] Parts that are switched on or off. */
+    public readonly array $features;
+
+    /** @var string[] Words for "course" and "courses", ready for output as HTML. */
+    public readonly array $terms;
+
+    /** @var shell_item[] Pages that the person pinned. */
+    public readonly array $pins;
+
+    /** @var shell_item[] Buttons that act on the page. */
+    public readonly array $tools;
+
+    /**
+     * Creates the navigation. Everything that is left out gets a default.
+     *
+     * @param string $variant RAIL or TOP.
+     * @param shell_item[][] $items The entries by space.
+     * @param string[] $spaces The spaces that may be offered.
+     * @param bool[] $features Parts to switch on or off.
+     * @param string[] $terms Words for "course" and "courses" as HTML.
+     * @param shell_item[] $pins Pages that the person pinned.
+     * @param shell_item[] $tools Buttons that act on the page.
+     */
+    public function __construct(
+        string $variant = self::RAIL,
+        array $items = [],
+        array $spaces = spaces::ALL,
+        array $features = [],
+        array $terms = [],
+        array $pins = [],
+        array $tools = [],
+    ) {
+        $this->variant = $variant === self::TOP ? self::TOP : self::RAIL;
+        $this->items = $items;
+        $this->spaces = array_values(array_intersect($spaces, spaces::ALL));
+        $this->features = $features + self::FEATURES;
+        $this->terms = $terms + ['course' => get_string('course'), 'courses' => get_string('mycourses')];
+        $this->pins = $pins;
+        $this->tools = $tools;
+    }
+}

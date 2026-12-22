@@ -16,23 +16,46 @@
 
 namespace theme_kenda\privacy;
 
-use core_privacy\local\metadata\null_provider;
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\user_preference_provider;
+use core_privacy\local\request\writer;
+use theme_kenda\local\spaces;
 
 /**
- * Privacy information: the theme itself stores nothing about people.
+ * Privacy provider. The theme only remembers which space someone chose.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements null_provider {
+class provider implements \core_privacy\local\metadata\provider, user_preference_provider {
     /**
-     * Returns the reason why there is nothing to export or delete.
+     * Describes the data.
      *
-     * @return string The identifier of a language string.
+     * @param collection $collection The collection to add to.
+     * @return collection
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_user_preference(spaces::PREFERENCE, 'privacy:metadata:preference:space');
+        return $collection;
+    }
+
+    /**
+     * Exports the preferences of a person.
+     *
+     * @param int $userid The person.
+     */
+    public static function export_user_preferences(int $userid) {
+        $space = get_user_preferences(spaces::PREFERENCE, null, $userid);
+        if ($space === null) {
+            return;
+        }
+        writer::export_user_preference(
+            'theme_kenda',
+            spaces::PREFERENCE,
+            in_array($space, spaces::ALL, true) ? get_string("space_{$space}", 'theme_kenda') : $space,
+            get_string('privacy:metadata:preference:space', 'theme_kenda'),
+        );
     }
 }

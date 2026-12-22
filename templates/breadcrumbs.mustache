@@ -1,0 +1,58 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/breadcrumbs
+
+    Where the page is, with a way back and a look at the course.
+
+    Context variables required for this template:
+    * homeurl - The page where the space starts.
+    * path - HTML of the breadcrumbs of Boost.
+    * haspath - Whether there are any.
+    * back - The step before this page: label as HTML, url.
+    * peek - Data for a look at the course: contextid, cmid, url.
+
+    Example context (json):
+    {
+        "homeurl": "https://example.com/my/",
+        "path": "<nav aria-label=\"Breadcrumb\"><ol class=\"breadcrumb\"><li class=\"breadcrumb-item\">Biology</li></ol></nav>",
+        "haspath": true,
+        "back": {"label": "Biology", "url": "https://example.com/course/view.php?id=2"},
+        "peek": {"contextid": 20, "cmid": 5, "url": "https://example.com/course/view.php?id=2"}
+    }
+}}
+<div class="kenda-gps">
+    <a class="kenda-gps-link{{#back}} d-none d-md-inline-flex{{/back}}" href="{{homeurl}}">
+        {{#pix}}i/home, core{{/pix}}
+        <span class="visually-hidden">{{#str}}starthere, theme_kenda{{/str}}</span>
+    </a>
+    {{#back}}
+        <a class="kenda-gps-link{{#haspath}} d-md-none{{/haspath}}" href="{{url}}">
+            <span class="kenda-gps-arrow" aria-hidden="true">{{#pix}}i/previous, core{{/pix}}</span>
+            <span class="visually-hidden">{{#str}}backto, theme_kenda{{/str}}</span>
+            {{{label}}}
+        </a>
+    {{/back}}
+    {{#haspath}}<div class="d-none d-md-block">{{{path}}}</div>{{/haspath}}
+    {{#peek}}
+        <a class="kenda-gps-link kenda-gps-peek" href="{{url}}" role="button" data-kenda-panel="peek"{{!
+            }} data-contextid="{{contextid}}" data-cmid="{{cmid}}">
+            {{#pix}}i/preview, core{{/pix}}
+            {{#str}}peek, theme_kenda{{/str}}
+        </a>
+    {{/peek}}
+</div>

@@ -2,6 +2,15 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.3.0
+
+- The main menu of Boost is replaced by the navigation of Kenda. Custom menu items and entries of plugins move to **More**.
+- Plugins can answer the hook `theme_kenda\hook\build_shell` with a `theme_kenda\local\shell_config`. An answer that fails
+  leaves the page with the navigation of Boost and a message for developers.
+- The rules of Kenda are no longer in the cascade layers `kenda-tokens` and `kenda-shell`. Your own SCSS comes after them
+  and wins with the same selector.
+- Kenda moves the drawers of Boost beside its rail. SCSS that positions them should use `--kenda-rail-space`.
+
 ## 0.2.0
 
 - The accent colour and the rounded corners are empty by default. A site that saved the old defaults keeps them; clear the

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- New navigation: a rail on large screens, a bar at the bottom of small ones, and a **More** panel with everything else that is
+  in the main menu.
+- Spaces for learning, teaching and administration, offered to the people they are of use to. Alt+1, Alt+2 and Alt+3 switch
+  between them.
+- Course drawer with the courses visited last, and **Course at a glance** with the outline, progress and next dates.
+- Breadcrumbs with a link to the start of the space and, on small screens, one step back.
+- Languages that are written from right to left get the complete styles, also on the page for exams.
+- New hook `theme_kenda\hook\build_shell` for plugins that change the navigation.
+
 ## 0.2.0
 
 - Brand colour, accent colour and rounded corners can stay empty. They then come from the preset of the companion plugin

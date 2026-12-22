@@ -16,6 +16,8 @@
 
 namespace theme_kenda\output;
 
+use theme_kenda\local\shell_config;
+
 /**
  * Core renderer of the theme.
  *
@@ -31,6 +33,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
         'exam.php' => 'kenda-exam',
     ];
 
+    /** @var shell|null|false The navigation of Kenda, false as long as nobody asked for it. */
+    private shell|null|false $shell = false;
+
     /**
      * Returns the attributes of the body tag, with classes that tell which Kenda layout is shown.
      *
@@ -45,11 +50,109 @@ class core_renderer extends \theme_boost\output\core_renderer {
         }
 
         $additionalclasses[] = 'kenda';
+        array_push($additionalclasses, ...($this->get_shell()?->get_body_classes() ?? []));
         $file = $this->page->theme->layouts[$this->page->pagelayout]['file'] ?? '';
         if (isset(self::LAYOUT_CLASSES[$file])) {
             $additionalclasses[] = self::LAYOUT_CLASSES[$file];
         }
 
         return parent::body_attributes($additionalclasses);
+    }
+
+    /**
+     * Returns the HTML at the top of the body, followed by the navigation of Kenda.
+     *
+     * @return string
+     */
+    public function standard_top_of_body_html() {
+        $html = parent::standard_top_of_body_html();
+        return $html . $this->render_enhancement(
+            fn(shell $shell) => $this->render_from_template('theme_kenda/shell', $shell->export_for_template($this)),
+            '',
+        );
+    }
+
+    /**
+     * Returns the menu in the bar at the top. The variant with a top bar has its entries there.
+     *
+     * @return string
+     */
+    public function page_heading_menu() {
+        $html = (string) parent::page_heading_menu();
+        if ($this->get_shell()?->config->variant !== shell_config::TOP) {
+            return $html;
+        }
+        // Boost has a list around this menu.
+        return $html . $this->render_enhancement(
+            fn(shell $shell) => \core\output\html_writer::tag(
+                'li',
+                $this->render_from_template('theme_kenda/shell_top', $shell->export_for_template($this)),
+            ),
+            '',
+        );
+    }
+
+    /**
+     * Returns the breadcrumbs.
+     *
+     * @return string
+     */
+    public function navbar(): string {
+        if (empty($this->get_shell()?->config->features['breadcrumbs'])) {
+            return parent::navbar();
+        }
+        return $this->render_enhancement(fn(shell $shell) => $this->render_from_template(
+            'theme_kenda/breadcrumbs',
+            (new breadcrumbs($this->page, $shell))->export_for_template($this),
+        )) ?? parent::navbar();
+    }
+
+    /**
+     * Returns the navigation of Kenda for this page.
+     *
+     * @return shell|null Null if the page uses the navigation of Boost.
+     */
+    private function get_shell(): ?shell {
+        if ($this->shell === false) {
+            $this->shell = null;
+            $file = $this->page->theme->layouts[$this->page->pagelayout]['file'] ?? '';
+            if ($file === 'workspace.php' && !during_initial_install()) {
+                try {
+                    $this->shell = shell::create($this->page);
+                } catch (\Throwable $e) {
+                    $this->report($e);
+                }
+            }
+        }
+        return $this->shell;
+    }
+
+    /**
+     * Renders a part of the navigation. If something goes wrong, the page is still shown, without that part.
+     *
+     * @param callable $render Returns the HTML for a shell.
+     * @param string|null $fallback What to return if there is no navigation, or if it cannot be rendered.
+     * @return string|null
+     */
+    private function render_enhancement(callable $render, ?string $fallback = null): ?string {
+        $shell = $this->get_shell();
+        if (!$shell) {
+            return $fallback;
+        }
+        try {
+            return $render($shell);
+        } catch (\Throwable $e) {
+            $this->report($e);
+            return $fallback;
+        }
+    }
+
+    /**
+     * Tells developers what went wrong.
+     *
+     * @param \Throwable $e The problem.
+     */
+    private function report(\Throwable $e): void {
+        debugging("Kenda could not show its navigation: {$e->getMessage()}", DEBUG_DEVELOPER, $e->getTrace());
     }
 }

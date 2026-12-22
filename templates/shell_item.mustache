@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/shell_item
+
+    An entry of the navigation, a link or a button.
+
+    Context variables required for this template:
+    * label - The text as HTML.
+    * url - Where it leads, empty for a button.
+    * icon - HTML of the icon.
+    * drawer - Whether it opens the list of courses.
+    * current - Value for aria-current, empty if the entry is not the current one.
+    * attributes - More HTML attributes: name, value.
+
+    Example context (json):
+    {
+        "label": "My courses",
+        "url": "https://example.com/my/courses.php",
+        "icon": "<i class=\"icon fa fa-graduation-cap\" aria-hidden=\"true\"></i>",
+        "drawer": true,
+        "current": "true",
+        "attributes": [{"name": "data-example", "value": "1"}]
+    }
+}}
+{{#url}}
+    <a class="kenda-item" href="{{url}}"{{#current}} aria-current="{{current}}"{{/current}}{{!
+        }}{{#drawer}} data-kenda-panel="courses"{{/drawer}}{{!
+        }}{{#attributes}} {{name}}="{{value}}"{{/attributes}}>
+        <span class="kenda-item-icon" aria-hidden="true">{{{icon}}}</span>
+        <span class="kenda-item-label">{{{label}}}</span>
+    </a>
+{{/url}}
+{{^url}}
+    <button type="button" class="kenda-item"{{#attributes}} {{name}}="{{value}}"{{/attributes}}>
+        <span class="kenda-item-icon" aria-hidden="true">{{{icon}}}</span>
+        <span class="kenda-item-label">{{{label}}}</span>
+    </button>
+{{/url}}

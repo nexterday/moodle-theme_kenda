@@ -1,19 +1,16 @@
 // Design tokens. The $kenda-* variables come from the theme settings, see classes/local/tokens.php.
 
-@layer kenda-tokens, kenda-shell;
-
-@layer kenda-tokens {
-    // Surfaces and text come from Bootstrap, so they follow its colour mode.
-    :root {
-        --kenda-primary: #{$kenda-primary};
-        --kenda-on-primary: #{color-contrast($kenda-primary)};
-        --kenda-primary-soft: #{rgba($kenda-primary, 0.12)};
-        --kenda-accent: #{$kenda-accent};
-        --kenda-radius: #{$kenda-radius};
-        --kenda-radius-sm: #{$kenda-radius-sm};
-        --kenda-surface: var(--bs-body-bg);
-        --kenda-text: var(--bs-body-color);
-        --kenda-text-muted: var(--bs-secondary-color);
-        --kenda-border: var(--bs-border-color);
-    }
+// Surfaces and text come from Bootstrap, so they follow its colour mode. A page can have its own values in a rule for
+// :root, which wins over this one wherever it is.
+:where(:root) {
+    --kenda-primary: #{$kenda-primary};
+    --kenda-on-primary: #{color-contrast($kenda-primary)};
+    --kenda-primary-soft: #{rgba($kenda-primary, 0.12)};
+    --kenda-accent: #{$kenda-accent};
+    --kenda-radius: #{$kenda-radius};
+    --kenda-radius-sm: #{$kenda-radius-sm};
+    --kenda-surface: var(--bs-body-bg);
+    --kenda-text: var(--bs-body-color);
+    --kenda-text-muted: var(--bs-secondary-color);
+    --kenda-border: var(--bs-border-color);
 }

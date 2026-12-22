@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/shell_top
+
+    The entries of the navigation for the bar at the top of the page.
+
+    Context variables required for this template:
+    * items - The entries: label, url, drawer, current, intop.
+
+    Example context (json):
+    {
+        "items": [
+            {"label": "My workspace", "url": "https://example.com/my/", "current": "page", "intop": true, "attributes": []},
+            {"label": "My learning", "url": "https://example.com/my/courses.php", "drawer": true, "intop": true, "attributes": []}
+        ]
+    }
+}}
+<nav aria-label="{{#str}}mainnavigation, theme_kenda{{/str}}">
+    <ul class="navbar-nav">
+        {{#items}}
+            {{#intop}}
+                <li class="nav-item kenda-top-item">
+                    <a class="nav-link{{#current}} active{{/current}}" href="{{url}}"{{#current}} aria-current="{{current}}"{{/current}}{{!
+                        }}{{#drawer}} data-kenda-panel="courses"{{/drawer}}>{{{label}}}</a>
+                </li>
+            {{/intop}}
+        {{/items}}
+        <li class="nav-item">
+            <button type="button" class="nav-link" data-kenda-panel="more">{{#str}}more, theme_kenda{{/str}}</button>
+        </li>
+    </ul>
+</nav>

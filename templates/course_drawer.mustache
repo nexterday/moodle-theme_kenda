@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/course_drawer
+
+    The courses of a person.
+
+    Context variables required for this template:
+    * courses - The courses: name and category as HTML, hidden, url, contextid.
+    * hascourses - Whether there are any.
+    * filter - Whether to show a field to search them.
+    * hasmore - Whether some were left out.
+    * peek - Whether to offer a look into the courses.
+    * allurl - Page with all courses.
+
+    Example context (json):
+    {
+        "courses": [
+            {
+                "name": "Biology",
+                "category": "Science",
+                "hidden": false,
+                "url": "https://example.com/course/view.php?id=2",
+                "contextid": 20
+            }
+        ],
+        "hascourses": true,
+        "filter": true,
+        "hasmore": false,
+        "peek": true,
+        "allurl": "https://example.com/my/courses.php"
+    }
+}}
+{{#filter}}
+    <label class="visually-hidden" for="kenda-course-filter">{{#str}}findcourse, theme_kenda{{/str}}</label>
+    <input class="form-control mb-3" id="kenda-course-filter" type="search" autocomplete="off" data-action="kenda-filter"{{!
+        }} placeholder="{{#str}}findcourse, theme_kenda{{/str}}">
+{{/filter}}
+<ul class="kenda-list">
+    {{#courses}}
+        <li class="kenda-course" data-region="kenda-course">
+            <a class="kenda-course-link" href="{{url}}">
+                <span class="kenda-course-name">{{{name}}}</span>
+                {{#category}}<span class="kenda-course-category">{{{category}}}</span>{{/category}}
+                {{#hidden}}<span class="badge text-bg-secondary">{{#str}}hiddenfromstudents{{/str}}</span>{{/hidden}}
+            </a>
+            {{#peek}}
+                <a class="kenda-course-peek" href="{{url}}" role="button" data-kenda-panel="peek" data-contextid="{{contextid}}">
+                    {{#pix}}i/preview, core{{/pix}}
+                    <span class="visually-hidden">{{#str}}peekinto, theme_kenda, {{{name}}}{{/str}}</span>
+                </a>
+            {{/peek}}
+        </li>
+    {{/courses}}
+</ul>
+<p class="text-body-secondary" data-region="kenda-nothing"{{#hascourses}} hidden{{/hascourses}}>{{#str}}nocourses, theme_kenda{{/str}}</p>
+{{#hasmore}}<p class="text-body-secondary">{{#str}}recentcourses, theme_kenda{{/str}}</p>{{/hasmore}}
+<a class="btn btn-outline-secondary mt-3" href="{{allurl}}">{{#str}}allcourses, theme_kenda{{/str}}</a>

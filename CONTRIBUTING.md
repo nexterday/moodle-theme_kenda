@@ -14,7 +14,7 @@ make a big difference.
 3. Follow the [Moodle coding style](https://moodledev.io/general/development/policies/codingstyle). Language strings go in
    `lang/en/theme_kenda.php`, in alphabetical order.
 4. Add or update PHPUnit or Behat tests for what you changed.
-5. Keep Kenda rules in the `kenda-*` cascade layers and never style anything inside `#region-main`.
+5. Give every Kenda rule a class that starts with `kenda-` and never style anything inside `#region-main`.
 6. Update `CHANGELOG.md`, and `UPGRADING.md` if you change an API or the database.
 7. Open one pull request per change against `main`, with a descriptive title, and describe what it changes and how you
    tested it.

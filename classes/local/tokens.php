@@ -128,8 +128,8 @@ final class tokens {
     /**
      * Returns the tokens as a CSS rule for one page, on top of the stylesheet of the site.
      *
-     * The rule is outside of the cascade layers, so it wins over the tokens in the stylesheet. It only sets properties
-     * that Kenda uses itself, the content of the page keeps the colours of the site.
+     * The rule is more specific than the one in the stylesheet, so it wins. It only sets properties that Kenda uses
+     * itself, the content of the page keeps the colours of the site.
      *
      * @return string
      */

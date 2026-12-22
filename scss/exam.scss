@@ -1,59 +1,57 @@
 // Bar at the top of an exam. It takes the place of the Boost navigation bar and has the same height.
 
-@layer kenda-shell {
+.kenda-exam-bar {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: $zindex-fixed;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: $navbar-height;
+    padding-inline: 1rem;
+    background-color: var(--kenda-surface);
+    border-block-end: 1px solid var(--kenda-border);
+    color: var(--kenda-text);
+}
+
+.kenda-exam-site {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    margin-inline-end: auto;
+}
+
+.kenda-exam-logo {
+    max-height: 2rem;
+}
+
+.kenda-exam-sitename,
+.kenda-exam-name,
+.kenda-exam-idnumber {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.kenda-exam-person {
+    min-width: 0;
+    line-height: 1.25;
+    text-align: end;
+}
+
+.kenda-exam-name {
+    font-weight: 600;
+}
+
+.kenda-exam-idnumber {
+    color: var(--kenda-text-muted);
+    font-size: 0.875rem;
+}
+
+@media print {
     .kenda-exam-bar {
-        position: fixed;
-        inset-block-start: 0;
-        inset-inline: 0;
-        z-index: $zindex-fixed;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        height: $navbar-height;
-        padding-inline: 1rem;
-        background-color: var(--kenda-surface);
-        border-block-end: 1px solid var(--kenda-border);
-        color: var(--kenda-text);
-    }
-
-    .kenda-exam-site {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        min-width: 0;
-        margin-inline-end: auto;
-    }
-
-    .kenda-exam-logo {
-        max-height: 2rem;
-    }
-
-    .kenda-exam-sitename,
-    .kenda-exam-name,
-    .kenda-exam-idnumber {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .kenda-exam-person {
-        min-width: 0;
-        line-height: 1.25;
-        text-align: end;
-    }
-
-    .kenda-exam-name {
-        font-weight: 600;
-    }
-
-    .kenda-exam-idnumber {
-        color: var(--kenda-text-muted);
-        font-size: 0.875rem;
-    }
-
-    @media print {
-        .kenda-exam-bar {
-            position: static;
-        }
+        position: static;
     }
 }

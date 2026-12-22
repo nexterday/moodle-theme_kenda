@@ -1,0 +1,377 @@
+// The navigation around a page. Boost keeps its own regions, ids and drawers, and gets some room for the rail.
+//
+// Every rule needs a name that starts with "kenda", so it cannot reach the elements of a plugin. There are no cascade layers,
+// because the parser that Moodle uses for languages from right to left does not know them.
+
+$kenda-rail-width: 5.5rem !default;
+$kenda-bar-height: 4rem !default;
+
+// The menu of Boost has the same entries as the shell.
+.kenda-shell .primary-navigation {
+    display: none;
+}
+
+.kenda-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kenda-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    background: none;
+    border: 0;
+    border-radius: var(--kenda-radius-sm);
+    color: var(--kenda-text);
+    text-align: start;
+    text-decoration: none;
+
+    &:hover {
+        background-color: var(--kenda-primary-soft);
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--kenda-primary);
+        outline-offset: -3px;
+    }
+
+    &[aria-current],
+    &[aria-pressed="true"] {
+        background-color: var(--kenda-primary-soft);
+        font-weight: 600;
+    }
+}
+
+.kenda-item-icon {
+    display: inline-flex;
+    justify-content: center;
+    width: 1.5rem;
+    font-size: 1.125rem;
+
+    .icon {
+        margin: 0;
+    }
+}
+
+.kenda-item-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.kenda-rail {
+    position: fixed;
+    inset-block: $navbar-height 0;
+    inset-inline-start: 0;
+    z-index: $zindex-sticky;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: $kenda-rail-width;
+    padding: 0.5rem;
+    background-color: var(--kenda-surface);
+    border-inline-end: 1px solid var(--kenda-border);
+}
+
+// Plugins like to put floating buttons into the corners at the bottom, so everything starts at the top.
+.kenda-rail-scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.kenda-pins {
+    margin-block-start: 0.5rem;
+    padding-block-start: 0.5rem;
+    border-block-start: 1px solid var(--kenda-border);
+}
+
+// Icon above the text, in the rail and in the bar at the bottom.
+.kenda-rail .kenda-item,
+.kenda-bar .kenda-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.5rem 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    text-align: center;
+}
+
+.kenda-rail .kenda-item-label,
+.kenda-bar .kenda-item-label {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.kenda-spaces {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.kenda-rail .kenda-spaces {
+    padding-block-start: 0.5rem;
+    border-block-start: 1px solid var(--kenda-border);
+}
+
+.kenda-space[aria-current] {
+    background-color: var(--kenda-primary);
+    color: var(--kenda-on-primary);
+
+    .icon {
+        color: inherit;
+    }
+}
+
+.kenda-bar {
+    position: fixed;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: $zindex-sticky;
+    background-color: var(--kenda-surface);
+    border-block-start: 1px solid var(--kenda-border);
+
+    .kenda-list {
+        display: flex;
+    }
+
+    li {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .kenda-item {
+        height: $kenda-bar-height;
+        border-radius: 0;
+    }
+
+    .kenda-item-label {
+        -webkit-line-clamp: 1;
+    }
+}
+
+// A page with its own bar at the bottom, such as the gradebook, needs the place. The menu button is still at the top.
+.hasstickyfooter .kenda-bar {
+    display: none;
+}
+
+@include media-breakpoint-down(lg) {
+    .kenda-shell:not(.hasstickyfooter) {
+        #page-wrapper {
+            padding-block-end: $kenda-bar-height;
+        }
+
+        .drawer-toggles .drawer-toggler,
+        .btn-footer-popover,
+        .btn-footer-communication {
+            margin-block-end: $kenda-bar-height;
+        }
+    }
+}
+
+.kenda-panel {
+    position: fixed;
+    inset-block: 0;
+    inset-inline: 0 auto;
+    width: 24rem;
+    max-width: 100vw;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background-color: var(--kenda-surface);
+    border: 0;
+    box-shadow: $box-shadow-lg;
+    color: var(--kenda-text);
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::backdrop {
+        background-color: rgba($black, 0.4);
+    }
+}
+
+.kenda-panel-end {
+    inset-inline: auto 0;
+}
+
+.kenda-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border-block-end: 1px solid var(--kenda-border);
+}
+
+.kenda-panel-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 1rem;
+    overflow-y: auto;
+}
+
+.kenda-panel-label {
+    margin-block: 1rem 0.5rem;
+    color: var(--kenda-text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    &:first-child {
+        margin-block-start: 0;
+    }
+}
+
+.kenda-course {
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.kenda-course-link {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--kenda-radius-sm);
+    color: var(--kenda-text);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current] {
+        background-color: var(--kenda-primary-soft);
+    }
+}
+
+.kenda-course-name {
+    font-weight: 600;
+}
+
+.kenda-course-category {
+    color: var(--kenda-text-muted);
+    font-size: 0.875rem;
+}
+
+.kenda-course-peek {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    border-radius: var(--kenda-radius-sm);
+
+    &:hover {
+        background-color: var(--kenda-primary-soft);
+    }
+
+    .icon {
+        margin: 0;
+    }
+}
+
+.kenda-outline {
+    margin-block-end: 0.5rem;
+    border: 1px solid var(--kenda-border);
+    border-radius: var(--kenda-radius-sm);
+
+    > summary {
+        padding: 0.625rem 0.75rem;
+        font-weight: 600;
+    }
+}
+
+.kenda-gps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+
+    .breadcrumb {
+        margin: 0;
+    }
+}
+
+.kenda-gps-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 1.5rem;
+
+    .icon {
+        margin: 0;
+    }
+}
+
+// The arrow points to where one came from, also in languages that are written from right to left.
+[dir="rtl"] .kenda-gps-arrow {
+    rotate: 180deg;
+}
+
+// The links are in the middle of text, and not every brand colour is different enough from it.
+.kenda-shell #page-footer a:not(.btn) {
+    text-decoration: underline;
+}
+
+.kenda-top-item .nav-link {
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@include media-breakpoint-up(lg) {
+    .kenda-shell-rail {
+        --kenda-rail-space: #{$kenda-rail-width};
+
+        // Newer versions of Boost place the drawers of pages with a limited width next to the content, with
+        // $drawer-edge-gap as the distance to the window. Everywhere else, they are at the edge.
+        $anchored: if(global-variable-exists("drawer-anchor-none"), ":not(.pagelayout-standard):not(.limitedwidth)", "");
+        &#{$anchored} {
+            #page-wrapper {
+                padding-inline-start: $kenda-rail-width;
+            }
+
+            .drawer.drawer-left:not(.drawer-primary) {
+                margin-inline-start: $kenda-rail-width;
+            }
+        }
+
+        .stickyfooter {
+            padding-inline-start: $kenda-rail-width;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .kenda-item,
+    .kenda-course-link,
+    .kenda-course-peek {
+        transition: background-color 0.15s ease;
+    }
+}
+
+@media print {
+    .kenda-shell-rail #page-wrapper {
+        padding: 0;
+    }
+}

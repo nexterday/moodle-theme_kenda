@@ -27,12 +27,13 @@ use core\di;
 use core\hook\manager;
 use theme_kenda\hook\site_tokens;
 use theme_kenda\local\tokens;
+use theme_kenda\output\course_drawer;
+use theme_kenda\output\peek;
 
 /**
  * Returns the main SCSS: Boost as it is, followed by the Kenda rules.
  *
- * The Kenda rules live in cascade layers. Rules outside of a layer always win over them, so neither Boost nor the
- * stylesheet of a plugin can be overridden by accident.
+ * Every Kenda rule needs a class of Kenda, so the content of a page and the elements of plugins stay as they are.
  *
  * @param theme_config $theme The theme that is being compiled.
  * @return string
@@ -43,7 +44,7 @@ function theme_kenda_get_main_scss_content($theme) {
     require_once($CFG->dirroot . '/theme/boost/lib.php');
 
     $scss = theme_boost_get_main_scss_content($theme);
-    foreach (['tokens', 'exam'] as $file) {
+    foreach (['tokens', 'shell', 'exam'] as $file) {
         $scss .= "\n" . file_get_contents(__DIR__ . "/scss/{$file}.scss");
     }
 
@@ -63,7 +64,41 @@ function theme_kenda_get_pre_scss($theme) {
     $hook = new site_tokens();
     di::get(manager::class)->dispatch($hook);
 
-    return tokens::from_settings($theme->settings, $hook->get_tokens())->get_scss();
+    // Boost keeps this distance between the edge of the window and its drawers. The rail needs some of it.
+    return tokens::from_settings($theme->settings, $hook->get_tokens())->get_scss()
+        . "\$drawer-edge-gap: calc(var(--mds-spacing-lg, 1.25rem) + var(--kenda-rail-space, 0px)) !default;\n";
+}
+
+/**
+ * Returns the list of courses for the panel of the navigation.
+ *
+ * @param array $args teaching and peek, 1 or 0 each.
+ * @return string HTML.
+ */
+function theme_kenda_output_fragment_courses(array $args): string {
+    global $OUTPUT;
+
+    $drawer = new course_drawer(!empty($args['teaching']), !empty($args['peek']));
+    return $OUTPUT->render_from_template('theme_kenda/course_drawer', $drawer->export_for_template($OUTPUT));
+}
+
+/**
+ * Returns a look into a course for the panel of the navigation.
+ *
+ * The web service has already checked that the person may enter the course.
+ *
+ * @param array $args context, the one of a course, and cmid, the activity that is open.
+ * @return string HTML.
+ */
+function theme_kenda_output_fragment_peek(array $args): string {
+    global $OUTPUT;
+
+    $context = $args['context'];
+    if (!$context instanceof context_course) {
+        throw new invalid_parameter_exception('Only courses can be shown');
+    }
+    $peek = new peek(get_course($context->instanceid), clean_param($args['cmid'] ?? 0, PARAM_INT));
+    return $OUTPUT->render_from_template('theme_kenda/peek', $peek->export_for_template($OUTPUT));
 }
 
 /**

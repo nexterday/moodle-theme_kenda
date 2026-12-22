@@ -92,14 +92,13 @@ final class theme_test extends \advanced_testcase {
     }
 
     /**
-     * The stylesheet compiles, with Boost outside and Kenda inside of cascade layers.
+     * The stylesheet compiles, and the rules of Kenda come after those of Boost.
      */
     public function test_stylesheet(): void {
         $this->resetAfterTest();
         $this->redirectHook(site_tokens::class, fn() => null);
         $css = $this->compile();
 
-        $this->assert_css('/@layer kenda-tokens,\s*kenda-shell;/', $css);
         $this->assert_css('/--kenda-primary:\s*#2563eb/', $css);
         $this->assert_css('/--kenda-on-primary:\s*(#fff|white)/', $css);
         $this->assert_css('/\.kenda-exam-bar/', $css);
@@ -143,6 +142,43 @@ final class theme_test extends \advanced_testcase {
         $this->assert_css('/--kenda-accent:\s*#123456/', $css);
         $this->assert_css('/--kenda-radius:\s*10px/', $css);
         $this->assert_css('/--bs-primary:\s*#0f766e/', $css);
+    }
+
+    /**
+     * Languages from right to left get the same rules. Moodle parses the stylesheet for them, which not all of CSS survives.
+     */
+    public function test_right_to_left(): void {
+        $this->resetAfterTest();
+        $theme = theme_config::load('kenda');
+        $theme->set_rtl_mode(true);
+        $css = $theme->get_css_content();
+
+        $this->assert_not_css('/@layer/', $css);
+        $this->assert_css('/--kenda-primary:\s*#2563eb/', $css);
+        $this->assert_css('/\.kenda-shell \.primary-navigation\s*{\s*display:\s*none/', $css);
+        $this->assert_css('/\.kenda-item\[aria-current\][^{]*{\s*background-color:\s*var\(--kenda-primary-soft\)/', $css);
+        $this->assert_css('/\.kenda-exam-bar\s*{\s*position:\s*fixed/', $css);
+    }
+
+    /**
+     * Every Kenda rule has a class of Kenda.
+     */
+    public function test_rules_have_a_class_of_kenda(): void {
+        $this->resetAfterTest();
+        $css = $this->compile();
+        // Boost adds rules for the settings after those of the files.
+        $start = strpos($css, ':where(:root)');
+        $css = substr($css, $start, strpos($css, '}', strrpos($css, '.kenda-')) - $start);
+        $css = preg_replace('~/\*.*?\*/~s', '', $css);
+        preg_match_all('/[^{};]+(?={)/', $css, $matches);
+        $selectors = array_filter(array_map('trim', $matches[0]), fn(string $selector) => $selector[0] !== '@');
+
+        $this->assertGreaterThan(50, count($selectors));
+        foreach (array_diff($selectors, [':where(:root)']) as $selector) {
+            foreach (explode(',', $selector) as $part) {
+                $this->assertStringContainsString('.kenda-', $part);
+            }
+        }
     }
 
     /**
