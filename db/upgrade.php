@@ -77,5 +77,51 @@ function xmldb_theme_kenda_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122300, 'theme', 'kenda');
     }
 
+    if ($oldversion < 2026122303) {
+        $dbman = $DB->get_manager();
+        $table = new xmldb_table('theme_kenda_notices');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field('message', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL);
+        $table->add_field('url', XMLDB_TYPE_CHAR, '255');
+        $table->add_field('level', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL);
+        $table->add_field('visitors', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timestart', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timeend', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0');
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_index('timeend', XMLDB_INDEX_NOTUNIQUE, ['timeend']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        $table = new xmldb_table('theme_kenda_updates');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE);
+        $table->add_field('courseid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL);
+        $table->add_field('cmid', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL);
+        $table->add_field('timemodified', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL);
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('cmid', XMLDB_KEY_FOREIGN_UNIQUE, ['cmid'], 'course_modules', ['id']);
+        $table->add_index('courseid-timemodified', XMLDB_INDEX_NOTUNIQUE, ['courseid', 'timemodified']);
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        // Every feature has a switch of its own. Those that are as they were at first can follow a preset from now on.
+        $studios = get_config('theme_kenda', 'studios');
+        if ($studios !== false) {
+            foreach (array_diff(['quiz', 'assign', 'forum', 'reader', 'course', 'form'], explode(',', $studios)) as $studio) {
+                set_config("studio_{$studio}", '0', 'theme_kenda');
+            }
+            unset_config('studios', 'theme_kenda');
+        }
+        foreach (['home' => '1', 'weeklygoal' => '1', 'celebrate' => '1', 'simpleview' => '0'] as $name => $default) {
+            if (get_config('theme_kenda', $name) === $default) {
+                set_config($name, '', 'theme_kenda');
+            }
+        }
+
+        upgrade_plugin_savepoint(true, 2026122303, 'theme', 'kenda');
+    }
+
     return true;
 }

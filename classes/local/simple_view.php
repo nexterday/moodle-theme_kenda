@@ -36,7 +36,7 @@ class simple_view {
      * @return bool
      */
     public static function is_site_default(): bool {
-        return (bool) get_config('theme_kenda', 'simpleview');
+        return features::is_enabled('simpleview');
     }
 
     /**

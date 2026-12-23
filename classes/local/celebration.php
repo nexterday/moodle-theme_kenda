@@ -31,7 +31,6 @@ class celebration {
      * @return bool
      */
     public static function is_enabled(): bool {
-        // Before the setting is saved for the first time, it is on.
-        return get_config('theme_kenda', 'celebrate') !== '0';
+        return features::is_enabled('celebrate');
     }
 }

@@ -26,10 +26,19 @@
 defined('MOODLE_INTERNAL') || die();
 
 use theme_kenda\local\course_layout;
+use theme_kenda\local\features;
+use theme_kenda\local\setting_feature;
+use theme_kenda\local\setting_links;
 use theme_kenda\local\setting_stage_modes;
+use theme_kenda\local\sign_in;
 use theme_kenda\local\small_blocks;
-use theme_kenda\local\studios;
 use theme_kenda\local\tokens;
+
+$ADMIN->add('appearance', new admin_externalpage(
+    'theme_kenda_notices',
+    new lang_string('noticespage', 'theme_kenda'),
+    new \core\url('/theme/kenda/notices.php'),
+));
 
 // The names of settings that Boost has as well are the same, because the SCSS callbacks of Boost read them from here.
 if ($ADMIN->fulltree) {
@@ -108,15 +117,17 @@ if ($ADMIN->fulltree) {
 
     $settings->add($page);
 
-    $page = new admin_settingpage('theme_kenda_learning', get_string('learningsettings', 'theme_kenda'));
-    foreach (['home' => 1, 'weeklygoal' => 1, 'celebrate' => 1, 'simpleview' => 0] as $name => $default) {
-        $page->add(new admin_setting_configcheckbox(
-            "theme_kenda/{$name}",
-            get_string($name, 'theme_kenda'),
-            get_string("{$name}_desc", 'theme_kenda'),
-            $default,
-        ));
+    $page = new admin_settingpage('theme_kenda_features', get_string('features', 'theme_kenda'));
+    $page->add(new admin_setting_heading('theme_kenda/features', '', get_string('features_desc', 'theme_kenda')));
+    foreach (features::GROUPS as $group => $names) {
+        $page->add(new admin_setting_heading("theme_kenda/features_{$group}", get_string("features_{$group}", 'theme_kenda'), ''));
+        foreach ($names as $name) {
+            $page->add(new setting_feature($name));
+        }
     }
+    $settings->add($page);
+
+    $page = new admin_settingpage('theme_kenda_learning', get_string('learningsettings', 'theme_kenda'));
     $page->add(new admin_setting_configselect(
         'theme_kenda/courselayout',
         get_string('courselayout', 'theme_kenda'),
@@ -139,17 +150,22 @@ if ($ADMIN->fulltree) {
     $page->add(new setting_stage_modes());
     $settings->add($page);
 
-    $page = new admin_settingpage('theme_kenda_studios', get_string('studios', 'theme_kenda'));
-    $choices = [];
-    foreach (studios::ALL as $studio) {
-        $choices[$studio] = get_string("studio_{$studio}", 'theme_kenda');
-    }
-    $page->add(new admin_setting_configmulticheckbox(
-        'theme_kenda/studios',
-        get_string('studios', 'theme_kenda'),
-        get_string('studios_desc', 'theme_kenda'),
-        array_fill_keys(studios::ALL, 1),
-        $choices,
+    $page = new admin_settingpage('theme_kenda_signin', get_string('signinsettings', 'theme_kenda'));
+    $page->add(new admin_setting_configselect(
+        'theme_kenda/' . sign_in::SETTING,
+        get_string('signinmain', 'theme_kenda'),
+        get_string('signinmain_desc', 'theme_kenda'),
+        '',
+        sign_in::get_choices(...),
+    ));
+    $page->add(new setting_links(
+        'theme_kenda/footerlinks',
+        get_string('footerlinks', 'theme_kenda'),
+        get_string('footerlinks_desc', 'theme_kenda'),
+        '',
+        PARAM_RAW_TRIMMED,
+        60,
+        4,
     ));
     $settings->add($page);
 

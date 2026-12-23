@@ -2,6 +2,16 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.14.0
+
+- Upgrade `local_kenda` to 0.11.0 together with the theme, if you use it.
+- New tables `theme_kenda_notices` and `theme_kenda_updates`, and a new user preference `theme_kenda_notices`.
+- The new features are on. Look at the tab **Features** before you upgrade a site with many people, and switch off what you do not want.
+  Nothing changes on the sign-in page but the links at its end, until you choose a login that comes first.
+- The setting `studios` (**Clearer activities**) is now one setting for each: `studio_quiz`, `studio_assign`, `studio_forum`,
+  `studio_reader`, `studio_course` and `studio_form`. What was switched off stays off. In scripts and `config.php`, use the new names.
+- Features have the value `1`, `0`, or nothing for "as in the preset". Read them with `theme_kenda\local\features::is_enabled()`.
+
 ## 0.13.0
 
 - Upgrade `local_kenda` to 0.10.0 together with the theme, if you use it.

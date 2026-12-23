@@ -1,0 +1,77 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/course_check
+
+    What may need another look in a course, with links to change it.
+
+    Context variables required for this template:
+        * result - How much was found, as text.
+        * checks - Id, name, description, count, hasfindings, findings with name as HTML, detail and url, and more, the number of
+            findings that are not listed.
+        * courseurl - The course.
+
+    Example context (json):
+    {
+        "result": "1 thing to look at",
+        "courseurl": "https://example.com/course/view.php?id=2",
+        "checks": [
+            {
+                "id": "sections",
+                "name": "Empty sections",
+                "description": "Sections that students see and that have nothing in them.",
+                "count": 1,
+                "hasfindings": true,
+                "findings": [
+                    {
+                        "name": "Cells",
+                        "detail": "There is nothing in this section.",
+                        "url": "https://example.com/course/editsection.php?id=5"
+                    }
+                ],
+                "more": 0
+            }
+        ]
+    }
+}}
+<div class="kenda-check">
+    <p class="kenda-check-result" data-region="kenda-check-result">{{result}}</p>
+    <p>{{#str}}checknote, theme_kenda{{/str}}</p>
+    {{#checks}}
+        <section class="kenda-check-part" aria-labelledby="kenda-check-{{id}}" data-check="{{id}}">
+            <h3 class="kenda-check-name" id="kenda-check-{{id}}">{{name}} ({{count}})</h3>
+            <p class="kenda-check-about">{{description}}</p>
+            {{#hasfindings}}
+                <ul class="kenda-check-list">
+                    {{#findings}}
+                        <li>
+                            <span>
+                                <strong>{{{name}}}</strong>
+                                <span class="kenda-check-detail">{{detail}}</span>
+                            </span>
+                            {{#url}}<a class="btn btn-outline-secondary" href="{{url}}">{{#str}}edit{{/str}}{{!
+                                }}<span class="visually-hidden"> {{{name}}}</span></a>{{/url}}
+                        </li>
+                    {{/findings}}
+                </ul>
+            {{/hasfindings}}
+            {{#more}}<p>{{#str}}listmore, theme_kenda, {{more}}{{/str}}</p>{{/more}}
+            {{^hasfindings}}<p>{{#str}}checkfine, theme_kenda{{/str}}</p>{{/hasfindings}}
+        </section>
+    {{/checks}}
+    <p><a class="btn btn-secondary" href="{{courseurl}}">{{#str}}chaptertocourse, theme_kenda{{/str}}</a></p>
+</div>

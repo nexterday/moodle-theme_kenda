@@ -133,7 +133,7 @@ final class quiz_studio_test extends \advanced_testcase {
         $this->assertStringContainsString('1 of 2 used', $html);
         $this->assertSame(1, substr_count($html, 'From a plugin'));
 
-        set_config('studios', 'assign,forum', 'theme_kenda');
+        set_config('studio_quiz', '0', 'theme_kenda');
         $html = $this->get_renderer($quiz)->view_page(...$arguments);
         $this->assertStringNotContainsString('kenda-', $html);
         $this->assertStringContainsString('From a plugin', $html);
@@ -162,12 +162,10 @@ final class quiz_studio_test extends \advanced_testcase {
      * Everything is on by default, and all of it can be switched off.
      */
     public function test_setting(): void {
-        unset_config('studios', 'theme_kenda');
-        $this->assertTrue(studios::is_enabled(studios::QUIZ));
-        set_config('studios', 'quiz', 'theme_kenda');
-        $this->assertTrue(studios::is_enabled(studios::QUIZ));
-        $this->assertFalse(studios::is_enabled(studios::FORUM));
-        set_config('studios', '', 'theme_kenda');
-        $this->assertFalse(studios::is_enabled(studios::QUIZ));
+        foreach (studios::ALL as $studio) {
+            $this->assertTrue(studios::is_enabled($studio));
+            set_config("studio_{$studio}", '0', 'theme_kenda');
+            $this->assertFalse(studios::is_enabled($studio));
+        }
     }
 }

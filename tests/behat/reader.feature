@@ -92,7 +92,7 @@ Feature: Read pages and books in comfort
 
   Scenario: The site switches the reader off
     Given the following config values are set as admin:
-      | studios | quiz | theme_kenda |
+      | studio_reader | 0 | theme_kenda |
     When I am on the "atlas" "Activity" page logged in as "student1"
     Then ".kenda-reader" "css_element" should not exist
     And ".kenda-chapter-end" "css_element" should not exist

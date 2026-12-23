@@ -75,6 +75,9 @@ class palette_actions {
             if (has_capability('moodle/course:manageactivities', $context)) {
                 $url = course_tools::get_add_url((int) $this->course->id);
                 $actions[] = self::create('actionadd', $url, 't/add');
+                if (features::is_enabled('coursecheck')) {
+                    $actions[] = self::create('coursecheck', new moodle_url('/theme/kenda/coursecheck.php', $id), 'i/checked');
+                }
             }
             if (has_all_capabilities(['moodle/grade:viewall', 'gradereport/grader:view'], $context)) {
                 $actions[] = self::create('actiongrades', new moodle_url('/grade/report/grader/index.php', $id), 'i/grades');

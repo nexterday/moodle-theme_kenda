@@ -1,0 +1,42 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/sign_in
+
+    The main way to sign in, above the other ones on the login page.
+
+    Context variables required for this template:
+        * name - Name of the login.
+        * url - Where it starts.
+        * iconurl - Its icon, empty for none.
+        * hasothers - Whether there are other ways.
+
+    Example context (json):
+    {
+        "name": "School account",
+        "url": "https://example.com/auth/oauth2/login.php?id=1",
+        "iconurl": "",
+        "hasothers": true
+    }
+}}
+<div class="kenda-signin">
+    <a class="btn btn-primary btn-lg kenda-signin-main" href="{{url}}">
+        {{#iconurl}}<img class="kenda-signin-icon" src="{{iconurl}}" alt="" width="24" height="24">{{/iconurl}}
+        {{#str}}signinwith, theme_kenda, {{name}}{{/str}}
+    </a>
+    {{#hasothers}}<h2 class="kenda-signin-others">{{#str}}signinothers, theme_kenda{{/str}}</h2>{{/hasothers}}
+</div>

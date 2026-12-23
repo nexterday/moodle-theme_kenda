@@ -129,7 +129,7 @@ final class forum_studio_test extends \advanced_testcase {
         $html = $this->render([$this->create_post($teacher)], 'forum_discussion_nested_posts', context_system::instance());
         $this->assertStringNotContainsString('kenda-', $html);
 
-        set_config('studios', 'quiz', 'theme_kenda');
+        set_config('studio_forum', '0', 'theme_kenda');
         $this->assertStringNotContainsString('kenda-', $this->render([$this->create_post($teacher)]));
     }
 }

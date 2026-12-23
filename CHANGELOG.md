@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.0
+
+- **Features**: one page in the settings with a switch for everything that Kenda adds. A feature follows the preset of the site until
+  somebody decides something else.
+- **New since the last visit**: people who learn see what was added or changed in a course.
+- **Check this course**: people who build a course find old dates, empty sections, hidden items, missing completion rules and pictures
+  without a description.
+- **See it as a student**: one click there and one back, with a bar that says so.
+- **Notices** of the site with a start, an end and a button to close, also for visitors.
+- The login of the organisation can come first on the sign-in page.
+- Links to help, policies and data retention at the end of pages, and links of the site's own.
+- The hook `theme_kenda\hook\feature_defaults` lets plugins choose which features are on.
+
 ## 0.13.0
 
 - **Letters**: a setting for the font of the whole site, from the site itself or the device.

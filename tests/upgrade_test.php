@@ -19,6 +19,8 @@ namespace theme_kenda;
 use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\Attributes\DataProvider;
 use theme_kenda\local\course_layout;
+use theme_kenda\local\features;
+use theme_kenda\local\studios;
 
 /**
  * Tests for the upgrade steps.
@@ -31,13 +33,13 @@ use theme_kenda\local\course_layout;
 #[CoversFunction('xmldb_theme_kenda_upgrade')]
 final class upgrade_test extends \advanced_testcase {
     /**
-     * Sites with additions get the new ones, sites without any stay without.
+     * Sites with additions get the new ones, sites without any stay without. Then each has a switch of its own.
      *
      * @param string|null $before The setting before, null if it was never saved.
-     * @param string|false $after The setting after.
+     * @param string $after The ones that are on after the upgrade.
      */
     #[DataProvider('studios_provider')]
-    public function test_additions(?string $before, string|false $after): void {
+    public function test_additions(?string $before, string $after): void {
         global $CFG;
 
         require_once("{$CFG->libdir}/upgradelib.php");
@@ -47,7 +49,8 @@ final class upgrade_test extends \advanced_testcase {
         set_config('version', 2026122206, 'theme_kenda');
 
         $this->assertTrue(xmldb_theme_kenda_upgrade(2026122206));
-        $this->assertSame($after, get_config('theme_kenda', 'studios'));
+        $this->assertSame($after, implode(',', array_filter(studios::ALL, studios::is_enabled(...))));
+        $this->assertFalse(get_config('theme_kenda', 'studios'));
     }
 
     /**
@@ -93,6 +96,31 @@ final class upgrade_test extends \advanced_testcase {
     }
 
     /**
+     * What a site had changed stays, and everything else can follow a preset. The new tables fit their description.
+     */
+    public function test_features(): void {
+        global $CFG, $DB;
+
+        require_once("{$CFG->libdir}/upgradelib.php");
+        require_once("{$CFG->dirroot}/theme/kenda/db/upgrade.php");
+        $this->resetAfterTest();
+        foreach (['home' => '1', 'weeklygoal' => '0', 'celebrate' => '1', 'simpleview' => '1'] as $name => $value) {
+            set_config($name, $value, 'theme_kenda');
+        }
+        $manager = $DB->get_manager();
+        $manager->drop_table(new \xmldb_table('theme_kenda_notices'));
+        $manager->drop_table(new \xmldb_table('theme_kenda_updates'));
+        set_config('version', 2026122302, 'theme_kenda');
+
+        $this->assertTrue(xmldb_theme_kenda_upgrade(2026122302));
+        $names = ['home', 'weeklygoal', 'celebrate', 'simpleview', 'studio_quiz'];
+        $this->assertSame(['', '0', '', '1', ''], array_map(features::get_choice(...), $names));
+        $errors = $manager->check_database_schema($manager->get_install_xml_schema(), ['extratables' => false]);
+        $this->assertSame([], $errors['theme_kenda_notices'] ?? []);
+        $this->assertSame([], $errors['theme_kenda_updates'] ?? []);
+    }
+
+    /**
      * Settings before and after the upgrade.
      *
      * @return array[]
@@ -102,7 +130,7 @@ final class upgrade_test extends \advanced_testcase {
             'everything' => ['quiz,assign,forum', 'quiz,assign,forum,reader,course,form'],
             'one' => ['forum', 'forum,reader,course,form'],
             'nothing' => ['', ''],
-            'never saved' => [null, false],
+            'never saved' => [null, 'quiz,assign,forum,reader,course,form'],
             'reader already' => ['quiz,reader', 'quiz,reader,course,form'],
         ];
     }

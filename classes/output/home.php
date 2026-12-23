@@ -26,6 +26,7 @@ use stdClass;
 use theme_kenda\local\celebration;
 use theme_kenda\local\course_list;
 use theme_kenda\local\course_path;
+use theme_kenda\local\features;
 
 /**
  * The top of the dashboard for people who learn: the next step, and one button to go on.
@@ -101,7 +102,7 @@ class home implements renderable, templatable {
         if ($shell->get_space() !== 'learning') {
             return false;
         }
-        return $shell->simple || ($page->pagetype === 'my-index' && get_config('theme_kenda', 'home') !== '0');
+        return $shell->simple || ($page->pagetype === 'my-index' && features::is_enabled('home'));
     }
 
     /**

@@ -70,7 +70,7 @@ Feature: Take a quiz that is not an exam
 
   Scenario: An administrator switches the additions off
     Given the following config values are set as admin:
-      | studios | assign,forum | theme_kenda |
+      | studio_quiz | 0 | theme_kenda |
     When I am on the "check" "Activity" page logged in as "student1"
     Then I should not see "What to expect"
     And I should see "Time limit: 30 mins"

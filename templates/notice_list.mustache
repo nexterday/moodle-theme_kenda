@@ -1,0 +1,94 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/notice_list
+
+    All notices of the site, for administrators.
+
+    Context variables required for this template:
+        * disabled - Whether the site shows no notices at all.
+        * featuresurl - The page with the switch.
+        * addurl - The form for a new notice.
+        * notices - Message as HTML, warning, state, start, end and audience as text, current, editurl and deleteurl.
+        * hasnotices - Whether there are any.
+
+    Example context (json):
+    {
+        "disabled": false,
+        "featuresurl": "https://example.com/admin/settings.php",
+        "addurl": "https://example.com/theme/kenda/notices.php?action=edit",
+        "hasnotices": true,
+        "notices": [
+            {
+                "message": "Maintenance on Friday from 18:00",
+                "warning": true,
+                "current": true,
+                "state": "Shown now",
+                "start": "At once",
+                "end": "19/12/26, 18:00",
+                "audience": "People who signed in",
+                "editurl": "https://example.com/theme/kenda/notices.php?action=edit&id=1",
+                "deleteurl": "https://example.com/theme/kenda/notices.php?action=delete&id=1"
+            }
+        ]
+    }
+}}
+<div class="kenda-notice-list">
+    <p>{{#str}}notices_intro, theme_kenda{{/str}}</p>
+    {{#disabled}}
+        <div class="alert alert-warning">
+            {{#str}}noticesoff, theme_kenda{{/str}}
+            <a href="{{featuresurl}}">{{#str}}features, theme_kenda{{/str}}</a>
+        </div>
+    {{/disabled}}
+    <p><a class="btn btn-primary" href="{{addurl}}">{{#str}}noticeadd, theme_kenda{{/str}}</a></p>
+    {{#hasnotices}}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{#str}}noticemessage, theme_kenda{{/str}}</th>
+                        <th scope="col">{{#str}}status{{/str}}</th>
+                        <th scope="col">{{#str}}noticestart, theme_kenda{{/str}}</th>
+                        <th scope="col">{{#str}}noticeend, theme_kenda{{/str}}</th>
+                        <th scope="col">{{#str}}noticeaudience, theme_kenda{{/str}}</th>
+                        <th scope="col">{{#str}}actions{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#notices}}
+                        <tr>
+                            <th scope="row" class="fw-normal">
+                                {{#warning}}<strong>{{#str}}noticeimportant, theme_kenda{{/str}}</strong>{{/warning}}
+                                {{{message}}}
+                            </th>
+                            <td>{{#current}}<strong>{{state}}</strong>{{/current}}{{^current}}{{state}}{{/current}}</td>
+                            <td>{{start}}</td>
+                            <td>{{end}}</td>
+                            <td>{{audience}}</td>
+                            <td>
+                                <a class="btn btn-link" href="{{editurl}}">{{#str}}edit{{/str}}</a>
+                                <a class="btn btn-link" href="{{deleteurl}}">{{#str}}delete{{/str}}</a>
+                            </td>
+                        </tr>
+                    {{/notices}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasnotices}}
+    {{^hasnotices}}<p>{{#str}}noticenone, theme_kenda{{/str}}</p>{{/hasnotices}}
+</div>

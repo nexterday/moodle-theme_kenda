@@ -20,6 +20,7 @@ use core_course\hook\after_form_definition;
 use core_course\hook\after_form_submission;
 use core_course\hook\before_course_deleted;
 use theme_kenda\local\course_layout;
+use theme_kenda\local\course_updates;
 
 /**
  * Lets people choose the layout of a course in its settings.
@@ -66,12 +67,13 @@ class hook_callbacks {
     }
 
     /**
-     * Forgets the choice of a course that is deleted.
+     * Forgets the choice of a course that is deleted, and when its activities were changed.
      *
      * @param before_course_deleted $hook The hook.
      */
     public static function before_course_deleted(before_course_deleted $hook): void {
         course_layout::set_choice((int) $hook->course->id, '');
+        course_updates::delete_course((int) $hook->course->id);
     }
 
     /**

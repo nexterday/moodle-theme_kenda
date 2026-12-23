@@ -98,7 +98,10 @@ final class palette_search_test extends \advanced_testcase {
         $this->assertSame(['Do' => ['Add an activity']], $this->find('add act', $id));
         $this->assertSame(['Grade: Lab report'], $this->find('grade lab', $id)['Do']);
         $this->assertSame(
-            ['Add an activity', 'Open the gradebook', 'Change the settings of this course', 'Write a message'],
+            [
+                'Add an activity', 'Check this course', 'Open the gradebook', 'Change the settings of this course',
+                'Write a message',
+            ],
             $this->find('', $id)['Do'],
         );
         $this->assertSame(['Write a message'], $this->find('')['Do']);

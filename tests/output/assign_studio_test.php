@@ -168,7 +168,7 @@ final class assign_studio_test extends \advanced_testcase {
         $this->assertStringNotContainsString('kenda-', $this->get_renderer($assign)->render($status));
 
         $status->view = assign_submission_status::STUDENT_VIEW;
-        set_config('studios', 'quiz', 'theme_kenda');
+        set_config('studio_assign', '0', 'theme_kenda');
         $this->assertStringNotContainsString('kenda-', $this->get_renderer($assign)->render($status));
     }
 

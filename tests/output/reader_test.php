@@ -125,9 +125,9 @@ final class reader_test extends \advanced_testcase {
      * The setting switches the reader off.
      */
     public function test_setting(): void {
-        set_config('studios', 'quiz,assign', 'theme_kenda');
+        set_config('studio_reader', '0', 'theme_kenda');
         $this->assertNull(reader::create($this->create_activity('page')));
-        set_config('studios', 'reader', 'theme_kenda');
+        set_config('studio_reader', '1', 'theme_kenda');
         $this->assertNotNull(reader::create($this->create_activity('page')));
     }
 
@@ -149,7 +149,7 @@ final class reader_test extends \advanced_testcase {
      * administrator who looks at the site as somebody else is not that person.
      */
     public function test_old_notes(): void {
-        set_config('studios', '', 'theme_kenda');
+        set_config('studio_reader', '0', 'theme_kenda');
         $has = fn(string $module) => str_contains(
             $this->get_kenda($this->create_activity($module))->course_content_header(),
             'data-region="kenda-old-notes"',

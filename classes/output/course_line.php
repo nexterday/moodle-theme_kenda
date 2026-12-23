@@ -35,7 +35,7 @@ use theme_kenda\local\path_step;
  */
 class course_line implements renderable, templatable {
     /** @var string[] Pages where the numbers of the questions take the place of the line. */
-    private const ATTEMPT_PAGES = ['mod-quiz-attempt', 'mod-quiz-summary', 'mod-quiz-startattempt'];
+    public const ATTEMPT_PAGES = ['mod-quiz-attempt', 'mod-quiz-summary', 'mod-quiz-startattempt'];
 
     /**
      * Creates the line.

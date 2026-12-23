@@ -53,8 +53,6 @@ class studios {
      * @return bool
      */
     public static function is_enabled(string $studio): bool {
-        $setting = get_config('theme_kenda', 'studios');
-        // Before the setting is saved for the first time, everything is on.
-        return $setting === false || in_array($studio, explode(',', $setting), true);
+        return features::is_enabled("studio_{$studio}");
     }
 }

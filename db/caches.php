@@ -33,4 +33,11 @@ $definitions = [
         'simpledata' => true,
         'ttl' => 300,
     ],
+    // The notices that are not over yet.
+    'notices' => [
+        'mode' => cache_store::MODE_APPLICATION,
+        'simplekeys' => true,
+        'staticacceleration' => true,
+        'staticaccelerationsize' => 1,
+    ],
 ];

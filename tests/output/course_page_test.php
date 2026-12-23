@@ -310,7 +310,7 @@ final class course_page_test extends \advanced_testcase {
         $this->assertStringContainsString('#kenda-add', $data['addurl']);
         $this->assertStringContainsString('editbulkcompletion', $data['completionurl']);
 
-        set_config('studios', 'quiz', 'theme_kenda');
+        set_config('studio_course', '0', 'theme_kenda');
         $this->assertNull(course_tools::create($page, shell::create($page)));
     }
 

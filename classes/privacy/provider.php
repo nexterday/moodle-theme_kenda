@@ -19,6 +19,7 @@ namespace theme_kenda\privacy;
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\user_preference_provider;
 use core_privacy\local\request\writer;
+use theme_kenda\local\notice_manager;
 use theme_kenda\local\reading_comfort;
 use theme_kenda\local\spaces;
 use theme_kenda\local\text_size;
@@ -44,6 +45,7 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
         $collection->add_user_preference(spaces::PREFERENCE, 'privacy:metadata:preference:space');
         $collection->add_user_preference(text_size::PREFERENCE, 'privacy:metadata:preference:examtext');
         $collection->add_user_preference(weekly_goal::PREFERENCE, 'privacy:metadata:preference:goal');
+        $collection->add_user_preference(notice_manager::PREFERENCE, 'privacy:metadata:preference:notices');
         foreach (reading_comfort::NAMES as $preference => $name) {
             $collection->add_user_preference($preference, "privacy:metadata:preference:read{$name}");
         }
@@ -88,6 +90,16 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
                 weekly_goal::PREFERENCE,
                 weekly_goal::get_label((int) $goal),
                 get_string('privacy:metadata:preference:goal', 'theme_kenda'),
+            );
+        }
+
+        $notices = get_user_preferences(notice_manager::PREFERENCE, null, $userid);
+        if ($notices !== null) {
+            writer::export_user_preference(
+                'theme_kenda',
+                notice_manager::PREFERENCE,
+                $notices,
+                get_string('privacy:metadata:preference:notices', 'theme_kenda'),
             );
         }
 

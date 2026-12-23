@@ -20,6 +20,7 @@ use context_system;
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\writer;
 use PHPUnit\Framework\Attributes\CoversClass;
+use theme_kenda\local\notice_manager;
 use theme_kenda\local\reading_comfort;
 use theme_kenda\local\spaces;
 use theme_kenda\local\text_size;
@@ -45,6 +46,7 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
             spaces::PREFERENCE,
             text_size::PREFERENCE,
             weekly_goal::PREFERENCE,
+            notice_manager::PREFERENCE,
             ...array_keys(reading_comfort::CHOICES),
             'browser',
         ], $names);
@@ -83,5 +85,11 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         provider::export_user_preferences((int) $user->id);
         $data = writer::with_context(context_system::instance())->get_user_preferences('theme_kenda');
         $this->assertSame('5 steps', $data->{weekly_goal::PREFERENCE}->value);
+        $this->assertObjectNotHasProperty(notice_manager::PREFERENCE, $data);
+
+        set_user_preference(notice_manager::PREFERENCE, '3.1766000000', $user);
+        provider::export_user_preferences((int) $user->id);
+        $data = writer::with_context(context_system::instance())->get_user_preferences('theme_kenda');
+        $this->assertSame('3.1766000000', $data->{notice_manager::PREFERENCE}->value);
     }
 }

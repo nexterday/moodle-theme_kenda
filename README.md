@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.13.0, not ready for production.
+**Status:** development version 0.14.0, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
 
@@ -58,6 +58,15 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 - **Reading in comfort.** Pages and books have an outline, the time it takes to read them, and text the way you like it: other
   letters, larger, with more space, or one paragraph at a time.
 - **Books that lead on.** Every chapter ends with how far you are and a button to the next one.
+- **What is new.** On the page of a course, people who learn can open a list of what was added or changed since their last visit.
+- **A check for your course.** For people who build it: old dates, empty sections, hidden items, missing completion rules and pictures
+  without a description, each with a link to change it. The check changes nothing.
+- **See it as a student.** One click in a course or activity, a clear bar while it lasts, and one click back.
+- **Notices.** Tell everybody about the maintenance on Friday, with a start, an end and a button to close. Never during an attempt at a
+  quiz.
+- **A clear sign-in page.** The login of your organisation can come first, with all other ways below. Help, policies and links of your
+  own, such as an accessibility statement, are at the end of every page.
+- **A switch for everything.** One page lists all features. A new site works without opening it.
 - **Friendly to plugins.** Standard pages keep the structure of Boost, and the rules of Kenda only address its own elements,
   so plugins look the way they were made. If the navigation of Kenda fails, the page shows the one of Boost.
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
@@ -85,6 +94,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 
 | Setting | What it changes |
 | --- | --- |
+| Features | A switch for each feature, in groups. All are on, except Simple view for everybody. |
 | Brand colour | Buttons, links and active items |
 | Accent colour | A second colour, used sparingly |
 | Rounded corners | Cards and panels; buttons and fields are a little less round |
@@ -92,17 +102,18 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Background image, login page background image | As in Boost |
 | Unneeded blocks | Blocks left out of the "Add a block" menu |
 | Focus view | For every activity: whether it has the button |
-| Clearer activities | Whether quizzes, assignments, forums, things to read, the building of courses, and long forms have the additions of Kenda |
 | Layout of the course page | How courses start that did not choose a layout in their own settings |
-| Next step on the dashboard | Whether people who learn see it above the blocks, and those who teach or manage their overview |
-| Goal for the week | Whether people who learn can choose one; it needs completion tracking |
-| Say when a step is done | The short line of text after a step or a unit |
-| Simple view | For everybody who learns on the site; off until you turn it on |
 | Small blocks | Blocks that share a row on the dashboard |
+| What comes first on the sign-in page | One of the logins that your site offers, such as OAuth 2; the form of Moodle until you choose |
+| More links at the end of the page | Up to 8, one per line: `Name\|https://example.com` |
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
+Notices are written on their own page: **Site administration > Appearance > Notices of Kenda**. There is no draft, they show as soon
+as they start.
+
 Leave colours, corners and letters empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
-without it. With it, the preset can also switch off the quiet time in exams, and the site chooses the entries of the
+without it. With it, the preset can also decide which features are on, and
+switch off the quiet time in exams, and the site chooses the entries of the
 navigation, how courses start, a bar at the top instead of the rail, links of its own, pinned pages and an inbox. It can also give
 Simple view to the courses of some categories or to the members of some cohorts. Its Studio changes most of these settings in a draft,
 with a preview and older versions to go back to, and adds a logo.
@@ -115,17 +126,25 @@ Whether the login information and the language menu appear during an exam is dec
 
 ## Privacy
 
-The layout of a course is stored with the course and is part of its backups. Kenda stores these user preferences: the space that a
-person chose last, the goal for the week, the size of the text for exams and Simple view, and how text looks for reading. A question that somebody writes
-under **Get help** is a message of Moodle and stays with the other messages. The browser remembers until its tab is closed how much
-of a course was done, to notice the next step. What students tick in the list for checking their work is not stored. Preferences for
-the drawers and the colour mode belong to Boost.
+The layout of a course is stored with the course and is part of its backups. When an activity was changed is stored without the
+person who did it. Kenda stores these user preferences: the space that a person chose last, the goal for the week, the notices they
+closed, the size of the text for exams and Simple view, and how text looks for reading. A question that somebody writes under **Get
+help** is a message of Moodle and stays with the other messages. The browser remembers until its tab is closed how much of a course
+was done, to notice the next step. What students tick in the list for checking their work is not stored. Preferences for the drawers
+and the colour mode belong to Boost.
 
 Versions 0.8 to 0.10 had notes beside the text. They are in a database of the browser and were never sent to the site. Pages, books,
 files and links show a message to people who still have some, with a button to save them as a file and then one to delete them.
 
 ## Limitations
 
+- **New since the last visit** starts from the visit before a person signed in this time. A change is that somebody saved the settings or
+  changed the visibility. New chapters, posts and questions do not count, and neither do changes from before the feature was on, or
+  from before a course was restored or copied.
+- The check of a course looks at five things. It is not a test for accessibility: it does not look at quiz questions, files, H5P or
+  captions, and it cannot say whether a description is good.
+- **See it as a student** is the role switch of Moodle. Grades, groups and completion stay those of the teacher.
+- Kenda shows the legal links that you give it. It does not know which ones your country asks for.
 - Images with places to drop something keep their size when the text gets larger. Boxes for dragged words get the new size on
   the next page of the exam.
 - The next step and the progress need completion tracking in the course. Without it, the line only says which activity is open.
@@ -155,7 +174,7 @@ files and links show a message to people who still have some, with a button to s
 
 ## Roadmap
 
-- A page that shows all features, with a switch for each
+- Presets for more kinds of institutions
 
 ## Contributing and support
 

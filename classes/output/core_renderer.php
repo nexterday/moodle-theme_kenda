@@ -21,9 +21,14 @@ use core\hook\manager;
 use core_block\output\block_contents;
 use theme_kenda\hook\build_home;
 use theme_kenda\hook\build_logo;
+use theme_kenda\local\features;
+use theme_kenda\local\notice;
+use theme_kenda\local\notice_manager;
 use theme_kenda\local\page_pattern;
 use theme_kenda\local\shell_config;
+use theme_kenda\local\sign_in;
 use theme_kenda\local\small_blocks;
+use theme_kenda\local\student_view;
 use theme_kenda\local\studios;
 use theme_kenda\local\text_size;
 
@@ -243,6 +248,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
             '',
         );
         $button .= $this->render_enhancement($this->render_widgets_button(...), '');
+        $button .= $this->render_enhancement($this->render_teacher_buttons(...), '');
         return $button ? \core\output\html_writer::div($html . $button, 'kenda-gps-row') : $html;
     }
 
@@ -253,7 +259,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
      */
     public function full_header() {
         $header = parent::full_header();
-        $notice = $this->render_enhancement(fn(shell $shell) => $shell->preview
+        $notice = $this->render_addition($this->render_notices(...)) . $this->render_addition($this->render_student_view(...));
+        $notice .= $this->render_enhancement(fn(shell $shell) => $shell->preview
             ? $this->render_from_template('theme_kenda/simple_preview', [
                 'url' => (new \core\url('/theme/kenda/simple.php'))->out(false),
                 'sesskey' => sesskey(),
@@ -331,6 +338,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $tools = course_tools::create($this->page, $shell);
             return $tools ? $this->render_from_template('theme_kenda/course_tools', $tools->export_for_template($this)) : '';
         }, '');
+        $home .= $this->render_enhancement(function (): string {
+            $new = whats_new::create($this->page);
+            return $new ? $this->render_from_template('theme_kenda/whats_new', $new->export_for_template($this)) : '';
+        }, '');
         $home .= $this->render_enhancement(function (shell $shell): string {
             $start = $this->get_course_start($shell);
             return $start ? $this->render_from_template('theme_kenda/course_start', $start->export_for_template($this)) : '';
@@ -351,7 +362,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
     private function render_overview(shell $shell): string {
         $isdashboard = $this->page->pagelayout === 'mydashboard' && $this->page->pagetype === 'my-index';
         if (
-            !$isdashboard || $this->page->user_is_editing() || get_config('theme_kenda', 'home') === '0'
+            !$isdashboard || $this->page->user_is_editing() || !features::is_enabled('home')
             || !in_array($shell->get_space(), ['teaching', 'admin'], true)
         ) {
             return '';
@@ -371,6 +382,151 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $end = $reader->export_end($this);
             return $end ? $this->render_from_template('theme_kenda/reader_end', $end) : '';
         }, '') . parent::activity_navigation();
+    }
+
+    /**
+     * Returns what comes at the end of the content, followed by the links of the site.
+     *
+     * @param bool $onlyifnotcalledbefore Whether to return it only once.
+     * @return string
+     */
+    public function course_content_footer($onlyifnotcalledbefore = false) {
+        $html = parent::course_content_footer($onlyifnotcalledbefore);
+        return $html . ($this->is_workspace() ? $this->render_addition($this->render_site_footer(...)) : '');
+    }
+
+    /**
+     * Returns the login page: notices, the main way to sign in before all others, and the links of the site.
+     *
+     * The rest of the page is the one of Moodle. Without the main login, all of it is.
+     *
+     * @param \core_auth\output\login $form The login page.
+     * @return string
+     */
+    public function render_login(\core_auth\output\login $form) {
+        $html = $this->render_addition(fn() => $this->render_main_login($form)) ?: parent::render_login($form);
+        return $this->render_addition($this->render_notices(...)) . $html . $this->render_addition($this->render_site_footer(...));
+    }
+
+    /**
+     * Returns the login page with the main way to sign in before all others.
+     *
+     * @param \core_auth\output\login $form The login page.
+     * @return string Empty if the site has not chosen one, or if it is not there any more.
+     */
+    private function render_main_login(\core_auth\output\login $form): string {
+        $data = $form->export_for_template($this);
+        $main = sign_in::take_main($data);
+        if (!$main) {
+            return '';
+        }
+        $hasform = !isset($data->showloginform) || $data->showloginform;
+        $button = $this->render_from_template('theme_kenda/sign_in', $main + [
+            'hasothers' => $hasform || $data->hasidentityproviders || $data->canloginasguest,
+        ]);
+        $html = $this->render_from_template('core/loginform', $data);
+        // Name of the site, messages and errors come first. If a plugin has changed the page, the button is at its start.
+        $marker = '~<form\b[^>]*\bid="(login|guestlogin)"|<div class="login-identityproviders"~';
+        $found = preg_match($marker, $html, $match, PREG_OFFSET_CAPTURE);
+        $place = $found ? $match[0][1] : 0;
+        return substr($html, 0, $place) . $button . substr($html, $place);
+    }
+
+    /**
+     * Returns the notices of the site. They are not shown while somebody works on a quiz.
+     *
+     * @return string
+     */
+    private function render_notices(): string {
+        if (!features::is_enabled('notices') || in_array($this->page->pagetype, course_line::ATTEMPT_PAGES, true)) {
+            return '';
+        }
+        $notices = (new notice_manager())->get_shown();
+        return $notices ? $this->render_from_template('theme_kenda/notices', [
+            'notices' => array_map(fn(notice $notice) => $notice->export(), $notices),
+            'action' => (new \core\url('/theme/kenda/closenotice.php'))->out(false),
+            'sesskey' => sesskey(),
+            'returnurl' => $this->page->has_set_url() ? $this->page->url->out_as_local_url(false) : '/',
+        ]) : '';
+    }
+
+    /**
+     * Returns the bar for people who look at a course with another role.
+     *
+     * @return string
+     */
+    private function render_student_view(): string {
+        $role = features::is_enabled('studentview') ? student_view::get_role_name($this->page->course) : '';
+        return $role === '' ? '' : $this->render_from_template('theme_kenda/student_view', [
+            'role' => $role,
+        ] + $this->export_student_view());
+    }
+
+    /**
+     * Returns what the forms for looking at a course as a student need.
+     *
+     * @return array
+     */
+    private function export_student_view(): array {
+        return [
+            'url' => (new \core\url('/theme/kenda/studentview.php'))->out(false),
+            'sesskey' => sesskey(),
+            'courseid' => (int) $this->page->course->id,
+            'cmid' => (int) ($this->page->cm->id ?? 0),
+        ];
+    }
+
+    /**
+     * Returns the buttons for people who build a course: see it as a student, and check it.
+     *
+     * @return string
+     */
+    private function render_teacher_buttons(): string {
+        $courseid = (int) $this->page->course->id;
+        $hascheck = course_start::is_course_page($this->page) && features::is_enabled('coursecheck')
+            && has_capability('moodle/course:manageactivities', \context_course::instance($courseid));
+        $hasview = student_view::has_button($this->page);
+        return $hascheck || $hasview ? $this->render_from_template('theme_kenda/teacher_buttons', [
+            'studentview' => $hasview,
+            'checkurl' => $hascheck ? (new \core\url('/theme/kenda/coursecheck.php', ['id' => $courseid]))->out(false) : '',
+        ] + $this->export_student_view()) : '';
+    }
+
+    /**
+     * Returns the links at the end of the page.
+     *
+     * @return string
+     */
+    private function render_site_footer(): string {
+        return features::is_enabled('footer')
+            ? $this->render_from_template('theme_kenda/site_footer', (new site_footer())->export_for_template($this)) : '';
+    }
+
+    /**
+     * Renders something that does not need the navigation of Kenda. If something goes wrong, the page is shown without it.
+     *
+     * @param callable $render Returns the HTML.
+     * @return string
+     */
+    private function render_addition(callable $render): string {
+        if (during_initial_install()) {
+            return '';
+        }
+        try {
+            return $render();
+        } catch (\Throwable $e) {
+            debugging("Kenda could not add to this page: {$e->getMessage()}", DEBUG_DEVELOPER, $e->getTrace());
+            return '';
+        }
+    }
+
+    /**
+     * Tells whether the page has the standard layout of Kenda.
+     *
+     * @return bool
+     */
+    private function is_workspace(): bool {
+        return ($this->page->theme->layouts[$this->page->pagelayout]['file'] ?? '') === 'workspace.php';
     }
 
     /**
@@ -468,8 +624,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
     private function get_shell(): ?shell {
         if ($this->shell === false) {
             $this->shell = null;
-            $file = $this->page->theme->layouts[$this->page->pagelayout]['file'] ?? '';
-            if ($file === 'workspace.php' && !during_initial_install()) {
+            if ($this->is_workspace() && !during_initial_install()) {
                 try {
                     $this->shell = shell::create($this->page);
                 } catch (\Throwable $e) {
