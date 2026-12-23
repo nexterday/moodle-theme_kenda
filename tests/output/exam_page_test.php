@@ -122,7 +122,8 @@ final class exam_page_test extends \advanced_testcase {
         $expected = [
             'course' => ['kenda', 'kenda-workspace'],
             'secure' => ['kenda', 'kenda-exam'],
-            'login' => ['kenda'],
+            'login' => ['kenda', 'kenda-door'],
+            'popup' => ['kenda'],
         ];
 
         foreach ($expected as $layout => $classes) {

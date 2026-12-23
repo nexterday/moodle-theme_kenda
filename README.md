@@ -88,6 +88,10 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
 - **Nothing from outside.** No external fonts, scripts or services.
 
+![Home page with the name of the site, the way in, and the courses as lines](docs/screenshots/home.png)
+
+![Sign-in page with the login of the school first](docs/screenshots/login.png)
+
 ![Course page with the next step, the line with all steps, and the units](docs/screenshots/course.png)
 
 ![Book with the line of the course, the time to read it and the way on](docs/screenshots/book.png)
