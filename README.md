@@ -12,7 +12,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 >
 > The blocks need the engine. Install the theme first, then the engine, then the blocks.
 
-**Status:** development version 0.17.0, not ready for production.
+**Status:** development version 0.18.0, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
 
@@ -20,6 +20,8 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 
 - **The next step first.** The dashboard starts with what comes next, a line with the next seven days, the courses with their progress
   and the last feedback. Later dates and overdue work are behind a click. If something is not open yet, it says what is missing.
+- **A home page and a sign-in page of its own.** The home page starts with the name of the site and the way in, and shows courses as
+  lines. The sign-in page has one clear form. What Moodle and other plugins add to both pages stays, and each can be switched off.
 - **A goal for the week, if you want one.** Choose how many steps you want to do. Only you see it, and nothing is lost in a week
   that goes differently.
 - **What waits for you when you teach.** With the companion plugin `local_kenda`, the dashboard for teaching starts with the work to
@@ -85,6 +87,10 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   so most plugins should look as they do in Boost. If the navigation of Kenda fails, the page shows the one of Boost.
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
 - **Nothing from outside.** No external fonts, scripts or services.
+
+![Home page with the name of the site, the way in, and the courses as lines](docs/screenshots/home.png)
+
+![Sign-in page with the login of the school first](docs/screenshots/login.png)
 
 ![Course page with the next step, the line with all steps, and the units](docs/screenshots/course.png)
 

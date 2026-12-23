@@ -1,0 +1,531 @@
+// The home page of the site, the lists of courses, and the page for signing in.
+
+$kenda-front-width: 72rem !default;
+$kenda-front-name: clamp(2.25rem, calc(1.25rem + 3.6vw), 4rem) !default;
+
+// White on ink, with the lines in the colours of the brand.
+.kenda-front-start,
+.kenda-door-panel {
+    --kenda-front-second: color-mix(in srgb, var(--kenda-primary) 72%, #fff);
+    --kenda-front-third: color-mix(in srgb, var(--kenda-accent) 80%, #fff);
+
+    background-color: var(--kenda-ink);
+    color: #fff;
+
+    a:not(.btn) {
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+    }
+
+    a:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+    }
+}
+
+[data-bs-theme="dark"] .kenda-front-start,
+[data-bs-theme="dark"] .kenda-door-panel {
+    --kenda-ink: color-mix(in srgb, var(--kenda-primary) 10%, #30353d);
+}
+
+.kenda-route {
+    display: block;
+    overflow: hidden;
+    fill: none;
+    stroke-linejoin: round;
+    stroke-width: 10;
+}
+
+.kenda-route-first {
+    stroke: #fff;
+}
+
+.kenda-route-second {
+    stroke: var(--kenda-front-second);
+}
+
+.kenda-route-third {
+    stroke: var(--kenda-front-third);
+}
+
+.kenda-route-stops {
+    fill: var(--kenda-ink);
+    stroke-width: 6;
+}
+
+.kenda-route-here {
+    fill: var(--kenda-ink);
+    stroke: #fff;
+    stroke-width: 14;
+}
+
+[dir="rtl"] .kenda-route {
+    scale: -1 1;
+}
+
+.kenda-front-name,
+.kenda-door-name {
+    margin: 0;
+    color: inherit;
+    font-size: $kenda-front-name;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    overflow-wrap: anywhere;
+}
+
+// The home page.
+.kenda-front.limitedwidth #page.drawers .main-inner {
+    max-width: $kenda-front-width;
+}
+
+.kenda-front-start {
+    display: grid;
+    margin-block-end: 1rem;
+    overflow: hidden;
+    border-radius: var(--kenda-radius-sm);
+
+    > .kenda-route {
+        width: 100%;
+        height: 8rem;
+        order: -1;
+    }
+}
+
+.kenda-front-text {
+    display: grid;
+    align-content: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+}
+
+.kenda-front-summary {
+    max-width: 34rem;
+    font-size: 1.125rem;
+
+    > :last-child {
+        margin-block-end: 0;
+    }
+}
+
+.kenda-front-ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+
+    .kenda-hero-button {
+        margin: 0;
+    }
+}
+
+.kenda-front-all {
+    display: inline-block;
+    padding-block: 0.5rem;
+    font-weight: 600;
+}
+
+@include media-breakpoint-up(lg) {
+    .kenda-front-start {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        min-height: 26rem;
+
+        > .kenda-route {
+            height: 100%;
+            order: 0;
+        }
+    }
+
+    .kenda-front-text {
+        padding: 3rem;
+    }
+}
+
+// What the site has put on its home page. Only the lists of Moodle are addressed.
+.kenda-front {
+    #site-news-forum > h2,
+    #frontpage-course-list > h2,
+    #frontpage-available-course-list > h2,
+    #frontpage-category-names > h2,
+    #frontpage-category-combo > h2 {
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .sitetopic {
+        margin-block: 1rem;
+        padding: 0;
+        border: 0;
+    }
+}
+
+@mixin kenda-course-box {
+    margin: 0;
+    padding: 1.75rem 0 0;
+    background: none;
+    border: 0;
+    border-block-start: 3px solid var(--kenda-text);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+// Moodle has its own boxes for the two lists of the home page.
+.kenda-catalogue #frontpage-course-list .courses > .coursebox,
+.kenda-catalogue #frontpage-available-course-list .courses > .coursebox {
+    @include kenda-course-box;
+}
+
+// Courses: the start of a line for each, in columns. The markup is the one of Moodle.
+.kenda-catalogue .courses {
+    display: grid;
+    gap: 2.5rem 3rem;
+    margin-block: 1.25rem 2rem;
+
+    > :not(.coursebox) {
+        grid-column: 1 / -1;
+    }
+
+    > .coursebox {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        @include kenda-course-box;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset-block-start: -0.6875rem;
+            inset-inline-start: 0;
+            width: 1.25rem;
+            height: 1.25rem;
+            background-color: var(--kenda-surface);
+            border: 4px solid var(--kenda-text);
+            border-radius: 50%;
+        }
+
+        &:hover::before,
+        &:focus-within::before {
+            background-color: var(--kenda-route);
+        }
+
+        > .info {
+            display: flex;
+            align-items: start;
+            gap: 0.75rem;
+            margin: 0;
+        }
+
+        > .content {
+            margin: 0;
+            padding: 0;
+        }
+    }
+
+    .coursename {
+        margin: 0;
+        font-size: 1.625rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+
+        a {
+            color: var(--kenda-text);
+            text-decoration: none;
+
+            &:hover {
+                text-decoration: underline;
+                text-underline-offset: 0.15em;
+            }
+        }
+
+        a.dimmed {
+            color: var(--kenda-text-muted);
+        }
+    }
+
+    .summary {
+        margin: 0;
+        padding: 0;
+
+        p:last-child {
+            margin: 0;
+        }
+    }
+
+    .content .flex-grow-1 {
+        display: grid;
+        gap: 0.75rem;
+        padding-block-start: 0.5rem;
+    }
+
+    .teachers,
+    .coursecat {
+        margin: 0;
+        padding: 0;
+        color: var(--kenda-text-muted);
+        list-style: none;
+    }
+
+    .teachers a {
+        color: var(--kenda-text);
+    }
+}
+
+@include media-breakpoint-up(md) {
+    .kenda-catalogue .courses {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+// The page for signing in.
+.kenda-door #page.kenda-door-page {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: var(--kenda-surface);
+}
+
+.kenda-door-content {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+}
+
+.kenda-door-panel {
+    position: relative;
+    display: grid;
+    grid-template-rows: 6rem auto;
+    overflow: hidden;
+
+    > .kenda-route {
+        width: 100%;
+        height: 100%;
+    }
+}
+
+.kenda-door-picture {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.kenda-door-text {
+    padding: 1rem 1.5rem 1.5rem;
+    background-color: var(--kenda-ink);
+}
+
+.kenda-door-instructions {
+    display: none;
+    max-width: 34rem;
+    margin-block-start: 1.25rem;
+}
+
+.kenda-door-main {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    padding: 2rem 1.5rem 4rem;
+}
+
+.kenda-door .kenda-door-main .login-container {
+    width: 100%;
+    max-width: 27rem;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+@include media-breakpoint-up(lg) {
+    .kenda-door-content {
+        grid-template-rows: none;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    }
+
+    .kenda-door-panel {
+        position: sticky;
+        inset-block-start: 0;
+        grid-template-rows: minmax(0, 1fr) auto;
+        height: 100vh;
+    }
+
+    .kenda-door-text {
+        padding: 2rem 3.5rem 3.5rem;
+    }
+
+    .kenda-door-instructions {
+        display: block;
+    }
+}
+
+// All forms before somebody is signed in: large fields below their names.
+.kenda-door .login-container {
+    .form-control {
+        min-height: 3.25rem;
+        background-color: var(--kenda-surface);
+        border: 2px solid var(--kenda-text);
+        border-radius: var(--kenda-radius-sm);
+        color: var(--kenda-text);
+        font-size: 1.125rem;
+
+        &:focus {
+            border-color: var(--kenda-route);
+            box-shadow: 0 0 0 3px var(--kenda-primary-soft);
+        }
+
+        &.is-invalid {
+            border-color: var(--bs-danger);
+        }
+    }
+
+    // The button that shows the password is only there on small screens.
+    .input-group .btn {
+        border: 2px solid var(--kenda-text);
+        border-inline-start: 0;
+        border-start-end-radius: var(--kenda-radius-sm);
+        border-end-end-radius: var(--kenda-radius-sm);
+        background-color: transparent;
+        color: var(--kenda-text);
+    }
+
+    .mform {
+        .fitem > [class*="col-"] {
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .felement .form-control {
+            width: 100%;
+        }
+
+        .btn-primary {
+            min-height: 3.25rem;
+            padding-inline: 2rem;
+            border-radius: var(--kenda-radius-sm);
+            font-weight: 700;
+        }
+
+        h3 {
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+    }
+}
+
+@include media-breakpoint-up(sm) {
+    .kenda-door .toggle-sensitive-wrapper.small-screens-only.input-group:not(.has-validation) > .form-control:not(:last-child) {
+        border-radius: var(--kenda-radius-sm);
+    }
+}
+
+@include media-breakpoint-down(sm) {
+    .kenda-door .login-container .input-group > .form-control:not(:last-child) {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+    }
+}
+
+// The form for signing in is the one of Moodle, with one clear button.
+.kenda-door .loginform {
+    h1 {
+        margin-block-end: 1.5rem;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+    }
+
+    h1 + p {
+        margin-block-start: -1rem;
+    }
+
+    // On versions of Moodle that only have the name of a field inside of it, it stays when somebody types.
+    // Bootstrap hides them with !important, so nothing else can show them.
+    /* stylelint-disable declaration-no-important */
+    .login-form label.visually-hidden {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 0 0.375rem !important;
+        overflow: visible !important;
+        clip: auto !important;
+        white-space: normal !important;
+    }
+    /* stylelint-enable declaration-no-important */
+
+    .login-form label {
+        font-weight: 600;
+    }
+
+    .login-form .form-control::placeholder {
+        color: transparent;
+    }
+
+    #loginbtn,
+    #loginguestbtn,
+    .login-signup .btn,
+    .login-identityprovider-btn {
+        width: 100%;
+        min-height: 3.25rem;
+        border-radius: var(--kenda-radius-sm);
+        font-weight: 700;
+    }
+
+    .login-identityprovider-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border: 2px solid var(--kenda-text);
+        color: var(--kenda-text);
+
+        &:hover {
+            background-color: var(--kenda-text);
+            color: var(--kenda-surface);
+        }
+    }
+
+    .kenda-signin-main {
+        min-height: 3.5rem;
+        border-radius: var(--kenda-radius-sm);
+        font-weight: 700;
+    }
+
+    // With another login first, this one steps back.
+    .kenda-signin ~ .login-form #loginbtn {
+        background-color: transparent;
+        border: 2px solid var(--kenda-text);
+        color: var(--kenda-text);
+
+        &:hover {
+            background-color: var(--kenda-text);
+            color: var(--kenda-surface);
+        }
+    }
+
+    .kenda-signin-others {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 400;
+
+        &::after {
+            content: "";
+            flex: 1;
+            border-block-start: 2px solid var(--kenda-edge);
+        }
+    }
+
+    [data-modal="alert"] {
+        padding-inline: 0;
+        background: none;
+        border: 0;
+        color: var(--kenda-text-muted);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+}
