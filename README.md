@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.16.0, not ready for production.
+**Status:** development version 0.17.0, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
 
