@@ -114,12 +114,30 @@ class course_start implements renderable, templatable {
         $isboard = $this->layout === course_layout::BOARD;
         return [
             'hero' => $this->export_hero(),
+            'warning' => $this->get_warning(),
             'syllabus' => $this->layout === course_layout::SYLLABUS,
             'playlist' => $this->layout === course_layout::PLAYLIST,
             'board' => $isboard,
             'units' => $isboard ? [] : $this->export_units($output),
             'columns' => $isboard ? $this->export_columns($output) : [],
         ];
+    }
+
+    /**
+     * Says to people who can change it that the course does not keep track of the progress.
+     *
+     * @return string HTML, empty if there is nothing to say.
+     */
+    private function get_warning(): string {
+        $context = \context_course::instance($this->path->course->id);
+        if ($this->path->tracked || !has_capability('moodle/course:update', $context)) {
+            return '';
+        }
+        $link = \html_writer::link(
+            new moodle_url('/course/edit.php', ['id' => $this->path->course->id]),
+            get_string('actionsettings', 'theme_kenda'),
+        );
+        return warning::render(warning::WARNING, get_string('completionmissing', 'theme_kenda') . " {$link}", 'completion');
     }
 
     /**

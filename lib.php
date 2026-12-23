@@ -79,6 +79,15 @@ function theme_kenda_get_pre_scss($theme) {
 }
 
 /**
+ * Returns the checks for the status report of the site.
+ *
+ * @return \core\check\check[]
+ */
+function theme_kenda_status_checks(): array {
+    return [new \theme_kenda\check\companion(), new \theme_kenda\check\raw_scss()];
+}
+
+/**
  * Returns the preferences that people can change from the browser.
  *
  * @return array[]

@@ -29,10 +29,13 @@ use theme_kenda\local\course_layout;
 use theme_kenda\local\features;
 use theme_kenda\local\setting_feature;
 use theme_kenda\local\setting_links;
+use theme_kenda\local\setting_scss;
 use theme_kenda\local\setting_stage_modes;
 use theme_kenda\local\sign_in;
+use theme_kenda\local\simple_view;
 use theme_kenda\local\small_blocks;
 use theme_kenda\local\tokens;
+use theme_kenda\output\warning;
 
 $ADMIN->add('appearance', new admin_externalpage(
     'theme_kenda_notices',
@@ -46,10 +49,16 @@ if ($ADMIN->fulltree) {
 
     $page = new admin_settingpage('theme_kenda_general', get_string('generalsettings', 'theme_kenda'));
 
+    // This looks at the value that is in use, so the warning stays until another colour is chosen.
+    $warncolour = function (string $name, bool $istext): string {
+        $advice = tokens::get_advice((string) get_config('theme_kenda', $name), $istext);
+        return $advice === '' ? '' : warning::render(warning::WARNING, $advice, $name);
+    };
+
     $setting = new admin_setting_configcolourpicker(
         'theme_kenda/brandcolor',
         get_string('brandcolor', 'theme_kenda'),
-        get_string('brandcolor_desc', 'theme_kenda'),
+        get_string('brandcolor_desc', 'theme_kenda') . $warncolour('brandcolor', true),
         '',
     );
     $setting->set_updatedcallback('theme_reset_all_caches');
@@ -58,7 +67,7 @@ if ($ADMIN->fulltree) {
     $setting = new admin_setting_configcolourpicker(
         'theme_kenda/accentcolor',
         get_string('accentcolor', 'theme_kenda'),
-        get_string('accentcolor_desc', 'theme_kenda'),
+        get_string('accentcolor_desc', 'theme_kenda') . $warncolour('accentcolor', false),
         '',
     );
     $setting->set_updatedcallback('theme_reset_all_caches');
@@ -118,7 +127,15 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     $page = new admin_settingpage('theme_kenda_features', get_string('features', 'theme_kenda'));
-    $page->add(new admin_setting_heading('theme_kenda/features', '', get_string('features_desc', 'theme_kenda')));
+    $page->add(new admin_setting_heading(
+        'theme_kenda/features',
+        '',
+        get_string('features_desc', 'theme_kenda')
+            . warning::render(warning::WARNING, get_string('settingslive', 'theme_kenda'), 'live')
+            . warning::render(warning::NOTE, get_string('examnote', 'theme_kenda'), 'exam')
+            . (simple_view::is_site_default()
+                ? warning::render(warning::WARNING, get_string('simpleviewwarning', 'theme_kenda'), 'simpleview') : ''),
+    ));
     foreach (features::GROUPS as $group => $names) {
         $page->add(new admin_setting_heading("theme_kenda/features_{$group}", get_string("features_{$group}", 'theme_kenda'), ''));
         foreach ($names as $name) {
@@ -172,7 +189,7 @@ if ($ADMIN->fulltree) {
     $page = new admin_settingpage('theme_kenda_advanced', get_string('advancedsettings', 'theme_kenda'));
 
     foreach (['scsspre' => 'rawscsspre', 'scss' => 'rawscss'] as $name => $string) {
-        $setting = new admin_setting_scsscode(
+        $setting = new setting_scss(
             "theme_kenda/{$name}",
             get_string($string, 'theme_kenda'),
             get_string("{$string}_desc", 'theme_kenda'),

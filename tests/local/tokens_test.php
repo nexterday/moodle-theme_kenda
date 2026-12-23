@@ -177,4 +177,16 @@ final class tokens_test extends \basic_testcase {
         $this->assertSame(tokens::DEFAULT_RADIUS, (new tokens(radius: -1))->radius);
         $this->assertSame(tokens::DEFAULT_RADIUS, (new tokens(radius: 999))->radius);
     }
+
+    /**
+     * Colours that are hard to see get a warning, others do not.
+     */
+    public function test_advice(): void {
+        $this->assertSame('', tokens::get_advice(''));
+        $this->assertSame('', tokens::get_advice('#1d4ed8'));
+        $this->assertStringContainsString(tokens::get_readable('#ffdd00'), tokens::get_advice('#ffdd00'));
+        $this->assertStringContainsString('hard to see on white', tokens::get_advice('#ffdd00', false));
+        $this->assertSame('', tokens::get_advice('#0d9488', false));
+        $this->assertStringContainsString('can only check', tokens::get_advice('teal'));
+    }
 }

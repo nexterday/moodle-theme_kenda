@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.0
+
+- **Warnings beside choices**: raw SCSS, colours that are hard to read, settings without a draft, Simple view for everybody, and courses
+  that do not track completion. Each says "Note", "Warning" or "Danger" in words, and stays as long as the choice does.
+- A change of the raw SCSS needs a tick, and the page says how to take it back on the server.
+- Two status checks: whether the site has SCSS of its own, and whether `local_kenda` is too old for the theme.
+- **Get help** says who reads the message, and undo says what it is for.
+
 ## 0.15.0
 
 - **Pictures beside the next step**: four small drawings for the dashboard of people who learn. Off until the site or its preset wants

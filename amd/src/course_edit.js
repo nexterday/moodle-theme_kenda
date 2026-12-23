@@ -348,7 +348,7 @@ const focus = (element) => {
 const showMessage = async(text, action) => {
     closeMessage();
     const number = latest;
-    const label = action ? await getString('undo', 'theme_kenda') : '';
+    const [label, note] = action ? await Promise.all([getString('undo', 'theme_kenda'), getString('undonote', 'theme_kenda')]) : [];
     if (number !== latest) {
         return;
     }
@@ -362,7 +362,10 @@ const showMessage = async(text, action) => {
         button.className = 'btn btn-secondary btn-sm ms-2';
         button.dataset.action = 'kenda-undo';
         button.textContent = label;
-        message.append(button);
+        const hint = document.createElement('small');
+        hint.className = 'd-block';
+        hint.textContent = note;
+        message.append(button, hint);
     }
     await addToast(message.outerHTML, {
         type: action ? 'info' : 'danger',

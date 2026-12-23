@@ -69,7 +69,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   own, such as an accessibility statement, are at the end of every page.
 - **A switch for everything.** One page lists all features. A new site works without opening it.
 - **Friendly to plugins.** Standard pages keep the structure of Boost, and the rules of Kenda only address its own elements,
-  so plugins look the way they were made. If the navigation of Kenda fails, the page shows the one of Boost.
+  so most plugins should look as they do in Boost. If the navigation of Kenda fails, the page shows the one of Boost.
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
 - **Nothing from outside.** No external fonts, scripts or services.
 
@@ -107,7 +107,14 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Small blocks | Blocks that share a row on the dashboard |
 | What comes first on the sign-in page | One of the logins that your site offers, such as OAuth 2; the form of Moodle until you choose |
 | More links at the end of the page | Up to 8, one per line: `Name\|https://example.com` |
-| Raw initial SCSS, raw SCSS | Your own variables and rules |
+| Raw initial SCSS, raw SCSS | Your own variables and rules. They can break any page, so a change needs a tick |
+
+If raw SCSS makes the site unusable, run these on the server, with `scsspre` for the initial SCSS:
+
+```
+php admin/cli/cfg.php --component=theme_kenda --name=scss --set=
+php admin/cli/purge_caches.php
+```
 
 Notices are written on their own page: **Site administration > Appearance > Notices of Kenda**. There is no draft, they show as soon
 as they start.
@@ -156,7 +163,9 @@ files and links show a message to people who still have some, with a button to s
 - What is locked for a person and hidden completely by the teacher is not counted before it opens.
 - Simple view does not apply to people in courses that they teach, to pages for administration, or while a page is edited. They can
   open a preview under **More**.
-- Kenda does not decide who may take an exam. That is the job of Safe Exam Browser and the quiz settings.
+- Kenda does not decide who may take an exam, and it does not prevent cheating. It only changes how the page looks. Safe Exam Browser,
+  the quiz settings and supervision are for that.
+- The settings of the theme have no draft: changes show at once. The Studio of `local_kenda` has one.
 - Dark mode needs Moodle 5.3.
 - The course drawer lists up to 50 courses, and the look into a course is an extract of long courses.
 - Tools that choose their height once, when they load, keep it in the focus view.

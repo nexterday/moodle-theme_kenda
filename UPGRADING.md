@@ -2,6 +2,11 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.16.0
+
+- Upgrade `local_kenda` to 0.13.0 together with the theme, if you use it.
+- Raw SCSS is only saved in the form with the tick below it. `admin/cli/cfg.php` works as before.
+
 ## 0.15.0
 
 - Upgrade `local_kenda` to 0.12.0 together with the theme, if you use it.

@@ -55,6 +55,9 @@ final class tokens {
     /** @var float Contrast that WCAG 2.2 AA requires between text and its background. */
     public const TEXT_CONTRAST = 4.5;
 
+    /** @var float Contrast that WCAG 2.2 AA requires between a shape and its background. */
+    public const SHAPE_CONTRAST = 3;
+
     /** @var string Colours that can go into SCSS: hexadecimal, a name, rgb() or hsl(). */
     private const COLOUR_PATTERN = '/^(#[0-9a-f]{3}|#[0-9a-f]{6}|[a-z]{3,20}|(rgb|hsl)a?\([0-9., %]+\))$/i';
 
@@ -226,6 +229,28 @@ final class tokens {
             $colour = vsprintf('#%02x%02x%02x', array_map(fn(int $part) => intdiv($part * $percent, 100), $parts));
         }
         return $colour;
+    }
+
+    /**
+     * Says what is hard to see in a colour for the whole site, and what Kenda does about it.
+     *
+     * @param string $colour The colour, empty for none.
+     * @param bool $istext Whether text has this colour or is on it. Otherwise it is only for shapes.
+     * @return string As text, empty if there is nothing to say.
+     */
+    public static function get_advice(string $colour, bool $istext = true): string {
+        if (trim($colour) === '') {
+            return '';
+        }
+        if (!self::get_parts($colour)) {
+            return get_string('colourunknown', 'theme_kenda');
+        }
+        if (self::get_contrast($colour, '#ffffff') >= ($istext ? self::TEXT_CONTRAST : self::SHAPE_CONTRAST)) {
+            return '';
+        }
+        return $istext
+            ? get_string('colourlight', 'theme_kenda', self::get_readable($colour))
+            : get_string('colourlightshapes', 'theme_kenda');
     }
 
     /**

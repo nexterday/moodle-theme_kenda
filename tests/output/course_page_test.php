@@ -184,6 +184,7 @@ final class course_page_test extends \advanced_testcase {
         $this->sign_in('student');
         $data = $this->export(course_layout::BOARD);
         $this->assertNull($data['hero']);
+        $this->assertSame('', $data['warning']);
         $this->assertSame([['First', 'Second'], ['Third']], array_map($this->get_names(...), $data['columns']));
         $this->assertStringContainsString('Third', $this->get_output($this->create_page())->render_from_template(
             'theme_kenda/course_start',

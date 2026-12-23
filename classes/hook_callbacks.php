@@ -21,6 +21,7 @@ use core_course\hook\after_form_submission;
 use core_course\hook\before_course_deleted;
 use theme_kenda\local\course_layout;
 use theme_kenda\local\course_updates;
+use theme_kenda\output\warning;
 
 /**
  * Lets people choose the layout of a course in its settings.
@@ -51,6 +52,16 @@ class hook_callbacks {
             '' => get_string('courselayoutsite', 'theme_kenda'),
         ] + course_layout::get_names());
         $hook->mform->addHelpButton(self::FIELD, 'courselayout', 'theme_kenda');
+        $hook->mform->addElement(
+            'static',
+            self::FIELD . '_warning',
+            '',
+            warning::render(warning::WARNING, get_string('completionmissingform', 'theme_kenda'), 'completion'),
+        );
+        // Without the field, completion is off on the whole site.
+        if ($hook->mform->elementExists('enablecompletion')) {
+            $hook->mform->hideIf(self::FIELD . '_warning', 'enablecompletion', 'eq', 1);
+        }
         $hook->mform->setDefault(self::FIELD, $courseid ? course_layout::get_choice($courseid) : '');
     }
 
