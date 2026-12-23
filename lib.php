@@ -29,8 +29,10 @@ use theme_kenda\hook\site_tokens;
 use theme_kenda\local\insert_list;
 use theme_kenda\local\palette_search;
 use theme_kenda\local\reading_comfort;
+use theme_kenda\local\shell_config;
 use theme_kenda\local\text_size;
 use theme_kenda\local\tokens;
+use theme_kenda\local\weekly_goal;
 use theme_kenda\output\course_drawer;
 use theme_kenda\output\help;
 use theme_kenda\output\home_lists;
@@ -89,6 +91,13 @@ function theme_kenda_user_preferences(): array {
             'choices' => text_size::SIZES,
             'permissioncallback' => [core_user::class, 'is_current_user'],
         ],
+        weekly_goal::PREFERENCE => [
+            'type' => PARAM_INT,
+            'null' => NULL_NOT_ALLOWED,
+            'default' => 0,
+            'choices' => weekly_goal::CHOICES,
+            'permissioncallback' => [core_user::class, 'is_current_user'],
+        ],
         ...reading_comfort::get_definitions(),
     ];
 }
@@ -126,16 +135,17 @@ function theme_kenda_output_fragment_peek(array $args): string {
 }
 
 /**
- * Returns dates, courses and feedback for the top of the dashboard.
+ * Returns dates, courses, feedback and the goal for the week for the top of the dashboard.
  *
- * @param array $args Nothing that matters here.
+ * @param array $args cards, the names of what to show, separated by commas. Everything if it is left out.
  * @return string HTML.
  */
 function theme_kenda_output_fragment_home(array $args): string {
     global $PAGE;
 
     $output = $PAGE->get_renderer('core');
-    return $output->render_from_template('theme_kenda/home_lists', (new home_lists())->export_for_template($output));
+    $cards = isset($args['cards']) ? explode(',', clean_param($args['cards'], PARAM_TEXT)) : shell_config::CARDS;
+    return $output->render_from_template('theme_kenda/home_lists', (new home_lists($cards))->export_for_template($output));
 }
 
 /**

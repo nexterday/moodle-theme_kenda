@@ -95,7 +95,7 @@ if ($ADMIN->fulltree) {
     $settings->add($page);
 
     $page = new admin_settingpage('theme_kenda_learning', get_string('learningsettings', 'theme_kenda'));
-    foreach (['home' => 1, 'celebrate' => 1, 'simpleview' => 0] as $name => $default) {
+    foreach (['home' => 1, 'weeklygoal' => 1, 'celebrate' => 1, 'simpleview' => 0] as $name => $default) {
         $page->add(new admin_setting_configcheckbox(
             "theme_kenda/{$name}",
             get_string($name, 'theme_kenda'),

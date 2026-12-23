@@ -17,16 +17,21 @@
 {{!
     @template theme_kenda/home_lists
 
-    What is due this week, the courses with their progress, and new feedback.
+    What is due this week, the courses with their progress, new feedback, and the goal for the week.
 
     Context variables required for this template:
+    * showdates, showfeedback, showcourses - What to show.
     * dates, hasdates - What is due: day, time, name and course as HTML, url.
     * courses - The courses: name as HTML, url, hasprogress, progress in percent.
     * feedback - The last feedback: name and course as HTML, grade, url. Null if there is none.
+    * goal - The goal for the week: text, hasgoal, percent, preference, choices with value, label and selected. Null without it.
     * calendarurl, coursesurl - Pages with everything.
 
     Example context (json):
     {
+        "showdates": true,
+        "showfeedback": true,
+        "showcourses": true,
         "hasdates": true,
         "dates": [
             {
@@ -44,12 +49,22 @@
             "grade": "17.00",
             "url": "https://example.com/mod/assign/view.php?id=5"
         },
+        "goal": {
+            "text": "3 of 5 steps done",
+            "hasgoal": true,
+            "percent": 60,
+            "preference": "theme_kenda_goal",
+            "choices": [
+                {"value": 0, "label": "No goal", "selected": false},
+                {"value": 5, "label": "5 steps", "selected": true}
+            ]
+        },
         "calendarurl": "https://example.com/calendar/view.php?view=upcoming",
         "coursesurl": "https://example.com/my/courses.php"
     }
 }}
 <div class="kenda-home-main">
-    <section class="kenda-home-dates" aria-labelledby="kenda-dates-title">
+    {{#showdates}}<section class="kenda-home-dates" aria-labelledby="kenda-dates-title">
         <h2 class="h5" id="kenda-dates-title">{{#str}}dueweek, theme_kenda{{/str}}</h2>
         {{#hasdates}}
             <ul class="kenda-list">
@@ -66,8 +81,8 @@
         {{^hasdates}}
             <p class="kenda-row">{{#str}}duenothing, theme_kenda{{/str}} <a href="{{calendarurl}}">{{#str}}duelater, theme_kenda{{/str}}</a></p>
         {{/hasdates}}
-    </section>
-    <section class="kenda-home-feedback" aria-labelledby="kenda-feedback-title">
+    </section>{{/showdates}}
+    {{#showfeedback}}<section class="kenda-home-feedback" aria-labelledby="kenda-feedback-title">
         <h2 class="h5" id="kenda-feedback-title">{{#str}}newfeedback, theme_kenda{{/str}}</h2>
         {{#feedback}}
             <a class="kenda-row" href="{{url}}">
@@ -76,9 +91,10 @@
             </a>
         {{/feedback}}
         {{^feedback}}<p class="kenda-row">{{#str}}nofeedback, theme_kenda{{/str}}</p>{{/feedback}}
-    </section>
+    </section>{{/showfeedback}}
 </div>
-<section class="kenda-home-courses" aria-labelledby="kenda-mycourses-title">
+<div class="kenda-home-side">
+    {{#showcourses}}<section class="kenda-home-courses" aria-labelledby="kenda-mycourses-title">
     <h2 class="h5" id="kenda-mycourses-title"><a href="{{coursesurl}}">{{#str}}mycourses{{/str}}</a></h2>
     <ul class="kenda-list">
         {{#courses}}
@@ -94,4 +110,22 @@
             </li>
         {{/courses}}
     </ul>
-</section>
+    </section>{{/showcourses}}
+    {{#goal}}
+        <section class="kenda-home-goal" aria-labelledby="kenda-goal-title">
+            <h2 class="h5" id="kenda-goal-title">{{#str}}goal, theme_kenda{{/str}}</h2>
+            <div class="kenda-row">
+                <span class="kenda-row-name" id="kenda-goal-text">{{text}}
+                    {{#hasgoal}}
+                        <span class="kenda-meter" aria-hidden="true"><span class="kenda-meter-value" style="width: {{percent}}%"></span></span>
+                    {{/hasgoal}}
+                </span>
+                <label class="visually-hidden" for="kenda-goal">{{#str}}goalchoose, theme_kenda{{/str}}</label>
+                <select class="form-select kenda-goal-choice" id="kenda-goal" name="{{preference}}" data-action="kenda-goal"{{!
+                    }} aria-describedby="kenda-goal-text">
+                    {{#choices}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/choices}}
+                </select>
+            </div>
+        </section>
+    {{/goal}}
+</div>

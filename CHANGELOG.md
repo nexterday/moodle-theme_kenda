@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.12.0
+
+- **Your week**: people who learn can choose how many steps they want to do in a week, and see how many are done. Only they see it.
+  There is no history and nothing to lose. The setting **Goal for the week** switches it off.
+- With `local_kenda`, the dashboard of people who teach or manage starts with an overview.
+- The hook `theme_kenda\hook\build_home` lets plugins add an overview to the dashboard for teaching and administration.
+- `shell_config` has the option `cards` for what comes below the next step.
+
 ## 0.11.0
 
 - The custom menu of the site is in the bar at the top again, with its lists. On small screens and in Simple view, its links are in

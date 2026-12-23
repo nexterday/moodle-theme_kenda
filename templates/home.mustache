@@ -32,7 +32,7 @@
     * steps, hassteps - The steps of the unit: name as HTML, type, url, state, label, icon, reason as HTML, now.
     * courses, hascourses - Other courses: name as HTML, url.
     * lists - Whether dates, courses and feedback are loaded.
-    * contextid, calendarurl, coursesurl - For those lists.
+    * contextid, args, calendarurl, coursesurl - For those lists.
 
     Example context (json):
     {
@@ -65,6 +65,7 @@
         "courses": [{"name": "Chemistry", "url": "https://example.com/course/view.php?id=3"}],
         "lists": false,
         "contextid": 1,
+        "args": "{\"cards\":\"deadlines,courses\"}",
         "calendarurl": "https://example.com/calendar/view.php?view=upcoming",
         "coursesurl": "https://example.com/my/courses.php"
     }
@@ -101,7 +102,8 @@
     {{/hascourses}}
 
     {{#lists}}
-        <div class="kenda-home-lists" data-region="kenda-home-lists" data-contextid="{{contextid}}">
+        <div class="kenda-home-lists" data-region="kenda-home-lists" data-component="theme_kenda" data-fragment="home"{{!
+            }} data-args="{{args}}" data-contextid="{{contextid}}">
             <p>
                 <a href="{{calendarurl}}">{{#str}}dueweek, theme_kenda{{/str}}</a>
                 <a class="ms-3" href="{{coursesurl}}">{{#str}}mycourses{{/str}}</a>

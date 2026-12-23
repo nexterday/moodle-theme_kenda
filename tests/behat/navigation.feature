@@ -69,6 +69,7 @@ Feature: Find my way with the Kenda navigation
   Scenario: The space for administration leads to the site administration
     Given I log in as "admin"
     When I click on "Admin" "button" in the ".kenda-rail" "css_element"
+    And I click on "Site administration" "link" in the ".kenda-rail" "css_element"
     Then I should see "Site administration" in the "page-header" "region"
     And I click on "Users" "link" in the ".kenda-rail" "css_element"
     And I should see "Terry Teacher"

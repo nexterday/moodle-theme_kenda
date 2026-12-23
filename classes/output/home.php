@@ -50,6 +50,7 @@ class home implements renderable, templatable {
      * @param stdClass[] $courses The courses, the last one that was visited first.
      * @param course_path|null $path The way through the course to go on with, null if there is no course.
      * @param bool $simple Whether this is for Simple view.
+     * @param string[] $cards What comes below the next step.
      */
     private function __construct(
         /** @var stdClass[] The courses. */
@@ -58,6 +59,8 @@ class home implements renderable, templatable {
         private readonly ?course_path $path,
         /** @var bool Whether this is for Simple view. */
         private readonly bool $simple,
+        /** @var string[] What comes below the next step. */
+        private readonly array $cards,
     ) {
     }
 
@@ -82,7 +85,7 @@ class home implements renderable, templatable {
         if (!$courses && count($shell->get_spaces()) > 1) {
             return null;
         }
-        return new self($courses, self::find_path($courses), $shell->simple);
+        return new self($courses, self::find_path($courses), $shell->simple, $shell->config->cards);
     }
 
     /**
@@ -131,7 +134,8 @@ class home implements renderable, templatable {
             'simple' => $this->simple,
             'courses' => $courses,
             'hascourses' => (bool) $courses,
-            'lists' => !$this->simple && $this->courses,
+            'lists' => !$this->simple && $this->courses && $this->cards,
+            'args' => json_encode(['cards' => implode(',', $this->cards)]),
             'contextid' => \context_system::instance()->id,
             'calendarurl' => (new moodle_url('/calendar/view.php', ['view' => 'upcoming']))->out(false),
             'coursesurl' => course_list::get_url()->out(false),

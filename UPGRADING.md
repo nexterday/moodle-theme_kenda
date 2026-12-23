@@ -2,6 +2,13 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.12.0
+
+- Upgrade `local_kenda` to 0.9.0 together with the theme, if you use it.
+- New user preference `theme_kenda_goal`. The goal is on; it only appears for people in courses with completion tracking.
+- With a goal, the dashboard lists three courses instead of five. **My courses** leads to all of them.
+- Plugins can choose the cards below the next step with `cards` in `shell_config`: `deadlines`, `grades`, `courses` and `goal`.
+
 ## 0.11.0
 
 - Upgrade `local_kenda` to 0.8.0 together with the theme, if you use it.

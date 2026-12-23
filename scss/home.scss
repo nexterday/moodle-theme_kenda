@@ -71,7 +71,8 @@ $kenda-home-gap: 1.5rem !default;
 }
 
 // The lists are loaded after the page. They keep the same height with and without entries, so nothing moves.
-.kenda-home-main {
+.kenda-home-main,
+.kenda-home-side {
     display: grid;
     align-content: start;
     gap: $kenda-home-gap;
@@ -99,7 +100,8 @@ $kenda-home-gap: 1.5rem !default;
         margin-inline: 0.9375rem;
     }
 
-    .kenda-home-lists {
+    .kenda-home-lists,
+    .kenda-overview-cards {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
 }
@@ -154,6 +156,51 @@ a.kenda-row:hover {
 
 .kenda-row-value {
     font-weight: 600;
+}
+
+.kenda-row-number {
+    flex: 0 0 auto;
+    min-width: 2.25rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+// Rows with more than two lines, such as a reason or a button on a small screen.
+.kenda-row-tall {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: $kenda-row-height;
+    padding-block: 0.5rem;
+
+    .kenda-row-name,
+    .kenda-row-note {
+        flex-basis: 9rem;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+.kenda-row-detail {
+    color: var(--kenda-text-muted);
+}
+
+.kenda-goal-choice {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+// The overview for people who teach or manage. The room is kept until it is loaded.
+.kenda-overview {
+    display: grid;
+    align-content: start;
+    gap: $kenda-home-gap;
+    min-height: 32rem;
+}
+
+.kenda-overview-cards {
+    display: grid;
+    align-content: start;
+    gap: $kenda-home-gap 2.5rem;
 }
 
 .kenda-card {

@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.11.0, not ready for production.
+**Status:** development version 0.12.0, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
 
@@ -10,6 +10,10 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 
 - **The next step first.** The dashboard starts with what comes next, the dates of the week, the courses with their progress and
   the last feedback. If something is not open yet, it says what is missing.
+- **A goal for the week, if you want one.** Choose how many steps you want to do. Only you see it, and nothing is lost in a week
+  that goes differently.
+- **What waits for you when you teach.** With the companion plugin `local_kenda`, the dashboard for teaching starts with the work to
+  grade and the people to check on, and the one for administration with what is worth a look.
 - **Where you are in a course.** One line shows the units, the steps that are done and the open one, and offers the next step as
   soon as this one is finished. A short line of text says when a step or a unit is complete. Nobody is compared with others.
 - **Courses that start with what comes next.** Choose one of three layouts for the site or for a course: units that open one after
@@ -87,7 +91,8 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Focus view | For every activity: whether it has the button |
 | Clearer activities | Whether quizzes, assignments, forums, things to read, the building of courses, and long forms have the additions of Kenda |
 | Layout of the course page | How courses start that did not choose a layout in their own settings |
-| Next step on the dashboard | Whether people who learn see it above the blocks |
+| Next step on the dashboard | Whether people who learn see it above the blocks, and those who teach or manage their overview |
+| Goal for the week | Whether people who learn can choose one; it needs completion tracking |
 | Say when a step is done | The short line of text after a step or a unit |
 | Simple view | For everybody who learns on the site; off until you turn it on |
 | Small blocks | Blocks that share a row on the dashboard |
@@ -107,7 +112,7 @@ Whether the login information and the language menu appear during an exam is dec
 ## Privacy
 
 The layout of a course is stored with the course and is part of its backups. Kenda stores these user preferences: the space that a
-person chose last, the size of the text for exams and Simple view, and how text looks for reading. A question that somebody writes
+person chose last, the goal for the week, the size of the text for exams and Simple view, and how text looks for reading. A question that somebody writes
 under **Get help** is a message of Moodle and stays with the other messages. The browser remembers until its tab is closed how much
 of a course was done, to notice the next step. What students tick in the list for checking their work is not stored. Preferences for
 the drawers and the colour mode belong to Boost.
@@ -142,9 +147,11 @@ files and links show a message to people who still have some, with a button to s
 - An entry of the menu at the top that has a list only opens the list, as in Boost. On small screens and in Simple view, the
   links of the menu are in the panel **More**.
 
+- Steps that were done and then undone do not count for the week.
+
 ## Roadmap
 
-- Start pages for people who teach or manage: what waits for them, and who needs help
+- A page that shows all features, with a switch for each
 
 ## Contributing and support
 

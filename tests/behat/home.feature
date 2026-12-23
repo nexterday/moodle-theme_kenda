@@ -80,3 +80,15 @@ Feature: Know the next step with the Kenda theme
       | home | 0 | theme_kenda |
     When I log in as "student1"
     Then ".kenda-home" "css_element" should not exist
+
+  @javascript @accessibility
+  Scenario: I choose a goal for my week
+    Given I am on the "cell" "Activity" page logged in as "student1"
+    And I press "Mark as done"
+    And I follow "Dashboard"
+    And I should see "Steps done this week: 1" in the ".kenda-home-goal" "css_element"
+    When I set the field "Goal for the week" to "3 steps"
+    Then I should see "1 of 3 steps done" in the ".kenda-home-goal" "css_element"
+    And the page should meet accessibility standards with "best-practice" extra tests
+    And I reload the page
+    And I should see "1 of 3 steps done" in the ".kenda-home-goal" "css_element"

@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Loads dates, courses and feedback for the top of the dashboard.
+ * Loads the lists at the top of the dashboard, and saves the goal for the week.
  *
  * @module     theme_kenda/home
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -23,18 +23,58 @@
  */
 
 import Fragment from 'core/fragment';
+import Notification from 'core/notification';
 import Pending from 'core/pending';
+import {setUserPreference} from 'core_user/repository';
 
 const SELECTOR = '[data-region="kenda-home-lists"]';
+const GOAL = '[data-action="kenda-goal"]';
 
 /**
- * Starts the module. If it fails, the links to the calendar and the courses stay.
+ * Loads the lists.
+ *
+ * @param {HTMLElement} region Where they go. It says which component has them.
+ */
+const load = async(region) => {
+    const {component, fragment, contextid, args} = region.dataset;
+    region.innerHTML = await Promise.resolve(Fragment.loadFragment(component, fragment, contextid, JSON.parse(args || '{}')));
+};
+
+/**
+ * Saves the goal and shows what is done of it.
+ *
+ * @param {HTMLElement} region The lists.
+ * @param {HTMLSelectElement} field The goal.
+ */
+const saveGoal = async(region, field) => {
+    const pending = new Pending('theme_kenda/home:goal');
+    try {
+        await setUserPreference(field.name, field.value);
+        await load(region);
+        const newField = region.querySelector(GOAL);
+        if (newField) {
+            newField.focus();
+        }
+    } catch (error) {
+        Notification.exception(error);
+    }
+    pending.resolve();
+};
+
+/**
+ * Starts the module. If it fails, the links that are there from the start stay.
  */
 export const init = async() => {
     const region = document.querySelector(SELECTOR);
     const pending = new Pending('theme_kenda/home');
+    region.addEventListener('change', (e) => {
+        const field = e.target.closest(GOAL);
+        if (field) {
+            saveGoal(region, field);
+        }
+    });
     try {
-        region.innerHTML = await Promise.resolve(Fragment.loadFragment('theme_kenda', 'home', region.dataset.contextid, {}));
+        await load(region);
     } catch (error) {
         window.console.warn(error);
     }

@@ -22,6 +22,7 @@ use core_privacy\local\request\writer;
 use theme_kenda\local\reading_comfort;
 use theme_kenda\local\spaces;
 use theme_kenda\local\text_size;
+use theme_kenda\local\weekly_goal;
 
 /**
  * Privacy provider. The theme remembers the space and the look of text that someone chose. Notes of earlier versions
@@ -42,6 +43,7 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
     public static function get_metadata(collection $collection): collection {
         $collection->add_user_preference(spaces::PREFERENCE, 'privacy:metadata:preference:space');
         $collection->add_user_preference(text_size::PREFERENCE, 'privacy:metadata:preference:examtext');
+        $collection->add_user_preference(weekly_goal::PREFERENCE, 'privacy:metadata:preference:goal');
         foreach (reading_comfort::NAMES as $preference => $name) {
             $collection->add_user_preference($preference, "privacy:metadata:preference:read{$name}");
         }
@@ -76,6 +78,16 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
                 text_size::PREFERENCE,
                 get_string('percents', 'core', $size),
                 get_string('privacy:metadata:preference:examtext', 'theme_kenda'),
+            );
+        }
+
+        $goal = get_user_preferences(weekly_goal::PREFERENCE, null, $userid);
+        if ($goal !== null) {
+            writer::export_user_preference(
+                'theme_kenda',
+                weekly_goal::PREFERENCE,
+                weekly_goal::get_label((int) $goal),
+                get_string('privacy:metadata:preference:goal', 'theme_kenda'),
             );
         }
 

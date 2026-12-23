@@ -16,7 +16,10 @@
 
 namespace theme_kenda\output;
 
+use core\di;
+use core\hook\manager;
 use core_block\output\block_contents;
+use theme_kenda\hook\build_home;
 use theme_kenda\local\page_pattern;
 use theme_kenda\local\shell_config;
 use theme_kenda\local\small_blocks;
@@ -275,6 +278,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $home = home::create($this->page, $shell);
             return $home ? $this->render_from_template('theme_kenda/home', $home->export_for_template($this)) : '';
         }, '');
+        $home .= $this->render_enhancement($this->render_overview(...), '');
         $home .= $this->render_enhancement(function (shell $shell): string {
             $tools = course_tools::create($this->page, $shell);
             return $tools ? $this->render_from_template('theme_kenda/course_tools', $tools->export_for_template($this)) : '';
@@ -288,6 +292,25 @@ class core_renderer extends \theme_boost\output\core_renderer {
             fn(reader $reader) => $this->render_from_template('theme_kenda/reader', $reader->export_for_template($this)),
             '',
         );
+    }
+
+    /**
+     * Returns what plugins add to the top of the dashboard for people who teach or manage.
+     *
+     * @param shell $shell The navigation of the page.
+     * @return string HTML.
+     */
+    private function render_overview(shell $shell): string {
+        $isdashboard = $this->page->pagelayout === 'mydashboard' && $this->page->pagetype === 'my-index';
+        if (
+            !$isdashboard || $this->page->user_is_editing() || get_config('theme_kenda', 'home') === '0'
+            || !in_array($shell->get_space(), ['teaching', 'admin'], true)
+        ) {
+            return '';
+        }
+        $hook = new build_home($this->page, $shell->get_space());
+        di::get(manager::class)->dispatch($hook);
+        return $hook->get_html();
     }
 
     /**

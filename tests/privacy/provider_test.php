@@ -23,6 +23,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use theme_kenda\local\reading_comfort;
 use theme_kenda\local\spaces;
 use theme_kenda\local\text_size;
+use theme_kenda\local\weekly_goal;
 
 /**
  * Tests for the privacy provider.
@@ -43,6 +44,7 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $this->assertSame([
             spaces::PREFERENCE,
             text_size::PREFERENCE,
+            weekly_goal::PREFERENCE,
             ...array_keys(reading_comfort::CHOICES),
             'browser',
         ], $names);
@@ -75,5 +77,11 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         $data = writer::with_context(context_system::instance())->get_user_preferences('theme_kenda');
         $this->assertSame('Like in a book', $data->{reading_comfort::FONT}->value);
         $this->assertSame('Most', $data->{reading_comfort::LINES}->value);
+        $this->assertObjectNotHasProperty(weekly_goal::PREFERENCE, $data);
+
+        set_user_preference(weekly_goal::PREFERENCE, 5, $user);
+        provider::export_user_preferences((int) $user->id);
+        $data = writer::with_context(context_system::instance())->get_user_preferences('theme_kenda');
+        $this->assertSame('5 steps', $data->{weekly_goal::PREFERENCE}->value);
     }
 }

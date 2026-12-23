@@ -26,9 +26,11 @@ use moodle_url;
 use stdClass;
 use theme_kenda\local\course_list;
 use theme_kenda\local\latest_feedback;
+use theme_kenda\local\shell_config;
+use theme_kenda\local\weekly_goal;
 
 /**
- * What is due this week, the courses with their progress, and new feedback.
+ * What is due this week, the courses with their progress, new feedback, and the goal for the week.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -42,6 +44,21 @@ class home_lists implements renderable, templatable {
     /** @var int Number of courses. The stylesheet keeps room for them. */
     private const MAX_COURSES = 5;
 
+    /** @var int Number of courses above the goal for the week, which needs the room of the others. */
+    private const MAX_COURSES_GOAL = 3;
+
+    /** @var string[] What to show. */
+    private readonly array $cards;
+
+    /**
+     * Creates the lists.
+     *
+     * @param string[] $cards What to show, from shell_config::CARDS.
+     */
+    public function __construct(array $cards = shell_config::CARDS) {
+        $this->cards = array_intersect(shell_config::CARDS, $cards);
+    }
+
     /**
      * Returns the data for the template.
      *
@@ -49,15 +66,56 @@ class home_lists implements renderable, templatable {
      * @return array
      */
     public function export_for_template(renderer_base $output): array {
-        $courses = (new course_list())->get_studied();
-        $dates = $this->get_dates();
+        $studied = (new course_list())->get_studied();
+        $courses = array_map($this->export_course(...), array_slice($studied, 0, self::MAX_COURSES));
+        // Without completion there are no steps to count.
+        $goal = $this->has('goal') && weekly_goal::is_enabled() && in_array(true, array_column($courses, 'hasprogress'), true)
+            ? $this->export_goal() : null;
+        $dates = $this->has('deadlines') ? $this->get_dates() : [];
         return [
+            'showdates' => $this->has('deadlines'),
+            'showfeedback' => $this->has('grades'),
+            'showcourses' => $this->has('courses'),
+            'goal' => $goal,
             'dates' => $dates,
             'hasdates' => (bool) $dates,
-            'courses' => array_map($this->export_course(...), array_slice($courses, 0, self::MAX_COURSES)),
-            'feedback' => latest_feedback::get($courses),
+            'courses' => $goal ? array_slice($courses, 0, self::MAX_COURSES_GOAL) : $courses,
+            'feedback' => $this->has('grades') ? latest_feedback::get($studied) : null,
             'calendarurl' => (new moodle_url('/calendar/view.php', ['view' => 'upcoming']))->out(false),
             'coursesurl' => course_list::get_url()->out(false),
+        ];
+    }
+
+    /**
+     * Tells whether something is shown.
+     *
+     * @param string $card The name from shell_config::CARDS.
+     * @return bool
+     */
+    private function has(string $card): bool {
+        return in_array($card, $this->cards, true);
+    }
+
+    /**
+     * Returns the goal for the week and what is done of it.
+     *
+     * @return array
+     */
+    private function export_goal(): array {
+        $goal = weekly_goal::get();
+        $done = weekly_goal::count_steps();
+        return [
+            'text' => $goal
+                ? get_string($done >= $goal ? 'goalreached' : 'goalprogress', 'theme_kenda', ['done' => $done, 'goal' => $goal])
+                : get_string('goaldone', 'theme_kenda', $done),
+            'hasgoal' => $goal > 0,
+            'percent' => $goal ? min(100, (int) floor(100 * $done / $goal)) : 0,
+            'preference' => weekly_goal::PREFERENCE,
+            'choices' => array_map(fn(int $choice) => [
+                'value' => $choice,
+                'label' => weekly_goal::get_label($choice),
+                'selected' => $choice === $goal,
+            ], weekly_goal::CHOICES),
         ];
     }
 

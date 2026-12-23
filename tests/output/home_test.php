@@ -23,8 +23,11 @@ use grade_item;
 use moodle_page;
 use moodle_url;
 use PHPUnit\Framework\Attributes\CoversClass;
+use theme_kenda\hook\build_home;
 use theme_kenda\hook\build_shell;
 use theme_kenda\local\latest_feedback;
+use theme_kenda\local\spaces;
+use theme_kenda\local\weekly_goal;
 
 /**
  * Tests for the top of the dashboard and the line in a course.
@@ -39,6 +42,8 @@ use theme_kenda\local\latest_feedback;
 #[CoversClass(course_line::class)]
 #[CoversClass(latest_feedback::class)]
 #[CoversClass(core_renderer::class)]
+#[CoversClass(build_home::class)]
+#[CoversClass(weekly_goal::class)]
 final class home_test extends \advanced_testcase {
     #[\Override]
     protected function setUp(): void {
@@ -261,6 +266,73 @@ final class home_test extends \advanced_testcase {
         $item->update_final_grade($user->id, 80);
         $feedback = latest_feedback::get([$course]);
         $this->assertSame(['Cells &amp; more', '80.00'], [$feedback['name'], $feedback['grade']]);
+    }
+
+    /**
+     * A person can have a goal for the week. Without completion there is nothing to count.
+     */
+    public function test_goal(): void {
+        [$course, $first, $second] = $this->create_course();
+        $user = $this->getDataGenerator()->create_and_enrol($course);
+        $this->setUser($user);
+        $this->complete($course, [$first]);
+        $this->assertStringContainsString('Steps done this week: 1', theme_kenda_output_fragment_home([]));
+
+        set_user_preference(weekly_goal::PREFERENCE, 3);
+        $html = theme_kenda_output_fragment_home([]);
+        $this->assertStringContainsString('1 of 3 steps done', $html);
+        $this->assertStringContainsString('width: 33%', $html);
+        $this->complete($course, [$second, $this->getDataGenerator()->create_module('page', [
+            'course' => $course->id,
+            'completion' => COMPLETION_TRACKING_MANUAL,
+        ])->cmid]);
+        $this->assertStringContainsString('Goal reached: 3 of 3 steps done', theme_kenda_output_fragment_home([]));
+
+        set_config('weeklygoal', 0, 'theme_kenda');
+        $this->assertStringNotContainsString('kenda-goal', theme_kenda_output_fragment_home([]));
+        set_config('weeklygoal', 1, 'theme_kenda');
+        $this->setUser($this->getDataGenerator()->create_and_enrol($this->getDataGenerator()->create_course()));
+        $this->assertStringNotContainsString('kenda-goal', theme_kenda_output_fragment_home([]));
+    }
+
+    /**
+     * A plugin can choose what comes below the next step.
+     */
+    public function test_cards(): void {
+        [$course] = $this->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+        $this->assertSame('{"cards":"deadlines,grades,courses,goal"}', $this->export_home()['args']);
+
+        $html = theme_kenda_output_fragment_home(['cards' => 'courses,unknown']);
+        $this->assertStringContainsString('kenda-home-courses', $html);
+        foreach (['dates', 'feedback', 'goal'] as $name) {
+            $this->assertStringNotContainsString("kenda-home-{$name}", $html);
+        }
+    }
+
+    /**
+     * Plugins can add an overview for people who teach. Those who learn, and those who edit the page, do not get it.
+     */
+    public function test_overview(): void {
+        [$course] = $this->create_course();
+        $this->redirectHook(build_home::class, fn(build_home $hook) => $hook->add_html("<p>Overview {$hook->space}</p>"));
+        $render = function (): string {
+            $page = $this->create_page('mydashboard', 'my-index');
+            return $page->get_renderer('core', null, RENDERER_TARGET_GENERAL)->course_content_header();
+        };
+
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+        $this->assertStringNotContainsString('Overview', $render());
+        (new spaces())->choose('teaching');
+        $this->assertStringContainsString('Overview teaching', $render());
+        set_config('home', 0, 'theme_kenda');
+        $this->assertStringNotContainsString('Overview', $render());
+
+        // The choice does not count for people who do not teach.
+        set_config('home', 1, 'theme_kenda');
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+        (new spaces())->choose('teaching');
+        $this->assertStringNotContainsString('Overview', $render());
     }
 
     /**
