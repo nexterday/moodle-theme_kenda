@@ -21,6 +21,7 @@ use core\output\renderer_base;
 use core\output\templatable;
 use moodle_page;
 use moodle_url;
+use theme_kenda\local\celebration;
 use theme_kenda\local\course_layout;
 use theme_kenda\local\course_path;
 use theme_kenda\local\path_step;
@@ -92,6 +93,16 @@ class course_start implements renderable, templatable {
     }
 
     /**
+     * Tells whether the start has the line with all steps, so that the page does not need another one.
+     *
+     * @return bool
+     */
+    public function has_line(): bool {
+        return !$this->hasplace && $this->path->tracked && $this->layout !== course_layout::PLAYLIST
+            && count($this->path->get_all_steps()) > 1;
+    }
+
+    /**
      * Tells whether a page is the main page of a course, with all of its sections.
      *
      * @param moodle_page $page The page.
@@ -151,6 +162,7 @@ class course_start implements renderable, templatable {
         }
         $next = $this->path->get_next();
         $locked = $this->path->get_first_locked();
+        $hasplace = $this->hasplace || $this->has_line();
         return [
             'title' => match (true) {
                 (bool) $next => $next->cm->get_formatted_name(),
@@ -163,8 +175,12 @@ class course_start implements renderable, templatable {
                 default => '',
             },
             'reason' => !$next && $locked ? $this->path->get_reason($locked) : '',
-            'place' => $next && $this->hasplace ? $this->view->get_place() : '',
-            'done' => $this->hasplace ? $this->view->get_done() : '',
+            'place' => $next && $hasplace ? $this->view->get_place() : '',
+            'done' => $hasplace ? $this->view->get_done() : '',
+            'date' => $next ? $this->view->get_date($next) : '',
+            'line' => $this->has_line(),
+            'units' => $this->has_line() ? $this->view->export_units() : [],
+            'progress' => $this->has_line() && celebration::is_enabled() ? $this->view->export_progress() : null,
             'url' => $next ? $next->cm->url->out(false) : '',
             'button' => $this->path->count_done() ? get_string('continue') : get_string('coursestart', 'theme_kenda'),
         ];
@@ -225,6 +241,7 @@ class course_start implements renderable, templatable {
                 'done' => $unit->count_done(),
                 'total' => $tracked,
             ]) : '',
+            'marks' => $tracked ? [$this->view->export_marks($unit)] : [],
         ] + $this->export_steps($unit->steps, $output);
     }
 

@@ -21,6 +21,7 @@ use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
 use core_calendar\local\api;
+use core_calendar\local\event\entities\event_interface;
 use core_completion\progress;
 use moodle_url;
 use stdClass;
@@ -40,6 +41,18 @@ use theme_kenda\local\weekly_goal;
 class home_lists implements renderable, templatable {
     /** @var int Number of dates. The stylesheet keeps room for them. */
     private const MAX_DATES = 3;
+
+    /** @var int Number of dates after the first ones, behind a click. */
+    private const MAX_LATER = 5;
+
+    /** @var int Number of overdue things. Older ones are in the calendar. */
+    private const MAX_OVERDUE = 5;
+
+    /** @var int Days that are looked at for overdue things. */
+    private const OVERDUE_DAYS = 14;
+
+    /** @var int Days that are looked at for later dates. */
+    private const LATER_DAYS = 30;
 
     /** @var int Number of courses. The stylesheet keeps room for them. */
     private const MAX_COURSES = 5;
@@ -71,7 +84,11 @@ class home_lists implements renderable, templatable {
         // Without completion there are no steps to count.
         $goal = $this->has('goal') && weekly_goal::is_enabled() && in_array(true, array_column($courses, 'hasprogress'), true)
             ? $this->export_goal() : null;
-        $dates = $this->has('deadlines') ? $this->get_dates() : [];
+        $events = $this->has('deadlines') ? $this->get_events() : ['overdue' => [], 'week' => [], 'later' => []];
+        $dates = array_map($this->export_date(...), array_slice($events['week'], 0, self::MAX_DATES));
+        // What does not fit into the first dates comes behind the click, before the dates after this week.
+        $later = array_map($this->export_date(...), [...array_slice($events['week'], self::MAX_DATES), ...$events['later']]);
+        $overdue = array_map($this->export_date(...), $events['overdue']);
         return [
             'showdates' => $this->has('deadlines'),
             'showfeedback' => $this->has('grades'),
@@ -79,6 +96,11 @@ class home_lists implements renderable, templatable {
             'goal' => $goal,
             'dates' => $dates,
             'hasdates' => (bool) $dates,
+            'days' => $this->export_days($events['week']),
+            'later' => $later,
+            'haslater' => (bool) $later,
+            'overdue' => $overdue,
+            'hasoverdue' => (bool) $overdue,
             'courses' => $goal ? array_slice($courses, 0, self::MAX_COURSES_GOAL) : $courses,
             'feedback' => $this->has('grades') ? latest_feedback::get($studied) : null,
             'calendarurl' => (new moodle_url('/calendar/view.php', ['view' => 'upcoming']))->out(false),
@@ -120,29 +142,101 @@ class home_lists implements renderable, templatable {
     }
 
     /**
-     * Returns what is due in the next seven days.
+     * Returns what is due, and what should have been done by now.
      *
+     * @return event_interface[][] The events by overdue, week and later.
+     */
+    private function get_events(): array {
+        $now = time();
+        $end = $now + WEEKSECS;
+        $coming = api::get_action_events_by_timesort(
+            $now,
+            $now + self::LATER_DAYS * DAYSECS,
+            null,
+            self::MAX_DATES + self::MAX_LATER,
+            true,
+        );
+        return [
+            'overdue' => api::get_action_events_by_timesort(
+                $now - self::OVERDUE_DAYS * DAYSECS,
+                $now - 1,
+                null,
+                self::MAX_OVERDUE,
+                true,
+            ),
+            'week' => array_values(array_filter($coming, fn(event_interface $event) => $this->get_time($event) <= $end)),
+            'later' => array_values(array_filter($coming, fn(event_interface $event) => $this->get_time($event) > $end)),
+        ];
+    }
+
+    /**
+     * Returns when something is due.
+     *
+     * @param event_interface $event The event.
+     * @return int
+     */
+    private function get_time(event_interface $event): int {
+        return $event->get_times()->get_sort_time()->getTimestamp();
+    }
+
+    /**
+     * Returns the seven days from today on, and whether something is due on them.
+     *
+     * @param event_interface[] $events What is due this week.
      * @return array[]
      */
-    private function get_dates(): array {
-        $dates = [];
-        $end = time() + WEEKSECS;
-        foreach (api::get_action_events_by_timesort(time(), $end, null, self::MAX_DATES, true) as $event) {
-            $course = $event->get_course();
-            $module = $event->get_course_module();
-            $time = $event->get_times()->get_sort_time()->getTimestamp();
-            $context = $course ? context_course::instance($course->get('id')) : \context_system::instance();
-            $dates[] = [
-                'day' => userdate($time, '%A'),
-                'time' => userdate($time, get_string('strftimetime', 'langconfig')),
-                'name' => $module
-                    ? get_fast_modinfo($course->get('id'))->get_cm($module->get('id'))->get_formatted_name()
-                    : format_string($event->get_name(), true, ['context' => $context]),
-                'course' => $course ? format_string($course->get('fullname'), true, ['context' => $context]) : '',
-                'url' => $event->get_action()->get_url()->out(false),
+    private function export_days(array $events): array {
+        $busy = array_map(fn(event_interface $event) => usergetmidnight($this->get_time($event)), $events);
+        $days = [];
+        $day = usergetmidnight(time());
+        for ($i = 0; $i < 7; $i++) {
+            $days[] = [
+                'name' => userdate($day, '%a'),
+                'busy' => in_array($day, $busy, true),
+                'today' => $i === 0,
             ];
+            // Not every day has 24 hours.
+            $day = usergetmidnight($day + DAYSECS + 6 * HOURSECS);
         }
-        return $dates;
+        return $days;
+    }
+
+    /**
+     * Returns the day of a date in words: today, tomorrow, the weekday within a week, or else the date.
+     *
+     * @param int $time The time.
+     * @return string
+     */
+    private function get_day_name(int $time): string {
+        $today = usergetmidnight(time());
+        return match (true) {
+            $time < $today || $time > time() + WEEKSECS => userdate($time, get_string('strftimedateshortmonthabbr', 'langconfig')),
+            usergetmidnight($time) === $today => get_string('today', 'calendar'),
+            usergetmidnight($time) === usergetmidnight($today + DAYSECS + 6 * HOURSECS) => get_string('tomorrow', 'calendar'),
+            default => userdate($time, '%A'),
+        };
+    }
+
+    /**
+     * Returns something that is due.
+     *
+     * @param event_interface $event The event.
+     * @return array
+     */
+    private function export_date(event_interface $event): array {
+        $course = $event->get_course();
+        $module = $event->get_course_module();
+        $time = $this->get_time($event);
+        $context = $course ? context_course::instance($course->get('id')) : \context_system::instance();
+        return [
+            'day' => $this->get_day_name($time),
+            'time' => userdate($time, get_string('strftimetime', 'langconfig')),
+            'name' => $module
+                ? get_fast_modinfo($course->get('id'))->get_cm($module->get('id'))->get_formatted_name()
+                : format_string($event->get_name(), true, ['context' => $context]),
+            'course' => $course ? format_string($course->get('fullname'), true, ['context' => $context]) : '',
+            'url' => $event->get_action()->get_url()->out(false),
+        ];
     }
 
     /**

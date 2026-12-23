@@ -16,6 +16,7 @@
 
 namespace theme_kenda\output;
 
+use core\activity_dates;
 use core\output\renderer_base;
 use theme_kenda\local\course_path;
 use theme_kenda\local\path_step;
@@ -144,12 +145,53 @@ class path_view {
         return [
             'name' => $step->cm->get_formatted_name(),
             'type' => $step->cm->get_module_type_name(),
+            'date' => $this->get_date($step),
             'url' => $step->state === path_step::LOCKED ? '' : $step->cm->url->out(false),
             'state' => $step->state,
             'label' => $isopen ? '' : get_string("step{$step->state}", 'theme_kenda'),
             'icon' => $isopen ? '' : $output->pix_icon(self::ICONS[$step->state], ''),
             'reason' => $this->path->get_reason($step),
             'now' => $step->state === path_step::NOW,
+        ];
+    }
+
+    /**
+     * Returns the next date of a step, such as when it is due.
+     *
+     * @param path_step $step The step.
+     * @return string Empty if there is none, if it is done or locked, or if the course does not show dates.
+     */
+    public function get_date(path_step $step): string {
+        global $USER;
+
+        $isclosed = in_array($step->state, [path_step::DONE, path_step::LOCKED], true);
+        if ($isclosed || empty($this->path->course->showactivitydates)) {
+            return '';
+        }
+        foreach (activity_dates::get_dates_for_module($step->cm, (int) $USER->id) as $date) {
+            if ($date['timestamp'] > time()) {
+                return $date['label'] . ' ' . userdate($date['timestamp'], get_string('strftimedayshort', 'langconfig'));
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Returns the marks of a unit: one for each step, or a single bar if there are too many.
+     *
+     * @param path_unit $unit The unit.
+     * @return array
+     */
+    public function export_marks(path_unit $unit): array {
+        $tracked = $unit->count_tracked();
+        $toolong = count($unit->steps) > self::MAX_TICKS;
+        return [
+            'ticks' => $toolong ? [] : array_values(array_map(fn(path_step $step) => [
+                'state' => $step->state,
+                'here' => (int) $step->cm->id === $this->get_focus(),
+            ], $unit->steps)),
+            'bar' => $toolong,
+            'percent' => $tracked ? (int) floor($unit->count_done() / $tracked * 100) : 0,
         ];
     }
 
@@ -177,7 +219,6 @@ class path_view {
      */
     private function export_unit(path_unit $unit, bool $current): array {
         $tracked = $unit->count_tracked();
-        $toolong = count($unit->steps) > self::MAX_TICKS;
         return [
             'name' => $this->path->get_unit_name($unit),
             'url' => $this->path->get_unit_url($unit)->out(false),
@@ -186,12 +227,6 @@ class path_view {
                 'done' => $unit->count_done(),
                 'total' => $tracked,
             ]) : '',
-            'ticks' => $toolong ? [] : array_values(array_map(fn(path_step $step) => [
-                'state' => $step->state,
-                'here' => (int) $step->cm->id === $this->get_focus(),
-            ], $unit->steps)),
-            'bar' => $toolong,
-            'percent' => $tracked ? (int) floor($unit->count_done() / $tracked * 100) : 0,
-        ];
+        ] + $this->export_marks($unit);
     }
 }

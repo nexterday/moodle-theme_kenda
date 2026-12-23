@@ -22,6 +22,8 @@
     Context variables required for this template:
     * showdates, showfeedback, showcourses - What to show.
     * dates, hasdates - What is due: day, time, name and course as HTML, url.
+    * days - The seven days from today on: name, busy if something is due, today.
+    * overdue, hasoverdue, later, haslater - More dates, behind a click.
     * courses - The courses: name as HTML, url, hasprogress, progress in percent.
     * feedback - The last feedback: name and course as HTML, grade, url. Null if there is none.
     * goal - The goal for the week: text, hasgoal, percent, preference, choices with value, label and selected. Null without it.
@@ -42,6 +44,11 @@
                 "url": "https://example.com/mod/assign/view.php?id=4"
             }
         ],
+        "days": [{"name": "Wed", "busy": true, "today": true}, {"name": "Thu", "busy": false, "today": false}],
+        "hasoverdue": false,
+        "overdue": [],
+        "haslater": false,
+        "later": [],
         "courses": [{"name": "Biology", "url": "https://example.com/course/view.php?id=2", "hasprogress": true, "progress": 40}],
         "feedback": {
             "name": "Lab report",
@@ -66,21 +73,31 @@
 <div class="kenda-home-main">
     {{#showdates}}<section class="kenda-home-dates" aria-labelledby="kenda-dates-title">
         <h2 class="h5" id="kenda-dates-title">{{#str}}dueweek, theme_kenda{{/str}}</h2>
+        <div class="kenda-week" aria-hidden="true">
+            {{#days}}<span class="kenda-day{{#busy}} kenda-day-busy{{/busy}}{{#today}} kenda-day-today{{/today}}">{{name}}</span>{{/days}}
+        </div>
+        {{#hasoverdue}}
+            <details class="kenda-more kenda-more-overdue">
+                <summary>{{#str}}overdue, theme_kenda{{/str}}</summary>
+                <ul class="kenda-list">{{#overdue}}<li>{{> theme_kenda/home_date }}</li>{{/overdue}}</ul>
+            </details>
+        {{/hasoverdue}}
         {{#hasdates}}
             <ul class="kenda-list">
                 {{#dates}}
-                    <li>
-                        <a class="kenda-row" href="{{url}}">
-                            <span class="kenda-row-lead">{{day}}<span class="kenda-row-note">{{time}}</span></span>
-                            <span class="kenda-row-name">{{{name}}}<span class="kenda-row-note">{{{course}}}</span></span>
-                        </a>
-                    </li>
+                    <li>{{> theme_kenda/home_date }}</li>
                 {{/dates}}
             </ul>
         {{/hasdates}}
         {{^hasdates}}
             <p class="kenda-row">{{#str}}duenothing, theme_kenda{{/str}} <a href="{{calendarurl}}">{{#str}}duelater, theme_kenda{{/str}}</a></p>
         {{/hasdates}}
+        {{#haslater}}
+            <details class="kenda-more">
+                <summary>{{#str}}duemore, theme_kenda{{/str}}</summary>
+                <ul class="kenda-list">{{#later}}<li>{{> theme_kenda/home_date }}</li>{{/later}}</ul>
+            </details>
+        {{/haslater}}
     </section>{{/showdates}}
     {{#showfeedback}}<section class="kenda-home-feedback" aria-labelledby="kenda-feedback-title">
         <h2 class="h5" id="kenda-feedback-title">{{#str}}newfeedback, theme_kenda{{/str}}</h2>

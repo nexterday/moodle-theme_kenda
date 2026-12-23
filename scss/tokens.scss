@@ -13,4 +13,11 @@
     --kenda-text: var(--bs-body-color);
     --kenda-text-muted: var(--bs-secondary-color);
     --kenda-border: var(--bs-border-color);
+    // Softer than the grey of Bootstrap, but still an edge that can be seen, in light and dark mode.
+    --kenda-edge: color-mix(in srgb, var(--bs-body-color) 11%, var(--bs-body-bg));
+    // Nearly black, with a hint of the brand. White is easy to read on it with every brand colour.
+    --kenda-ink: color-mix(in srgb, var(--kenda-primary) 10%, #15171c);
+    // The line of a course: what is done, and what is still to come.
+    --kenda-route: var(--bs-link-color);
+    --kenda-route-rest: color-mix(in srgb, var(--kenda-text) 45%, var(--kenda-surface));
 }

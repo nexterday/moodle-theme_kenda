@@ -168,3 +168,16 @@ Feature: Features that a site can switch on and off
     And I set the field "Password" to "student1"
     And I press "Log in"
     And I should see "Sam"
+
+  @javascript
+  Scenario: Raw SCSS needs a tick, and says so on every tab
+    Given I log in as "admin"
+    And I visit "/admin/settings.php?section=themesettingkenda#theme_kenda_advanced"
+    And I set the field "s_theme_kenda_scss" to "body { outline: 0; }"
+    When I press "Save changes"
+    Then I should see "Raw SCSS: This was not saved."
+    And I click on "Advanced settings" "link"
+    And I set the field "s_theme_kenda_scss" to "body { outline: 0; }"
+    And I set the field "id_s_theme_kenda_scss_confirm" to "1"
+    And I press "Save changes"
+    And I should see "Changes saved"

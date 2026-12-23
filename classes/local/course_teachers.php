@@ -102,7 +102,7 @@ class course_teachers {
         if (groups_get_course_groupmode($course) != SEPARATEGROUPS || has_capability('moodle/site:accessallgroups', $context)) {
             return true;
         }
-        // Teachers without a group are there for everybody. Groups count even if their members are hidden.
+        // Groups count even if their members are hidden. Without a group, it depends on who may see the profile.
         $theirs = groups_get_user_groups($course->id, $person->id, true)[0];
         return !$theirs || array_intersect($theirs, groups_get_user_groups($course->id, $USER->id, true)[0]);
     }

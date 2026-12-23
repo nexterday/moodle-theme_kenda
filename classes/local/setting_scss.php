@@ -37,7 +37,10 @@ class setting_scss extends admin_setting_scsscode {
         // Scripts and the installation have no form, and whoever writes a script knows what it is for.
         $isform = optional_param($this->get_full_name(), null, PARAM_RAW) !== null;
         if ($changed && $isform && !optional_param($this->get_confirm_name(), 0, PARAM_BOOL)) {
-            return get_string('rawscssconfirmmissing', 'theme_kenda');
+            $message = get_string('rawscssconfirmmissing', 'theme_kenda');
+            // The page opens with its first tab again, where the message beside the setting cannot be seen.
+            \core\notification::error("{$this->visiblename}: {$message}");
+            return $message;
         }
         return parent::write_setting($data);
     }

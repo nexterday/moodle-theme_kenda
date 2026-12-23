@@ -2,20 +2,22 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.15.0, not ready for production.
+**Status:** development version 0.16.0, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
 
 ## What it does
 
-- **The next step first.** The dashboard starts with what comes next, the dates of the week, the courses with their progress and
-  the last feedback. If something is not open yet, it says what is missing.
+- **The next step first.** The dashboard starts with what comes next, a line with the next seven days, the courses with their progress
+  and the last feedback. Later dates and overdue work are behind a click. If something is not open yet, it says what is missing.
 - **A goal for the week, if you want one.** Choose how many steps you want to do. Only you see it, and nothing is lost in a week
   that goes differently.
 - **What waits for you when you teach.** With the companion plugin `local_kenda`, the dashboard for teaching starts with the work to
   grade and the people to check on, and the one for administration with what is worth a look.
 - **Where you are in a course.** One line shows the units, the steps that are done and the open one, and offers the next step as
   soon as this one is finished. A short line of text says when a step or a unit is complete. Nobody is compared with others.
+- **A course is a line with stops.** The same line shows the way through a course on the dashboard, on the course page and beside every
+  unit. Steps say when they are due.
 - **Courses that start with what comes next.** Choose one of three layouts for the site or for a course: units that open one after
   the other, a playlist beside the next step, or a board with columns for now, later and done. The page of the course format always
   follows below, complete.
@@ -74,15 +76,34 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 - **Dark mode.** On Moodle 5.3, Kenda follows the colour mode of Boost if the site allows it.
 - **Nothing from outside.** No external fonts, scripts or services.
 
-![Course page with the line that shows the place](docs/screenshots/course.png)
+![Course page with the next step, the line with all steps, and the units](docs/screenshots/course.png)
+
+![Simple view on a phone, with the next step and a picture](docs/screenshots/simple-view.png)
 
 ![Quiz attempt in a full-screen window](docs/screenshots/exam.png)
+
+The pictures show a made-up school with made-up people.
 
 ## Requirements
 
 - Moodle 5.0 to 5.3
 - PHP 8.2 or later, as required by your Moodle version
 - The Boost theme, which is part of Moodle
+
+## Tested with
+
+On 23 December 2026, with automatic tests and by looking at pictures of the main pages. "Not tested" does not mean that it fails, only that nobody has tried.
+
+| | Tested | Not tested |
+| --- | --- | --- |
+| Moodle | 5.0.12 and 5.3.2 | 5.1, 5.2 |
+| PHP | 8.3 | 8.2, 8.4 |
+| Database | MariaDB 11.4 | MySQL, PostgreSQL |
+| Browser | Firefox 162 with Moodle 5.3, Chromium 156 with Moodle 5.0, both on Linux | Safari, Edge, Chrome on Windows and macOS |
+| Device | Windows of the size of a computer and of a phone | Real phones and tablets, the Moodle app |
+| Accessibility | The automatic checks of Moodle, on some pages | People with screen readers or other aids |
+| Exams | The full-screen window of Moodle | The program Safe Exam Browser |
+| Other plugins | Eleven: two question types, a rule and a report for quizzes, an activity, a course format, a block, three local plugins and an admin tool | All others. Try yours on a copy of your site first |
 
 ## Installation
 
@@ -167,7 +188,11 @@ files and links show a message to people who still have some, with a button to s
 - Kenda does not decide who may take an exam, and it does not prevent cheating. It only changes how the page looks. Safe Exam Browser,
   the quiz settings and supervision are for that.
 - The settings of the theme have no draft: changes show at once. The Studio of `local_kenda` has one.
-- Dark mode needs Moodle 5.3.
+- With a brand colour that is nearly black, links in a text look almost like the text, as in Boost on Moodle 5.0. Choose a colour that
+  can be told from black.
+- Dark mode needs Moodle 5.3, where it is an experiment of Moodle. In it, some questions with words or pictures to drag have light
+  letters on a light background, with Boost as well. Kenda does not change what questions look like, so try your exams in dark mode
+  first, or leave it off.
 - The course drawer lists up to 50 courses, and the look into a course is an extract of long courses.
 - Tools that choose their height once, when they load, keep it in the focus view.
 - The search does not offer people if the site lets everybody write to everybody (`messagingallusers`): it would be slow on large sites.

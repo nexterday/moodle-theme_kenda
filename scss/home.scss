@@ -3,6 +3,8 @@
 $kenda-row-height: 3.75rem !default;
 $kenda-home-title: 2.25rem !default;
 $kenda-home-gap: 1.5rem !default;
+$kenda-section-top: 0.75rem !default;
+$kenda-week-height: 2.75rem !default;
 
 .kenda-home {
     display: grid;
@@ -12,16 +14,38 @@ $kenda-home-gap: 1.5rem !default;
 }
 
 .kenda-hero {
+    // The colours of everything inside, such as the line of the course.
+    --kenda-text: #fff;
+    --kenda-text-muted: rgba(255, 255, 255, 0.75);
+    --kenda-surface: var(--kenda-ink);
+    --kenda-route: #fff;
+    --kenda-route-rest: rgba(255, 255, 255, 0.55);
+
     display: grid;
     gap: 0.75rem;
     justify-items: start;
-    padding: 1.5rem;
-    background-color: var(--kenda-primary-soft);
-    border-radius: var(--kenda-radius);
+    padding: 2rem;
+    background-color: var(--kenda-ink);
+    border-radius: var(--kenda-radius-sm);
+    color: #fff;
 
     p {
         margin: 0;
     }
+
+    a:not(.btn) {
+        color: inherit;
+    }
+
+    a:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+    }
+}
+
+// On a dark page, ink has to be the lighter one of the two.
+[data-bs-theme="dark"] .kenda-hero {
+    --kenda-ink: color-mix(in srgb, var(--kenda-primary) 10%, #30353d);
 }
 
 .kenda-hero-place {
@@ -35,38 +59,59 @@ $kenda-home-gap: 1.5rem !default;
 
 .kenda-hero-title {
     margin: 0;
-    font-size: 1.75rem;
-    line-height: 1.2;
+    color: inherit;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
     overflow-wrap: anywhere;
 }
 
-.kenda-hero-button {
+// White on ink, so it does not depend on the brand colour.
+.btn.kenda-hero-button {
     min-width: 9rem;
     min-height: 2.75rem;
+    margin-block-start: 0.25rem;
     padding: 0.625rem 1.5rem;
-    font-weight: 600;
+    background-color: #fff;
+    border-color: #fff;
+    color: var(--kenda-ink);
+    font-weight: 700;
+
+    &:hover,
+    &:active {
+        background-color: transparent;
+        border-color: #fff;
+        color: #fff;
+    }
 }
 
 .kenda-hero-units {
     width: 100%;
-    padding-block-start: 0.75rem;
+    padding-block-start: 1.25rem;
+}
 
-    .kenda-ticks {
-        height: 0.875rem;
-    }
+// With room for it, the button is beside the next step, and the lists below move up.
+@include media-breakpoint-up(md) {
+    .kenda-home > .kenda-hero:not(.kenda-hero-pictured),
+    .kenda-hero-course {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 1.5rem;
 
-    .kenda-tick {
-        height: 0.5rem;
-    }
+        > * {
+            grid-column: 1;
+        }
 
-    .kenda-tick-here {
-        height: 100%;
-    }
+        > .kenda-hero-button {
+            grid-row: 1 / span 2;
+            grid-column: 2;
+            align-self: center;
+        }
 
-    // On the soft colour, the usual grey is hard to read.
-    .kenda-line-done,
-    .kenda-unit-link {
-        color: var(--kenda-text);
+        > .kenda-hero-units,
+        > .kenda-progress {
+            grid-column: 1 / -1;
+        }
     }
 }
 
@@ -74,7 +119,10 @@ $kenda-home-gap: 1.5rem !default;
 .kenda-hero-picture {
     width: 7.5rem;
     height: auto;
+    padding: 0.5rem;
     aspect-ratio: 4 / 3;
+    background-color: #fff;
+    border-radius: var(--kenda-radius-sm);
 }
 
 @include media-breakpoint-up(md) {
@@ -85,8 +133,8 @@ $kenda-home-gap: 1.5rem !default;
 
     .kenda-hero-picture {
         position: absolute;
-        inset-block-start: 1.5rem;
-        inset-inline-end: 1.5rem;
+        inset-block-start: 2rem;
+        inset-inline-end: 2rem;
         width: 10rem;
     }
 }
@@ -103,7 +151,7 @@ $kenda-home-gap: 1.5rem !default;
     display: grid;
     align-content: start;
     gap: $kenda-home-gap 2.5rem;
-    min-height: 2 * $kenda-home-title + 4 * $kenda-row-height + $kenda-home-gap;
+    min-height: 2 * $kenda-home-title + 4 * $kenda-row-height + $kenda-home-gap + 2 * $kenda-section-top + $kenda-week-height;
 
     h2 {
         height: $kenda-home-title;
@@ -112,7 +160,7 @@ $kenda-home-gap: 1.5rem !default;
 }
 
 .kenda-home-dates {
-    min-height: $kenda-home-title + 3 * $kenda-row-height;
+    min-height: $kenda-home-title + 3 * $kenda-row-height + $kenda-section-top + $kenda-week-height;
 }
 
 @include media-breakpoint-up(md) {
@@ -127,6 +175,32 @@ $kenda-home-gap: 1.5rem !default;
     }
 }
 
+// Each list hangs from a strong line, like a table in print. No boxes are needed to keep them apart.
+.kenda-home-main > section,
+.kenda-home-side > section,
+.kenda-overview-cards > section {
+    padding-block-start: $kenda-section-top;
+    border-block-start: 2px solid var(--kenda-text);
+
+    h2 {
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+
+    h2 > a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .kenda-row {
+        padding-inline: 0;
+    }
+}
+
 .kenda-row {
     display: flex;
     align-items: center;
@@ -134,7 +208,7 @@ $kenda-home-gap: 1.5rem !default;
     height: $kenda-row-height;
     margin: 0;
     padding-inline: 0.5rem;
-    border-block-start: 1px solid var(--kenda-border);
+    border-block-start: 1px solid var(--kenda-edge);
     color: var(--kenda-text);
     text-decoration: none;
 
@@ -144,8 +218,13 @@ $kenda-home-gap: 1.5rem !default;
     }
 }
 
-a.kenda-row:hover {
-    background-color: var(--kenda-primary-soft);
+a.kenda-row:hover .kenda-row-name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.kenda-row .kenda-row-note {
+    text-decoration: none;
 }
 
 .kenda-row-lead {
@@ -182,8 +261,92 @@ a.kenda-row:hover {
 .kenda-row-number {
     flex: 0 0 auto;
     min-width: 2.25rem;
-    font-size: 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+// In dark mode, Boost underlines the links in a text. These are entries of a list, not links in a text.
+// The compiler of Moodle does not know lists of selectors in brackets.
+#page #page-content a.kenda-row,
+#page #page-content a.kenda-pathstep,
+#page #page-content a.kenda-unit-link:not(:hover),
+#page #page-content .kenda-home h2 > a:not(:hover) {
+    text-decoration: none;
+}
+
+// The next seven days as a line. A stop is filled if something is due on that day.
+.kenda-week {
+    display: flex;
+    height: $kenda-week-height;
+}
+
+.kenda-day {
+    position: relative;
+    flex: 1 1 0;
+    padding-block-start: 1.125rem;
+    color: var(--kenda-text-muted);
+    font-size: 0.8125rem;
+
+    &::before {
+        position: absolute;
+        inset-block-start: calc(0.5rem - 1px);
+        inset-inline: 0;
+        height: 2px;
+        background-color: var(--kenda-border);
+        content: "";
+    }
+
+    &:last-child::before {
+        display: none;
+    }
+
+    &::after {
+        position: absolute;
+        inset-block-start: 0.1875rem;
+        inset-inline-start: 0;
+        width: 0.625rem;
+        height: 0.625rem;
+        background-color: var(--kenda-surface);
+        border: 2px solid var(--kenda-route-rest);
+        border-radius: 50%;
+        content: "";
+    }
+}
+
+.kenda-day-busy {
+    color: var(--kenda-text);
+    font-weight: 700;
+
+    &::after {
+        background-color: var(--kenda-route);
+        border-color: var(--kenda-route);
+    }
+}
+
+.kenda-day-today {
+    color: var(--kenda-text);
+}
+
+// More of a list, behind a click.
+.kenda-more > summary {
+    padding-block: 0.625rem;
+    border-block-start: 1px solid var(--kenda-edge);
     font-weight: 600;
+
+    &:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--bs-link-color);
+        outline-offset: -3px;
+    }
+}
+
+.kenda-more-overdue > summary {
+    color: var(--bs-danger-text-emphasis);
 }
 
 // Rows with more than two lines, such as a reason or a button on a small screen.
@@ -221,11 +384,12 @@ a.kenda-row:hover {
 .kenda-overview-cards {
     display: grid;
     align-content: start;
-    gap: $kenda-home-gap 2.5rem;
+    gap: 2rem 2.5rem;
 }
 
 .kenda-card {
-    border-radius: var(--kenda-radius);
+    border-color: var(--kenda-edge);
+    border-radius: var(--kenda-radius-sm);
 }
 
 // Blocks of the dashboard next to each other. While it is edited, they stay below each other, which is easier to sort.

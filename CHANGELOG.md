@@ -2,9 +2,18 @@
 
 ## 0.16.0
 
+- **A look of its own**: a course is a line with stops, on the dashboard, on the course page, beside each unit and for progress. Strong
+  and thin lines keep areas apart instead of boxes and shadows.
+- **Course page**: the place, the next step and the line with all steps are one header. Units show their own steps, and steps say when
+  they are due, unless the course hides dates.
+- **Dashboard**: the next seven days as a line, "Today" and "Tomorrow", and later dates and overdue work behind a click.
+- In exams, a logo takes the place of the name of the site, which stays there for screen readers.
+- In dark mode, the entries of lists are no longer underlined.
 - **Warnings beside choices**: raw SCSS, colours that are hard to read, settings without a draft, Simple view for everybody, and courses
   that do not track completion. Each says "Note", "Warning" or "Danger" in words, and stays as long as the choice does.
 - A change of the raw SCSS needs a tick, and the page says how to take it back on the server.
+- On Moodle 5.0 to 5.2, the settings say that there is no dark mode.
+- On phones, the bar for reading no longer covers the drawers for messages and AI.
 - Two status checks: whether the site has SCSS of its own, and whether `local_kenda` is too old for the theme.
 - The number of questions of a quiz only shows once the quiz is open, and not to guests.
 - The last grade on the dashboard respects that a course hides grades in the user report.

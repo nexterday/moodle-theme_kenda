@@ -49,7 +49,7 @@
         <li{{#now}} aria-current="step"{{/now}}>
             {{#url}}<a class="kenda-pathstep kenda-pathstep-{{state}}" href="{{url}}">{{/url}}
             {{^url}}<div class="kenda-pathstep kenda-pathstep-{{state}}">{{/url}}
-                <span class="kenda-pathstep-name">{{{name}}}<span class="kenda-pathstep-type">{{type}}</span></span>
+                <span class="kenda-pathstep-name">{{{name}}}<span class="kenda-pathstep-type">{{type}}{{#date}}<span class="kenda-pathstep-date">{{date}}</span>{{/date}}</span></span>
                 {{#label}}
                     <span class="kenda-pathstep-state"><span aria-hidden="true">{{{icon}}}</span>{{label}}</span>
                 {{/label}}

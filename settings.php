@@ -55,6 +55,15 @@ if ($ADMIN->fulltree) {
         return $advice === '' ? '' : warning::render(warning::WARNING, $advice, $name);
     };
 
+    // Boost has no dark mode before Moodle 5.3.
+    if ((int) $CFG->branch < 503) {
+        $page->add(new admin_setting_heading(
+            'theme_kenda/darkmode',
+            '',
+            warning::render(warning::NOTE, get_string('darkmodenote', 'theme_kenda'), 'darkmode'),
+        ));
+    }
+
     $setting = new admin_setting_configcolourpicker(
         'theme_kenda/brandcolor',
         get_string('brandcolor', 'theme_kenda'),

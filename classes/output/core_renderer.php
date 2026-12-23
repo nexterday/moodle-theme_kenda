@@ -272,8 +272,12 @@ class core_renderer extends \theme_boost\output\core_renderer {
             if (!$shell->config->features['courseline']) {
                 return '';
             }
-            // The start of a course says the next step in larger letters.
-            $hasnext = $shell->config->features['coursenext'] && !$this->get_course_start($shell);
+            // The start of a course has the line itself, or at least says the next step in larger letters.
+            $start = $this->get_course_start($shell);
+            if ($start?->has_line()) {
+                return '';
+            }
+            $hasnext = $shell->config->features['coursenext'] && !$start;
             $line = course_line::create($this->page, $hasnext);
             return $line ? $this->render_from_template('theme_kenda/course_line', $line->export_for_template($this)) : '';
         }, '');

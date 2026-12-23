@@ -73,7 +73,7 @@ $kenda-rail-corner: 4.5rem !default;
     width: $kenda-rail-width;
     padding: 0.5rem 0.5rem $kenda-rail-corner;
     background-color: var(--kenda-surface);
-    border-inline-end: 1px solid var(--kenda-border);
+    border-inline-end: 1px solid var(--kenda-edge);
 }
 
 // Plugins like to put floating buttons into the corners at the bottom, so everything starts at the top and the corner stays
@@ -97,7 +97,8 @@ $kenda-rail-corner: 4.5rem !default;
     flex-direction: column;
     justify-content: center;
     gap: 0.25rem;
-    padding: 0.5rem 0.125rem;
+    // No room at the sides, so that words still fit beside a scrollbar.
+    padding: 0.5rem 0;
     font-size: 0.75rem;
     line-height: 1.35;
     text-align: center;
@@ -121,7 +122,7 @@ $kenda-rail-corner: 4.5rem !default;
 
 .kenda-rail .kenda-spaces {
     padding-block-start: 0.5rem;
-    border-block-start: 1px solid var(--kenda-border);
+    border-block-start: 1px solid var(--kenda-edge);
 }
 
 .kenda-space[aria-current] {
@@ -337,4 +338,53 @@ $kenda-rail-corner: 4.5rem !default;
     .kenda-shell-rail #page-wrapper {
         padding: 0;
     }
+}
+
+// The frame of the page: white panels with soft edges, so that each area is clear without heavy lines. What is inside the
+// content of a page is never styled here.
+.kenda-shell .navbar.fixed-top,
+.kenda-shell .secondary-navigation .navigation {
+    border-block-end-color: var(--kenda-edge);
+}
+
+.kenda-shell .drawer-left,
+.kenda-shell .drawer-right {
+    background-color: var(--kenda-surface);
+}
+
+.kenda-shell .drawer-left.show {
+    border-inline-end: 1px solid var(--kenda-edge);
+}
+
+.kenda-shell .drawer-right.show {
+    border-inline-start: 1px solid var(--kenda-edge);
+}
+
+.kenda-shell #page-header h1 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+// In the rail, a short line below the name says where one is, and the area in use is ink instead of a tint.
+.kenda-rail .kenda-item[aria-current]:not(.kenda-space) {
+    position: relative;
+    background-color: transparent;
+
+    &::before {
+        position: absolute;
+        inset-block-end: 0.125rem;
+        inset-inline: 1.5rem;
+        height: 3px;
+        background-color: var(--kenda-route);
+        content: "";
+    }
+
+    .kenda-item-icon {
+        color: var(--kenda-route);
+    }
+}
+
+.kenda-rail .kenda-space[aria-current] {
+    background-color: var(--kenda-text);
+    color: var(--kenda-surface);
 }

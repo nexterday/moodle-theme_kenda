@@ -162,6 +162,41 @@ final class course_page_test extends \advanced_testcase {
     }
 
     /**
+     * The start has the line with all steps, so the page does not have a second one. Steps say when they are due.
+     */
+    public function test_line_and_dates(): void {
+        $this->add_steps();
+        $this->getDataGenerator()->create_module('assign', [
+            'course' => $this->course->id,
+            'name' => 'Report',
+            'section' => 2,
+            'duedate' => time() + WEEKSECS,
+        ], ['completion' => COMPLETION_TRACKING_MANUAL]);
+        $this->sign_in('student');
+
+        $data = $this->export(course_layout::SYLLABUS);
+        $this->assertTrue($data['hero']['line']);
+        $this->assertCount(2, $data['hero']['units']);
+        $this->assertNotSame('', $data['hero']['place']);
+        $this->assertCount(2, $data['units'][0]['marks'][0]['ticks']);
+        $dates = array_column($data['units'][1]['steps'], 'date', 'name');
+        $this->assertSame('', $dates['Third']);
+        $this->assertStringContainsString(userdate(time() + WEEKSECS, '%A'), $dates['Report']);
+        $this->assertStringNotContainsString('kenda-line', $this->get_output($this->create_page())->full_header());
+
+        // The list beside the next step has the line above the page.
+        $this->assertFalse($this->export(course_layout::PLAYLIST)['hero']['line']);
+        $this->assertStringContainsString('kenda-line', $this->get_output($this->create_page())->full_header());
+
+        // A course can hide its dates.
+        $this->course->showactivitydates = 0;
+        update_course($this->course);
+        $this->course = get_course($this->course->id);
+        $data = $this->export(course_layout::SYLLABUS);
+        $this->assertSame(['', ''], array_column($data['units'][1]['steps'], 'date'));
+    }
+
+    /**
      * Before the first step the button says so, and after the last one there is no button.
      */
     public function test_start_and_end(): void {
@@ -258,10 +293,14 @@ final class course_page_test extends \advanced_testcase {
         $this->assertStringContainsString('kenda-line', $header);
         $this->assertStringNotContainsString('kenda-line-next', $header);
 
-        $this->assertSame('', $this->export(course_layout::SYLLABUS)['hero']['done']);
+        $hero = $this->export(course_layout::SYLLABUS)['hero'];
+        $this->assertTrue($hero['line']);
+        $this->assertSame('0 of 3 steps done', $hero['done']);
 
         $features = ['courseline' => false, 'quickadd' => false];
-        $this->assertSame('0 of 3 steps done', $this->export(course_layout::SYLLABUS)['hero']['done']);
+        $hero = $this->export(course_layout::SYLLABUS)['hero'];
+        $this->assertFalse($hero['line']);
+        $this->assertSame('0 of 3 steps done', $hero['done']);
         $this->assertStringNotContainsString('kenda-line', $this->get_output($this->create_page())->full_header());
         $this->sign_in('editingteacher');
         $page = $this->create_page(true);

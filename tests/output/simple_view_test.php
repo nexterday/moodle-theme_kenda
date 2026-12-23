@@ -208,7 +208,13 @@ final class simple_view_test extends \advanced_testcase {
         $this->setUser($student);
         $this->assertSame([], course_teachers::get($course));
 
+        // Moodle hides the profile of somebody without a group in a course with separate groups, except for course contacts.
         groups_remove_member($group, $teacher);
+        $this->assertSame([], course_teachers::get($course));
+
+        $course = $generator->create_course();
+        $generator->create_and_enrol($course, 'teacher');
+        $generator->enrol_user($student->id, $course->id);
         $this->assertCount(1, course_teachers::get($course));
         set_config('coursecontact', '');
         $roleid = $DB->get_field('role', 'id', ['shortname' => 'student']);

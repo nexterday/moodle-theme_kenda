@@ -7,16 +7,67 @@
     color: var(--kenda-text);
 }
 
+// Where one is, what comes next, and the line with all steps, as one header instead of a panel.
+.kenda-hero-course {
+    --kenda-text: var(--bs-body-color);
+    --kenda-text-muted: var(--bs-secondary-color);
+    --kenda-surface: var(--bs-body-bg);
+    --kenda-route: var(--bs-link-color);
+    --kenda-route-rest: color-mix(in srgb, var(--kenda-text) 45%, var(--kenda-surface));
+
+    gap: 0.25rem 1.5rem;
+    padding: 0.5rem 0 1rem;
+    background-color: transparent;
+    border-radius: 0;
+    color: var(--kenda-text);
+
+    .kenda-hero-place {
+        color: var(--kenda-text-muted);
+        font-weight: 400;
+    }
+
+    .kenda-hero-title {
+        font-size: 1.75rem;
+    }
+
+    .btn.kenda-hero-button {
+        margin-block: 0.5rem;
+        background-color: var(--kenda-ink);
+        border-color: var(--kenda-ink);
+        color: #fff;
+
+        &:hover,
+        &:active {
+            background-color: var(--kenda-surface);
+            border-color: var(--kenda-text);
+            color: var(--kenda-text);
+        }
+    }
+
+    a:focus-visible {
+        outline-color: var(--bs-link-color);
+    }
+}
+
 .kenda-start-units,
 .kenda-start-list {
     min-width: 0;
 }
 
 .kenda-start-unit {
-    border-block-end: 1px solid var(--kenda-border);
+    border-block-start: 1px solid var(--kenda-edge);
 
-    &:first-child {
-        border-block-start: 1px solid var(--kenda-border);
+    // The open unit is the one to look at.
+    &[open] {
+        border-block-start: 2px solid var(--kenda-text);
+    }
+
+    &:last-child {
+        border-block-end: 1px solid var(--kenda-edge);
+    }
+
+    > .kenda-pathsteps {
+        padding-block-end: 1rem;
     }
 }
 
@@ -27,8 +78,8 @@
     justify-content: space-between;
     gap: 0 1rem;
     margin: 0;
-    padding: 0.75rem 0.5rem;
-    font-size: 1rem;
+    padding: 0.875rem 0;
+    font-size: 1.0625rem;
     line-height: 1.5;
 }
 
@@ -49,8 +100,9 @@ summary.kenda-start-head {
         rotate: 45deg;
     }
 
-    &:hover {
-        background-color: var(--kenda-primary-soft);
+    &:hover .kenda-start-name {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
     }
 
     &:focus-visible {
@@ -97,8 +149,9 @@ summary.kenda-start-head {
 .kenda-start-column {
     min-width: 0;
     padding: 0.25rem 0.5rem 0.5rem;
-    border: 1px solid var(--kenda-border);
-    border-radius: var(--kenda-radius);
+    background-color: var(--kenda-surface);
+    border: 1px solid var(--kenda-edge);
+    border-radius: var(--kenda-radius-sm);
 }
 
 .kenda-start-list,
@@ -192,4 +245,26 @@ summary.kenda-start-head {
     margin: 0;
     color: var(--kenda-text-muted);
     font-size: 0.875rem;
+}
+
+// The stops of a unit, small, beside its name.
+.kenda-start-head .kenda-ticks {
+    flex: 0 0 7.5rem;
+    align-self: center;
+    margin-inline-end: 0.5rem;
+
+    .kenda-tick:last-child {
+        flex-grow: 0;
+        flex-basis: 1.25rem;
+
+        &::before {
+            display: none;
+        }
+    }
+}
+
+@include media-breakpoint-down(md) {
+    .kenda-start-head .kenda-ticks {
+        display: none;
+    }
 }

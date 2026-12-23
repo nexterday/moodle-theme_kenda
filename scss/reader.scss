@@ -22,8 +22,8 @@ $kenda-reader-height: 3rem !default;
 .kenda-reader {
     position: sticky;
     inset-block-start: $navbar-height;
-    // Below the drawers and the bars of Boost.
-    z-index: $zindex-sticky - 3;
+    // Below all drawers of Boost, also those for messages and AI, which are at $zindex-dropdown - 1.
+    z-index: $zindex-dropdown - 2;
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -163,7 +163,7 @@ $kenda-reader-height: 3rem !default;
 // A window around the current paragraph. Its shadow covers the rest, so nothing in the text changes.
 .kenda-reader-frame {
     position: fixed;
-    z-index: $zindex-sticky - 4;
+    z-index: $zindex-dropdown - 3;
     border-radius: var(--kenda-radius-sm);
     box-shadow: 0 0 0 200vmax rgba(var(--bs-body-bg-rgb), 0.75);
     pointer-events: none;

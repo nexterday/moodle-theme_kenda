@@ -70,12 +70,14 @@
     }}{{#board}} kenda-start-board{{/board}}{{^hero}} kenda-start-open{{/hero}}">
     {{{warning}}}
     {{#hero}}
-        <section class="kenda-hero" aria-labelledby="kenda-start-title-{{uniqid}}">
+        <section class="kenda-hero{{#line}} kenda-hero-course{{/line}}" aria-labelledby="kenda-start-title-{{uniqid}}">
             {{#done}}<p class="kenda-hero-place">{{place}}<span class="kenda-hero-step">{{done}}</span></p>{{/done}}
             <h2 class="kenda-hero-title" id="kenda-start-title-{{uniqid}}">{{{title}}}</h2>
-            {{#text}}<p>{{{text}}}</p>{{/text}}
+            {{#text}}<p class="kenda-hero-text">{{{text}}}{{#date}}<span class="kenda-pathstep-date">{{date}}</span>{{/date}}</p>{{/text}}
             {{#reason}}<div>{{{reason}}}</div>{{/reason}}
             {{#url}}<a class="btn btn-primary kenda-hero-button" href="{{url}}">{{button}}</a>{{/url}}
+            {{#progress}}{{> theme_kenda/progress }}{{/progress}}
+            {{#line}}<div class="kenda-hero-units">{{> theme_kenda/path_units }}</div>{{/line}}
         </section>
     {{/hero}}
     {{#syllabus}}
@@ -84,6 +86,7 @@
                 <details class="kenda-start-unit"{{#open}} open{{/open}}>
                     <summary class="kenda-start-head">
                         <span class="kenda-start-name">{{{name}}}</span>
+                        {{#marks}}{{> theme_kenda/path_marks }}{{/marks}}
                         {{#done}}<span class="kenda-start-done">{{done}}</span>{{/done}}
                     </summary>
                     {{#hassteps}}{{> theme_kenda/path_steps }}{{/hassteps}}

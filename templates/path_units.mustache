@@ -41,12 +41,7 @@
     {{#units}}
         <li class="kenda-unit{{#current}} kenda-unit-current{{/current}}">
             <a class="kenda-unit-link" href="{{url}}"{{#current}} aria-current="step"{{/current}}>
-                <span class="kenda-ticks" aria-hidden="true">
-                    {{#ticks}}<span class="kenda-tick kenda-tick-{{state}}{{#here}} kenda-tick-here{{/here}}"></span>{{/ticks}}
-                    {{#bar}}
-                        <span class="kenda-meter"><span class="kenda-meter-value" style="width: {{percent}}%"></span></span>
-                    {{/bar}}
-                </span>
+                {{> theme_kenda/path_marks }}
                 <span class="kenda-unit-name">{{{name}}}</span>
                 {{#done}}<span class="visually-hidden">{{done}}</span>{{/done}}
             </a>

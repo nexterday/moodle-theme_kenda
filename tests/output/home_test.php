@@ -300,6 +300,31 @@ final class home_test extends \advanced_testcase {
     }
 
     /**
+     * Overdue things and later dates are kept apart from this week, and the line of days says when something is due.
+     */
+    public function test_dates(): void {
+        [$course] = $this->create_course();
+        $day = usergetmidnight(time());
+        $names = ['Late' => -2, 'Next' => 1, 'Soon' => 2, 'Then' => 3, 'Fourth' => 4, 'Far' => 20, 'Too far' => 40];
+        foreach ($names as $name => $days) {
+            $this->getDataGenerator()->create_module('assign', [
+                'course' => $course->id,
+                'name' => $name,
+                'duedate' => $day + $days * DAYSECS + 12 * HOURSECS,
+            ]);
+        }
+
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+        $data = (new home_lists())->export_for_template($this->create_page('mydashboard', 'my-index')->get_renderer('core'));
+        $this->assertSame(['Next', 'Soon', 'Then'], array_column($data['dates'], 'name'));
+        $this->assertSame('Tomorrow', $data['dates'][0]['day']);
+        $this->assertSame(['Fourth', 'Far'], array_column($data['later'], 'name'));
+        $this->assertSame(['Late'], array_column($data['overdue'], 'name'));
+        $this->assertSame([false, true, true, true, true, false, false], array_column($data['days'], 'busy'));
+        $this->assertSame([true, false, false, false, false, false, false], array_column($data['days'], 'today'));
+    }
+
+    /**
      * A person can have a goal for the week. Without completion there is nothing to count.
      */
     public function test_goal(): void {

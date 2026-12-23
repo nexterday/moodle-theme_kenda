@@ -71,7 +71,7 @@
     <div class="kenda-exam-bar" role="region" aria-label="{{#str}} exambar, theme_kenda {{/str}}">
         <div class="kenda-exam-site">
             {{#logourl}}<img src="{{logourl}}" class="kenda-exam-logo" alt="">{{/logourl}}
-            <span class="kenda-exam-sitename">{{{ sitename }}}</span>
+            <span class="kenda-exam-sitename{{#logourl}} visually-hidden{{/logourl}}">{{{ sitename }}}</span>
         </div>
         {{#languagemenu}}
             <ul class="nav navbar-nav language-menu">
