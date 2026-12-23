@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.18.0
+
+- The sign-in page has a design of its own: a panel with the name of the site and the lines of its courses, beside a form with large fields. New accounts and lost passwords use it, too. A background image for the sign-in page takes the place of the lines.
+- The home page of the site starts with its name, its summary and the way in.
+- Courses on the home page and in the categories are lines with a stop, and not boxes.
+- Both pages can be switched off with the other features.
+
 ## 0.17.0
 
 - The dashboard for people who learn needs two database reads less.

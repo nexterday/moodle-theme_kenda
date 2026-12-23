@@ -50,6 +50,8 @@ final class features {
         'studio_reader' => true,
         'notices' => true,
         'signin' => true,
+        'signinpage' => true,
+        'frontpage' => true,
         'footer' => true,
     ];
 
@@ -58,7 +60,7 @@ final class features {
         'learning' => ['home', 'weeklygoal', 'celebrate', 'whatsnew', 'simpleview', 'pictures'],
         'teaching' => ['coursecheck', 'studentview', 'studio_course', 'studio_form'],
         'activities' => ['studio_quiz', 'studio_assign', 'studio_forum', 'studio_reader'],
-        'site' => ['notices', 'signin', 'footer'],
+        'site' => ['notices', 'frontpage', 'signinpage', 'signin', 'footer'],
     ];
 
     /**

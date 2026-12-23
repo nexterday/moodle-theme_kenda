@@ -43,7 +43,7 @@ $THEME->haseditswitch = true;
 $THEME->usescourseindex = true;
 $THEME->activityheaderconfig = ['notitle' => true];
 
-// Layouts that are not listed here (login, popup, frametop, embedded, maintenance, print and redirect) come from Boost.
+// Layouts that are not listed here (popup, frametop, embedded, maintenance, print and redirect) come from Boost.
 $THEME->layouts = [
     // Backwards compatible layout without blocks.
     'base' => [
@@ -113,6 +113,12 @@ $THEME->layouts = [
         'file' => 'workspace.php',
         'regions' => ['side-pre'],
         'defaultregion' => 'side-pre',
+    ],
+    // Everything before somebody is signed in.
+    'login' => [
+        'file' => 'login.php',
+        'regions' => [],
+        'options' => ['langmenu' => true],
     ],
     // Quizzes in Safe Exam Browser or in a full-screen window. Core puts the quiz navigation, including "Finish attempt",
     // into the first block region, so the region must stay.

@@ -1,0 +1,46 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/front_page
+
+    The start of the home page of the site.
+
+    Context variables required for this template:
+        * sitename - Name of the site.
+        * summary - HTML that says what the site is about, empty for none.
+        * way - The main button, with name and url.
+        * coursesurl - Page with all courses.
+
+    Example context (json):
+    {
+        "sitename": "River School",
+        "summary": "<p>All courses of the school in one place.</p>",
+        "way": {"name": "Log in", "url": "https://example.com/login/index.php"},
+        "coursesurl": "https://example.com/course/index.php"
+    }
+}}
+<div class="kenda-front-start">
+    <div class="kenda-front-text">
+        <h1 class="kenda-front-name">{{sitename}}</h1>
+        {{#summary}}<div class="kenda-front-summary">{{{summary}}}</div>{{/summary}}
+        <div class="kenda-front-ways">
+            <a class="btn kenda-hero-button" href="{{way.url}}">{{way.name}}</a>
+            <a class="kenda-front-all" href="{{coursesurl}}">{{#str}}fulllistofcourses{{/str}}</a>
+        </div>
+    </div>
+    {{> theme_kenda/route }}
+</div>

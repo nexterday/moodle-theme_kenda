@@ -62,6 +62,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
     /** @var \core\url|null|false The logo that a plugin has for the page, false as long as nobody asked for it. */
     private \core\url|null|false $logo = false;
 
+    /** @var bool Whether the page starts with the name of the site, so that the heading of Moodle is not needed. */
+    private bool $hasfront = false;
+
     /** @var int Number of blocks in the drawer. */
     private int $blockcount = 0;
 
@@ -178,6 +181,13 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $additionalclasses[] = self::LAYOUT_CLASSES[$file];
         }
 
+        if ($file === 'login.php' && door::is_shown()) {
+            $additionalclasses[] = 'kenda-door';
+        }
+        if (!during_initial_install()) {
+            array_push($additionalclasses, ...front_page::get_body_classes($this->page));
+        }
+
         array_push($additionalclasses, ...$this->render_reader(fn(reader $reader) => $reader->get_body_classes(), []));
 
         return parent::body_attributes($additionalclasses);
@@ -258,7 +268,10 @@ class core_renderer extends \theme_boost\output\core_renderer {
      * @return string
      */
     public function full_header() {
-        $header = parent::full_header();
+        $front = $this->render_addition(fn() => front_page::is_shown($this->page)
+            ? $this->render_from_template('theme_kenda/front_page', (new front_page())->export_for_template($this)) : '');
+        $this->hasfront = $front !== '';
+        $header = $front . parent::full_header();
         $notice = $this->render_addition($this->render_notices(...)) . $this->render_addition($this->render_student_view(...));
         $notice .= $this->render_enhancement(fn(shell $shell) => $shell->preview
             ? $this->render_from_template('theme_kenda/simple_preview', [
@@ -281,6 +294,17 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $line = course_line::create($this->page, $hasnext);
             return $line ? $this->render_from_template('theme_kenda/course_line', $line->export_for_template($this)) : '';
         }, '');
+    }
+
+    /**
+     * Returns the heading of the page. The home page of the site already has one.
+     *
+     * @param array|null $headerinfo What to show instead of the heading of the page.
+     * @param int $headinglevel Level of the heading.
+     * @return string
+     */
+    public function context_header($headerinfo = null, $headinglevel = 1): string {
+        return $this->hasfront ? '' : parent::context_header($headerinfo, $headinglevel);
     }
 
     /**
