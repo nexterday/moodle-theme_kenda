@@ -444,6 +444,8 @@ $kenda-front-name: clamp(2.25rem, calc(1.25rem + 3.6vw), 4rem) !default;
     }
 
     // On versions of Moodle that only have the name of a field inside of it, it stays when somebody types.
+    // Bootstrap hides them with !important, so nothing else can show them.
+    /* stylelint-disable declaration-no-important */
     .login-form label.visually-hidden {
         position: static !important;
         width: auto !important;
@@ -453,6 +455,7 @@ $kenda-front-name: clamp(2.25rem, calc(1.25rem + 3.6vw), 4rem) !default;
         clip: auto !important;
         white-space: normal !important;
     }
+    /* stylelint-enable declaration-no-important */
 
     .login-form label {
         font-weight: 600;
