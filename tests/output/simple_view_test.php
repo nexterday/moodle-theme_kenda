@@ -194,6 +194,29 @@ final class simple_view_test extends \advanced_testcase {
     }
 
     /**
+     * A group with hidden members still counts, and people whose profile is hidden have no name here.
+     */
+    public function test_teachers_who_are_hidden(): void {
+        global $DB;
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course(['groupmode' => SEPARATEGROUPS, 'groupmodeforce' => 1]);
+        $teacher = $generator->create_and_enrol($course, 'teacher');
+        $student = $generator->create_and_enrol($course);
+        $group = $generator->create_group(['courseid' => $course->id, 'visibility' => GROUPS_VISIBILITY_NONE]);
+        groups_add_member($group, $teacher);
+        $this->setUser($student);
+        $this->assertSame([], course_teachers::get($course));
+
+        groups_remove_member($group, $teacher);
+        $this->assertCount(1, course_teachers::get($course));
+        set_config('coursecontact', '');
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'student']);
+        assign_capability('moodle/user:viewdetails', CAP_PROHIBIT, $roleid, \context_system::instance()->id, true);
+        $this->assertSame([], course_teachers::get($course));
+    }
+
+    /**
      * Help offers the teachers and names the page.
      */
     public function test_help(): void {

@@ -48,7 +48,8 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 - **Quiet exams.** A quiz in Safe Exam Browser or in a full-screen window shows a bar with the name and the ID number of the
   student and the questions in full width. The quiz navigation opens with a button, the text can be larger, and the remaining
   time stays calm until it gets short. Nothing of Kenda leads out of the attempt.
-- **Quizzes that say what is coming.** Before an attempt, a card shows the number of questions, the time and the attempts.
+- **Quizzes that say what is coming.** Before an attempt, a card shows the time, the attempts and, once the quiz is open, the number of
+  questions.
 - **Assignments step by step.** Students see where their work stands, from working on it to feedback, and check it against the
   rubric or marking guide before they hand it in.
 - **Forums that stay readable.** Replies can be folded, and posts of teachers have a mark.
@@ -169,6 +170,7 @@ files and links show a message to people who still have some, with a button to s
 - Dark mode needs Moodle 5.3.
 - The course drawer lists up to 50 courses, and the look into a course is an extract of long courses.
 - Tools that choose their height once, when they load, keep it in the focus view.
+- The search does not offer people if the site lets everybody write to everybody (`messagingallusers`): it would be slow on large sites.
 - The search looks for names, not for text inside activities, and shows up to eight results of each kind, or five people. Activities
   are found in the course that is open.
 - A person who teaches their first course may have to wait up to five minutes, or log in again, to be offered the space for

@@ -136,6 +136,10 @@ final class palette_search_test extends \advanced_testcase {
         $groups = (new palette_search('miller'))->get_groups();
         $this->assertStringEndsWith("/message/index.php?id={$mia->id}", $groups[0]['items'][0]['url']);
 
+        // Moodle may have to go through all accounts.
+        set_config('messagingallusers', 1);
+        $this->assertSame([], $this->find('miller'));
+        set_config('messagingallusers', 0);
         set_config('messaging', 0);
         $this->assertSame([], $this->find('miller'));
     }

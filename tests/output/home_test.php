@@ -387,6 +387,11 @@ final class home_test extends \advanced_testcase {
         $item->set_hidden(1, true);
         $this->assertNull(latest_feedback::get([$course]));
         $item->set_hidden(0, true);
+        // The user report shows the feedback without the grade.
+        grade_set_setting($course->id, 'report_user_showgrade', 0);
+        $this->assertNull(latest_feedback::get([$course]));
+        grade_set_setting($course->id, 'report_user_showgrade', 1);
+        $this->assertNotNull(latest_feedback::get([$course]));
         $DB->set_field('course', 'showgrades', 0, ['id' => $course->id]);
         rebuild_course_cache($course->id);
         $this->assertNull(latest_feedback::get([$DB->get_record('course', ['id' => $course->id])]));

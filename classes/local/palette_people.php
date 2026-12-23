@@ -44,7 +44,8 @@ class palette_people {
         global $CFG, $USER;
 
         if (
-            empty($CFG->messaging) || !isloggedin() || isguestuser()
+            // If everybody can write to everybody, Moodle may go through all accounts, which is too slow while somebody types.
+            empty($CFG->messaging) || !empty($CFG->messagingallusers) || !isloggedin() || isguestuser()
             || \core_text::strlen($query) < self::MIN_LENGTH
         ) {
             return [];

@@ -109,8 +109,27 @@ final class quiz_studio_test extends \advanced_testcase {
         $quiz = $this->create_quiz(['timelimit' => 1800, 'attempts' => 0]);
         $brief = new quiz_brief($quiz, context_module::instance($quiz->cmid), ['From a plugin', null], null);
 
-        $this->assertEquals(['Questions' => 1], $this->get_facts($brief));
+        $this->assertSame([], $this->get_facts($brief));
         $this->assertSame(['From a plugin', null], $brief->get_messages());
+    }
+
+    /**
+     * The number of questions stays secret until the quiz opens, except for those who prepare it.
+     */
+    public function test_brief_before_opening(): void {
+        $quiz = $this->create_quiz(['timeopen' => time() + DAYSECS]);
+        $context = context_module::instance($quiz->cmid);
+        $this->setUser($this->getDataGenerator()->create_and_enrol(get_course($quiz->course)));
+        $this->assertArrayNotHasKey('Questions', $this->get_facts(new quiz_brief($quiz, $context, [], 0)));
+
+        $quiz->timeopen = time() - DAYSECS;
+        $this->assertArrayHasKey('Questions', $this->get_facts(new quiz_brief($quiz, $context, [], 0)));
+        // Guests and people who are not enrolled.
+        $this->assertArrayNotHasKey('Questions', $this->get_facts(new quiz_brief($quiz, $context, [], null)));
+
+        $quiz->timeopen = time() + DAYSECS;
+        $this->setAdminUser();
+        $this->assertArrayHasKey('Questions', $this->get_facts(new quiz_brief($quiz, $context, [], null)));
     }
 
     /**

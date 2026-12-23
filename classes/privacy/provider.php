@@ -53,6 +53,7 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
             'text' => 'privacy:metadata:browser:text',
             'place' => 'privacy:metadata:browser:place',
             'time' => 'privacy:metadata:browser:time',
+            'steps' => 'privacy:metadata:browser:steps',
         ], 'privacy:metadata:browser');
         return $collection;
     }

@@ -95,7 +95,7 @@ class palette_search {
                 'label' => get_string('palettepeople', 'theme_kenda'),
                 'items' => (new palette_people())->find($this->query, self::MAX_PEOPLE),
             ],
-            ['label' => get_string('administrationsite'), 'items' => (new admin_search($this->rank(...)))->find(self::LIMIT)],
+            ['label' => get_string('administrationsite'), 'items' => $this->find_administration()],
         ];
         return array_values(array_filter($groups, fn(array $group) => (bool) $group['items']));
     }
@@ -242,5 +242,14 @@ class palette_search {
     private function get_course_name(object $course): string {
         $context = \context_course::instance($course->id, IGNORE_MISSING) ?: context_system::instance();
         return format_string($course->fullname, true, ['context' => $context]);
+    }
+
+    /**
+     * Finds pages and settings of the site administration. Moodle builds the whole tree for that, so it needs three letters.
+     *
+     * @return array[]
+     */
+    private function find_administration(): array {
+        return core_text::strlen($this->query) < 3 ? [] : (new admin_search($this->rank(...)))->find(self::LIMIT);
     }
 }

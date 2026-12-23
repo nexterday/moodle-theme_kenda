@@ -46,11 +46,11 @@ class latest_feedback {
     public static function get(array $courses): ?array {
         global $CFG, $DB, $USER;
 
+        require_once($CFG->libdir . '/gradelib.php');
         $courses = array_filter(array_column($courses, null, 'id'), self::shows_grades(...));
         if (!$courses) {
             return null;
         }
-        require_once($CFG->libdir . '/gradelib.php');
 
         [$insql, $params] = $DB->get_in_or_equal(array_keys($courses), SQL_PARAMS_NAMED);
         $sql = "SELECT gg.id
@@ -76,7 +76,12 @@ class latest_feedback {
      * @return bool
      */
     private static function shows_grades(stdClass $course): bool {
-        return get_course($course->id)->showgrades && has_capability('moodle/grade:view', context_course::instance($course->id));
+        global $CFG;
+
+        // The user report can show the feedback without the grades.
+        return get_course($course->id)->showgrades
+            && has_capability('moodle/grade:view', context_course::instance($course->id))
+            && grade_get_setting($course->id, 'report_user_showgrade', !empty($CFG->grade_report_user_showgrade));
     }
 
     /**

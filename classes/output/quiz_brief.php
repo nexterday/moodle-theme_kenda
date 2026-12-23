@@ -17,6 +17,8 @@
 namespace theme_kenda\output;
 
 use context_module;
+use core\clock;
+use core\di;
 use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
@@ -78,7 +80,7 @@ class quiz_brief implements renderable, templatable {
      */
     public function export_for_template(renderer_base $output): array {
         $facts = [];
-        if ($count = $this->count_questions()) {
+        if ($this->shows_questions() && ($count = $this->count_questions())) {
             $facts[] = ['label' => get_string('questions', 'quiz'), 'value' => $count];
         }
         if ($this->timemessage !== null) {
@@ -93,6 +95,18 @@ class quiz_brief implements renderable, templatable {
             ];
         }
         return ['facts' => $facts, 'hasfacts' => (bool) $facts];
+    }
+
+    /**
+     * Tells whether the person may know the number of questions: when the quiz is open for them, or if they prepare it.
+     *
+     * @return bool
+     */
+    private function shows_questions(): bool {
+        if (has_capability('mod/quiz:preview', $this->context)) {
+            return true;
+        }
+        return $this->used !== null && (int) $this->quiz->timeopen <= di::get(clock::class)->time();
     }
 
     /**

@@ -52,7 +52,7 @@ class course_teachers {
         $people = array_filter(
             $people,
             fn(stdClass $person) => !$person->suspended && $person->id != $USER->id
-                && self::shares_group($person, $course, $context),
+                && self::shares_group($person, $course, $context) && self::shows_profile($person, $course),
         );
         return array_slice(array_values($people), 0, $limit);
     }
@@ -71,6 +71,24 @@ class course_teachers {
     }
 
     /**
+     * Tells whether the current person may see who somebody is.
+     *
+     * @param stdClass $person The other person.
+     * @param stdClass $course The course.
+     * @return bool
+     */
+    private static function shows_profile(stdClass $person, stdClass $course): bool {
+        global $CFG;
+
+        if (method_exists(\core_user::class, 'can_view_profile')) {
+            return \core_user::can_view_profile($person, $course);
+        }
+        // Before Moodle 5.3.
+        require_once($CFG->dirroot . '/user/lib.php');
+        return user_can_view_profile($person, $course);
+    }
+
+    /**
      * Tells whether a teacher is there for the groups of the current person.
      *
      * @param stdClass $person The teacher.
@@ -84,8 +102,8 @@ class course_teachers {
         if (groups_get_course_groupmode($course) != SEPARATEGROUPS || has_capability('moodle/site:accessallgroups', $context)) {
             return true;
         }
-        // Teachers without a group are there for everybody.
-        $theirs = groups_get_user_groups($course->id, $person->id)[0];
-        return !$theirs || array_intersect($theirs, groups_get_user_groups($course->id, $USER->id)[0]);
+        // Teachers without a group are there for everybody. Groups count even if their members are hidden.
+        $theirs = groups_get_user_groups($course->id, $person->id, true)[0];
+        return !$theirs || array_intersect($theirs, groups_get_user_groups($course->id, $USER->id, true)[0]);
     }
 }

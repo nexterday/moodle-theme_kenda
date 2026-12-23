@@ -31,7 +31,7 @@ use moodle_url;
  */
 class companion extends check {
     /** @var int The first version of local_kenda that was tested with this theme. */
-    public const VERSION = 2026122306;
+    public const VERSION = 2026122307;
 
     #[\Override]
     public function get_name(): string {

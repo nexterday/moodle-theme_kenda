@@ -6,6 +6,10 @@
   that do not track completion. Each says "Note", "Warning" or "Danger" in words, and stays as long as the choice does.
 - A change of the raw SCSS needs a tick, and the page says how to take it back on the server.
 - Two status checks: whether the site has SCSS of its own, and whether `local_kenda` is too old for the theme.
+- The number of questions of a quiz only shows once the quiz is open, and not to guests.
+- The last grade on the dashboard respects that a course hides grades in the user report.
+- **Get help** respects who may see profiles, and groups with hidden members.
+- The search leaves people out if everybody on the site can write to everybody, because that search can be slow.
 - **Get help** says who reads the message, and undo says what it is for.
 
 ## 0.15.0
