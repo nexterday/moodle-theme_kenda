@@ -56,7 +56,7 @@ final class shell_config {
     /** @var bool[] Parts that are switched on or off. */
     public readonly array $features;
 
-    /** @var string[] Words for "course" and "courses", ready for output as HTML. */
+    /** @var string[] Words for "My courses" and "Teacher", ready for output as HTML. */
     public readonly array $terms;
 
     /** @var shell_item[] Pages that the person pinned. */
@@ -90,7 +90,7 @@ final class shell_config {
      * @param shell_item[][] $items The entries by space.
      * @param string[] $spaces The spaces that may be offered.
      * @param bool[] $features Parts to switch on or off.
-     * @param string[] $terms Words for "course" and "courses" as HTML.
+     * @param string[] $terms Words for "My courses" (courses) and "Teacher" (teacher) as HTML.
      * @param shell_item[] $pins Pages that the person pinned.
      * @param shell_item[] $tools Buttons that act on the page.
      * @param shell_item[] $menu Links for the menu at the top. Those with children open a list.
@@ -119,7 +119,7 @@ final class shell_config {
         $this->items = $items;
         $this->spaces = array_values(array_intersect($spaces, spaces::ALL));
         $this->features = $features + self::FEATURES;
-        $this->terms = $terms + ['course' => get_string('course'), 'courses' => get_string('mycourses')];
+        $this->terms = $terms + ['courses' => get_string('mycourses'), 'teacher' => get_string('teacher', 'theme_kenda')];
         $this->pins = $pins;
         $this->tools = $tools;
         $this->menu = $menu;

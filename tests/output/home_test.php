@@ -488,4 +488,24 @@ final class home_test extends \advanced_testcase {
         $this->assertStringContainsString('kenda-card kenda-card-small', $render('tags'));
         $this->assertStringContainsString('kenda-card kenda-card-wide', $render('unknown'));
     }
+
+    /**
+     * Finding the next step reads the course only once, and no list of activity types.
+     */
+    public function test_reads(): void {
+        global $DB;
+
+        [$course] = $this->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+        $this->visit($course, 1000);
+        $this->export_home();
+
+        // What a second visit still finds in the caches of the site, but not in this request.
+        \core_courseformat\base::reset_course_cache();
+        $courses = (new \theme_kenda\local\course_list())->get_studied();
+        $before = $DB->perf_get_reads();
+        $path = home::find_path($courses);
+        $this->assertSame('Page', $path->get_next()->get_type());
+        $this->assertLessThanOrEqual(2, $DB->perf_get_reads() - $before);
+    }
 }

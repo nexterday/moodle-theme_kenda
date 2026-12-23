@@ -20,6 +20,7 @@ use context_course;
 use core\output\renderable;
 use core\output\renderer_base;
 use core\output\templatable;
+use core_courseformat\base as course_format;
 use moodle_page;
 use moodle_url;
 use stdClass;
@@ -114,7 +115,8 @@ class home implements renderable, templatable {
     public static function find_path(array $courses): ?course_path {
         $first = null;
         foreach (array_slice($courses, 0, self::MAX_TRIES) as $course) {
-            $path = new course_path(get_course($course->id));
+            // The format reads the whole record anyway, to tell which sections exist. Asking it saves reading that twice.
+            $path = new course_path(course_format::instance($course)->get_course());
             if ($path->get_next()) {
                 return $path;
             }
@@ -205,7 +207,7 @@ class home implements renderable, templatable {
                 'course' => $name,
                 'place' => (new path_view($this->path))->get_place(),
                 'title' => $next->cm->get_formatted_name(),
-                'text' => $next->cm->get_module_type_name(),
+                'text' => $next->get_type(),
                 'button' => get_string('continue'),
                 'url' => $next->cm->url->out(false),
             ];

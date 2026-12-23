@@ -103,6 +103,7 @@ On 23 December 2026, with automatic tests and by looking at pictures of the main
 | Device | Windows of the size of a computer and of a phone | Real phones and tablets, the Moodle app |
 | Accessibility | The automatic checks of Moodle, on some pages | People with screen readers or other aids |
 | Exams | The full-screen window of Moodle | The program Safe Exam Browser |
+| AI tools of Moodle | The drawer for pages opens and closes, also on phones and in the focus view | Real answers of an AI service |
 | Other plugins | Eleven: two question types, a rule and a report for quizzes, an activity, a course format, a block, three local plugins and an admin tool | All others. Try yours on a copy of your site first |
 
 ## Installation

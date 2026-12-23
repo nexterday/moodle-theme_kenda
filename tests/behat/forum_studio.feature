@@ -37,7 +37,7 @@ Feature: Read and answer in a discussion
   Scenario Outline: Teachers are marked for everybody
     When I am on the "ideas" "Activity" page logged in as "<user>"
     And I follow "Cells"
-    Then I should see "Teacher" in the "//article[.//h3[contains(., 'Answer')]][not(.//article[.//h3[contains(., 'Answer')]])]//header[contains(., 'Tam Tutor')]" "xpath_element"
+    Then ".kenda-forum-teacher" "css_element" should exist in the "//article[.//h3[contains(., 'Answer')]][not(.//article[.//h3[contains(., 'Answer')]])]//header[contains(., 'Tam Tutor')]" "xpath_element"
     And ".kenda-forum-teacher" "css_element" should not exist in the "//header[contains(., 'Sky Student')]" "xpath_element"
 
     Examples:

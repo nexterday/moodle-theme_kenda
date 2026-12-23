@@ -18,6 +18,7 @@ namespace theme_kenda\output;
 
 use context_module;
 use stdClass;
+use theme_kenda\local\shell_builder;
 use theme_kenda\local\studios;
 
 /**
@@ -43,7 +44,8 @@ class mod_forum_renderer extends \mod_forum_renderer {
         if (in_array($templatename, self::DISCUSSIONS, true) && $this->page->context instanceof context_module) {
             // Only the preparation can fail here. The forum renders its posts once, with or without the marks.
             $this->enhance(studios::FORUM, function () use ($context): string {
-                $this->mark_teachers(((array) $context)['posts'] ?? [], $this->get_teachers($this->page->context));
+                $teachers = $this->get_teachers($this->page->context);
+                $this->mark_teachers(((array) $context)['posts'] ?? [], $teachers, $teachers ? $this->get_mark() : '');
                 $this->page->requires->js_call_amd('theme_kenda/forum', 'init');
                 return '';
             }, fn() => '');
@@ -62,17 +64,29 @@ class mod_forum_renderer extends \mod_forum_renderer {
     }
 
     /**
+     * Returns the mark, with the word that the navigation of this page uses.
+     *
+     * @return string HTML.
+     */
+    private function get_mark(): string {
+        return parent::render_from_template('theme_kenda/forum_teacher', [
+            'teacher' => (new shell_builder())->build($this->page)->terms['teacher'],
+        ]);
+    }
+
+    /**
      * Adds a mark behind the names of teachers.
      *
      * @param stdClass[] $posts Posts, with the replies in them.
      * @param array $teachers Anything by the id of the person.
+     * @param string $mark The mark as HTML.
      */
-    private function mark_teachers(array $posts, array $teachers): void {
+    private function mark_teachers(array $posts, array $teachers, string $mark): void {
         foreach ($posts as $post) {
             if (!empty($post->html['authorsubheading']) && isset($teachers[$post->author->id ?? 0])) {
-                $post->html['authorsubheading'] .= ' ' . parent::render_from_template('theme_kenda/forum_teacher', []);
+                $post->html['authorsubheading'] .= ' ' . $mark;
             }
-            $this->mark_teachers($post->replies ?? [], $teachers);
+            $this->mark_teachers($post->replies ?? [], $teachers, $mark);
         }
     }
 }

@@ -73,6 +73,17 @@ final class path_step {
     }
 
     /**
+     * Returns what kind of activity it is, such as "Assignment".
+     *
+     * The method of cm_info reads the list of all activity types from the database first.
+     *
+     * @return string
+     */
+    public function get_type(): string {
+        return get_string('modulename', $this->cm->modname);
+    }
+
+    /**
      * Tells whether the person can do this step now.
      *
      * @return bool

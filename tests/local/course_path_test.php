@@ -263,4 +263,43 @@ final class course_path_test extends \advanced_testcase {
         $this->assertSame([[], 3], [$unit['ticks'], $unit['percent']]);
         $this->assertSame('Step 1 of 30', $view->get_place());
     }
+
+    /**
+     * Steps say when they are due. Those that are locked or done do not, and neither do courses that hide dates.
+     */
+    public function test_dates(): void {
+        global $PAGE;
+
+        $course = $this->create_course(['showactivitydates' => 1]);
+        $due = time() + 3 * DAYSECS;
+        $locked = json_encode(\core_availability\tree::get_root_json([
+            \availability_date\condition::get_json(\availability_date\condition::DIRECTION_FROM, $due),
+        ]));
+        $create = fn(string $name, array $more = []) => (int) $this->getDataGenerator()->create_module('assign', $more + [
+            'course' => $course->id,
+            'name' => $name,
+            'section' => 1,
+            'duedate' => $due,
+            'completion' => COMPLETION_TRACKING_MANUAL,
+        ])->cmid;
+        $cmids = [$create('Done'), $create('Next'), $create('Locked', ['availability' => $locked])];
+        $this->complete($course, $cmids[0]);
+
+        $export = fn(\stdClass $course) => array_column(
+            (new path_view(new course_path($course)))->export_steps($PAGE->get_renderer('core')),
+            null,
+            'name',
+        );
+        $steps = $export($course);
+        $this->assertSame([path_step::DONE, path_step::NOW, path_step::LOCKED], array_column($steps, 'state'));
+        $this->assertStringContainsString(
+            userdate($due, get_string('strftimedayshort', 'langconfig')),
+            $steps['Next']['date'],
+        );
+        $this->assertSame(['', ''], [$steps['Done']['date'], $steps['Locked']['date']]);
+        $this->assertSame('Assignment', $steps['Next']['type']);
+
+        $course->showactivitydates = 0;
+        $this->assertSame('', $export($course)['Next']['date']);
+    }
 }

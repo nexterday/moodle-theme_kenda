@@ -144,7 +144,7 @@ class path_view {
         $isopen = $step->state === path_step::OPEN;
         return [
             'name' => $step->cm->get_formatted_name(),
-            'type' => $step->cm->get_module_type_name(),
+            'type' => $step->get_type(),
             'date' => $this->get_date($step),
             'url' => $step->state === path_step::LOCKED ? '' : $step->cm->url->out(false),
             'state' => $step->state,

@@ -78,7 +78,7 @@ class course_list {
      * @return stdClass[]
      */
     public function get_studied(bool $all = false): array {
-        $courses = enrol_get_my_courses([], 'ul.timeaccess DESC');
+        $courses = enrol_get_my_courses(['format'], 'ul.timeaccess DESC');
         if (!$all) {
             $courses = array_filter($courses, fn(stdClass $course) => !$this->teaches($course));
         }

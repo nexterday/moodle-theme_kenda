@@ -170,7 +170,7 @@ class course_start implements renderable, templatable {
                 default => get_string('homealldone', 'theme_kenda'),
             },
             'text' => match (true) {
-                (bool) $next => $next->cm->get_module_type_name(),
+                (bool) $next => $next->get_type(),
                 (bool) $locked => get_string('homewaiting_desc', 'theme_kenda', $locked->cm->get_formatted_name()),
                 default => '',
             },

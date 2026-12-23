@@ -303,4 +303,33 @@ class behat_theme_kenda extends behat_base {
             return true;
         });
     }
+
+    /**
+     * Checks that nothing covers an element that lies over the page, and that all of it is in the window.
+     *
+     * @Then :selector should be the top element in its corners
+     * @param string $selector CSS selector of the element.
+     */
+    public function should_be_the_top_element(string $selector): void {
+        $name = json_encode($selector);
+        $this->spin(function () use ($name, $selector): bool {
+            $problem = $this->evaluate_script(<<<JS
+                return (() => {
+                    const element = document.querySelector({$name});
+                    const box = element.getBoundingClientRect();
+                    if (box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) {
+                        return 'is not completely in the window: ' + JSON.stringify(box);
+                    }
+                    const points = [[box.left + 12, box.top + 12], [box.right - 12, box.top + 12],
+                        [box.left + 12, box.bottom - 12], [box.right - 12, box.bottom - 12]];
+                    const covers = points.map(([x, y]) => document.elementFromPoint(x, y)).filter((top) => !element.contains(top));
+                    return covers.map((top) => 'is covered by ' + (top?.outerHTML ?? 'nothing').slice(0, 200)).join(', ');
+                })();
+                JS);
+            if ($problem) {
+                throw new ExpectationException("{$selector} {$problem}", $this->getSession());
+            }
+            return true;
+        });
+    }
 }

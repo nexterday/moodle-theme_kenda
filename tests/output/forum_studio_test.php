@@ -16,12 +16,13 @@
 
 namespace theme_kenda\output;
 
-use context_module;
 use context_system;
 use core\context;
 use moodle_page;
 use PHPUnit\Framework\Attributes\CoversClass;
 use stdClass;
+use theme_kenda\hook\build_shell;
+use theme_kenda\local\shell_config;
 
 /**
  * Tests for what the theme adds to discussions.
@@ -79,9 +80,16 @@ final class forum_studio_test extends \advanced_testcase {
      * @return string
      */
     private function render(array $posts, string $template = 'forum_discussion_nested_posts', ?context $context = null): string {
+        global $PAGE;
+
         $page = new moodle_page();
         $page->set_url('/mod/forum/discuss.php');
-        $page->set_context($context ?? context_module::instance($this->forum->cmid));
+        if ($context) {
+            $page->set_context($context);
+        } else {
+            $page->set_cm(get_fast_modinfo($this->course)->get_cm($this->forum->cmid));
+        }
+        $PAGE = $page;
         $renderer = $page->get_renderer('mod_forum', null, RENDERER_TARGET_GENERAL);
         $this->assertInstanceOf(mod_forum_renderer::class, $renderer);
         return $renderer->render_from_template("mod_forum/{$template}", ['posts' => $posts]);
@@ -107,6 +115,20 @@ final class forum_studio_test extends \advanced_testcase {
         foreach ([$tutor, $mentor] as $teacher) {
             $this->assertMatchesRegularExpression("/by {$teacher->username} <span class=\"kenda-forum-teacher\"/", $html);
         }
+    }
+
+    /**
+     * The mark has the word that the navigation of the page uses.
+     */
+    public function test_word_for_teachers(): void {
+        $this->setAdminUser();
+        $this->redirectHook(build_shell::class, fn(build_shell $hook) => $hook->set_config(
+            new shell_config(items: $hook->get_config()->items, terms: ['teacher' => 'Coach &amp; guide']),
+        ));
+        $teacher = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+
+        $html = $this->render([$this->create_post($teacher)]);
+        $this->assertStringContainsString('<span class="kenda-forum-teacher">Coach &amp; guide</span>', $html);
     }
 
     /**

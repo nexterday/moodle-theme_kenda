@@ -19,7 +19,12 @@
 
     The mark behind the name of a teacher in a discussion.
 
+    Context variables required for this template:
+    * teacher - The word for a teacher as HTML.
+
     Example context (json):
-    {}
+    {
+        "teacher": "Teacher"
+    }
 }}
-<span class="kenda-forum-teacher">{{#str}}teacher, theme_kenda{{/str}}</span>
+<span class="kenda-forum-teacher">{{{teacher}}}</span>
