@@ -1,0 +1,40 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template theme_kenda/simple_bar
+
+    The few places of Simple view on small screens. They are at the start of the page and scroll with it.
+
+    Context variables required for this template:
+    * items - The entries, see theme_kenda/shell_item.
+
+    Example context (json):
+    {
+        "items": [{"label": "Home", "url": "https://example.com/my/", "icon": "", "current": "page", "attributes": []}]
+    }
+}}
+<nav class="kenda-simple-bar d-lg-none d-print-none" aria-label="{{#str}}mainnavigation, theme_kenda{{/str}}">
+    <ul class="kenda-list">
+        {{#items}}<li>{{> theme_kenda/shell_item }}</li>{{/items}}
+        <li>
+            <button type="button" class="kenda-item" data-kenda-panel="more">
+                <span class="kenda-item-icon" aria-hidden="true">{{#pix}}i/moremenu, core{{/pix}}</span>
+                <span class="kenda-item-label">{{#str}}more, theme_kenda{{/str}}</span>
+            </button>
+        </li>
+    </ul>
+</nav>

@@ -22,23 +22,22 @@
     Context variables required for this template:
     * spaceurl - Address that switches the space.
     * sesskey - Session key.
-    * spaces - The spaces: name, label, icon, key (number of the keyboard shortcut), current.
+    * spaces - The spaces: name, label, icon, current.
 
     Example context (json):
     {
         "spaceurl": "https://example.com/theme/kenda/space.php",
         "sesskey": "abc",
         "spaces": [
-            {"name": "learning", "label": "Learning", "icon": "", "key": 1, "current": true},
-            {"name": "teaching", "label": "Teaching", "icon": "", "key": 2, "current": false}
+            {"name": "learning", "label": "Learning", "icon": "", "current": true},
+            {"name": "teaching", "label": "Teaching", "icon": "", "current": false}
         ]
     }
 }}
 <form class="kenda-spaces" method="post" action="{{spaceurl}}">
     <input type="hidden" name="sesskey" value="{{sesskey}}">
     {{#spaces}}
-        <button type="submit" class="kenda-item kenda-space" name="space" value="{{name}}" data-kenda-key="{{key}}"{{!
-            }} aria-keyshortcuts="Alt+{{key}}" title="{{#str}}spacehint, theme_kenda, {{key}}{{/str}}"{{!
+        <button type="submit" class="kenda-item kenda-space" name="space" value="{{name}}"{{!
             }}{{#current}} aria-current="true"{{/current}}>
             <span class="kenda-item-icon" aria-hidden="true">{{{icon}}}</span>
             <span class="kenda-item-label">{{label}}</span>

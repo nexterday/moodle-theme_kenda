@@ -37,7 +37,7 @@ class studios {
     /** @var string Pages, books, files and links. */
     public const READER = 'reader';
 
-    /** @var string Building a course: adding from the keyboard, changes that show at once, undo. */
+    /** @var string Building a course: adding by name, changes that show at once, undo. */
     public const COURSE = 'course';
 
     /** @var string Settings of activities and courses: the rest of a long form behind a button. */

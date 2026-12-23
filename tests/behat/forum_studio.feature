@@ -2,7 +2,7 @@
 Feature: Read and answer in a discussion
   In order to follow a discussion
   As a person in a course
-  I need to know who teaches, to fold replies and to read while I write
+  I need to know who teaches, and to fold replies
 
   Background:
     Given the following "users" exist:
@@ -57,20 +57,15 @@ Feature: Read and answer in a discussion
     And I should see "So do I."
 
   @javascript
-  Scenario Outline: I read the discussion while I write a quick reply
+  Scenario Outline: I write a quick reply below the post
     Given I change window size to "<size>"
     And I am on the "ideas" "Activity" page logged in as "student2"
     And I follow "Cells"
     When I click on "Reply" "link" in the "//div[@data-content='forum-post'][.//h3[contains(., 'Answer')]]" "xpath_element"
-    Then I should see "Your reply to" in the ".kenda-forum-dock" "css_element"
     And I set the field "Write your reply..." to "Units of what?"
-    And I click on "Reply" "link" in the "//div[@data-content='forum-post'][.//h3[contains(., 'Me too')]]" "xpath_element"
-    And ".kenda-forum-dock .kenda-forum-dock" "css_element" should not exist
-    And I should see "Me too" in the ".kenda-forum-dock" "css_element"
-    And I click on "Cancel" "button" in the ".kenda-forum-dock" "css_element"
-    And "body.kenda-forum-replying" "css_element" should not exist
+    And Kenda should have nothing at the bottom of the window
     And I click on "Post to forum" "button" in the "//div[@data-content='forum-post'][.//h3[contains(., 'Answer')]]" "xpath_element"
-    And I should see "Units of what?"
+    Then I should see "Units of what?"
 
     Examples:
       | size   |
@@ -82,5 +77,4 @@ Feature: Read and answer in a discussion
     Given I am on the "ideas" "Activity" page logged in as "student2"
     And I follow "Cells"
     When I click on "Reply" "link" in the "//div[@data-content='forum-post'][.//h3[contains(., 'Answer')]]" "xpath_element"
-    And I should see "Your reply to" in the ".kenda-forum-dock" "css_element"
     Then the page should meet accessibility standards

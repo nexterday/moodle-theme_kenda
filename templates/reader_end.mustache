@@ -23,7 +23,6 @@
     * place, number, count - Which chapter this is, in words and as numbers.
     * previous, next - title as HTML and url of the chapters around this one. Can be missing.
     * courseurl - Address of the course.
-    * keys - Data for theme_kenda/keys.
 
     Example context (json):
     {
@@ -32,8 +31,7 @@
         "count": 3,
         "previous": {"title": "1. Cells", "url": "https://example.com/1"},
         "next": {"title": "2. Tissue", "url": "https://example.com/3"},
-        "courseurl": "https://example.com/course/view.php?id=2",
-        "keys": {"page": "book", "turnpages": true, "on": false, "keys": [{"key": "→", "what": "Next chapter"}]}
+        "courseurl": "https://example.com/course/view.php?id=2"
     }
 }}
 <nav class="kenda-chapter-end d-print-none" aria-label="{{#str}}chapters, theme_kenda{{/str}}">
@@ -41,7 +39,7 @@
     <progress class="kenda-chapter-progress" max="{{count}}" value="{{number}}" aria-labelledby="kenda-chapter-place"></progress>
     <div class="kenda-chapter-links">
         {{#next}}
-            <a class="btn btn-primary kenda-chapter-link" href="{{url}}" data-action="kenda-chapter-next">
+            <a class="btn btn-primary kenda-chapter-link" href="{{url}}">
                 <span>{{#str}}chapternext, theme_kenda{{/str}} <strong>{{{title}}}</strong></span>
             </a>
         {{/next}}
@@ -49,12 +47,9 @@
             <a class="btn btn-primary kenda-chapter-link" href="{{courseurl}}">{{#str}}chaptertocourse, theme_kenda{{/str}}</a>
         {{/next}}
         {{#previous}}
-            <a class="btn btn-secondary kenda-chapter-link" href="{{url}}" data-action="kenda-chapter-previous">
+            <a class="btn btn-secondary kenda-chapter-link" href="{{url}}">
                 <span>{{#str}}chapterprevious, theme_kenda{{/str}} <strong>{{{title}}}</strong></span>
             </a>
         {{/previous}}
     </div>
 </nav>
-{{#keys}}
-    {{> theme_kenda/keys }}
-{{/keys}}

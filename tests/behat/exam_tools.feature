@@ -2,7 +2,7 @@
 Feature: Work on an exam in comfort
   In order to show what I know
   As a student
-  I need quiet surroundings, text that I can read and room for tools
+  I need quiet surroundings, text that I can read and nothing in my way
 
   Background:
     Given the following "users" exist:
@@ -62,23 +62,14 @@ Feature: Work on an exam in comfort
     And I should see "Summary of attempt"
     And "html[data-kenda-text='125']" "css_element" should exist
 
-  Scenario: A tool fills the window without losing anything
+  Scenario: Nothing covers the questions or the buttons of the exam
     Given I am on the "Final exam" "quiz activity" page logged in as "teacher1"
     And I press "Preview quiz"
-    And I press "Start attempt"
+    When I press "Start attempt"
+    Then Kenda should have nothing at the bottom of the window
     And I set the field "Answer" in the ".que.shortanswer" "css_element" to "frog"
-    And I mark the content of the ".que.shortanswer iframe" frame
-    When I click on "Larger work area" "button" in the ".que.shortanswer" "css_element"
-    Then ".que.shortanswer.kenda-exam-expanded" "css_element" should be visible
-    And the content of the page should have its own coordinates
-    And I should see "Terry Teacher" in the ".kenda-exam-bar" "css_element"
-    And "Finish attempt ..." "button" should be visible
-    And I click on "Back to normal size" "button" in the ".que.shortanswer" "css_element"
-    And ".kenda-exam-expanded" "css_element" should not exist
-    And the ".que.shortanswer iframe" frame should not have been loaded again
-    And the field "Answer" in the ".que.shortanswer" "css_element" matches value "frog"
-    And "Larger work area" "button" should not exist in the ".que.ddimageortext" "css_element"
-    And "Larger work area" "button" should not exist in the ".que.truefalse" "css_element"
+    And I press "Finish attempt ..."
+    And I should see "Summary of attempt"
 
   Scenario: The button for the questions counts the flags
     Given I am on the "Final exam" "quiz activity" page logged in as "teacher1"

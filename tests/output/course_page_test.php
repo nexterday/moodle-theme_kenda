@@ -37,7 +37,6 @@ use theme_kenda\local\shell_config;
  */
 #[CoversClass(course_start::class)]
 #[CoversClass(course_tools::class)]
-#[CoversClass(keys::class)]
 #[CoversClass(core_renderer::class)]
 final class course_page_test extends \advanced_testcase {
     /** @var stdClass The course. */
@@ -267,7 +266,6 @@ final class course_page_test extends \advanced_testcase {
         $page = $this->create_page(true);
         $data = course_tools::create($page, shell::create($page))->export_for_template($this->get_output($page));
         $this->assertFalse($data['quickadd']);
-        $this->assertNotContains('/', array_column($data['keys']['keys'], 'key'));
     }
 
     /**

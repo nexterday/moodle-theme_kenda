@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.11.0
+
+- The custom menu of the site is in the bar at the top again, with its lists. On small screens and in Simple view, its links are in
+  the panel **More**. Entries of plugins stay in **More**, and nothing is listed twice.
+- On small screens, the menu button at the top opens everything, and the bar at the bottom is gone. Simple view has its places at the
+  start of the page.
+- Nothing of Kenda floats or sticks at the bottom of the window any more. The buttons of quizzes and exams and the quick reply of
+  forums are where Moodle has them. After a change on a course page, a notification of Moodle offers to undo it.
+- Removed: all keyboard shortcuts, **Listen**, the notes beside the text, and the larger work area in exams. People who took notes
+  see a message that lets them save the notes as a file and delete them.
+- The focus view only opens with its button.
+- `shell_config` has the option `menu` for links in the bar at the top, and `shell_item` has `children` and `newtab`. The option
+  `stagemodes` and `exam_config::$expandcanvas` are gone.
+
 ## 0.10.0
 
 - Three layouts for the start of a course page: **Units**, **Playlist** and **Board**. The setting **Layout of the course page** is for

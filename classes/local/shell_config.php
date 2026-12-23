@@ -62,8 +62,8 @@ final class shell_config {
     /** @var shell_item[] Buttons that act on the page. */
     public readonly array $tools;
 
-    /** @var string[] How activities open in the focus view: values of stage_modes by module name. */
-    public readonly array $stagemodes;
+    /** @var shell_item[] Links for the menu at the top, after the custom menu of the site. */
+    public readonly array $menu;
 
     /** @var bool Whether people who learn get Simple view. */
     public readonly bool $simple;
@@ -84,7 +84,7 @@ final class shell_config {
      * @param string[] $terms Words for "course" and "courses" as HTML.
      * @param shell_item[] $pins Pages that the person pinned.
      * @param shell_item[] $tools Buttons that act on the page.
-     * @param string[] $stagemodes How activities open in the focus view: values of stage_modes by module name.
+     * @param shell_item[] $menu Links for the menu at the top. Those with children open a list.
      * @param bool $simple Whether people who learn get Simple view.
      * @param bool $simplepreview Whether Simple view is used anywhere, so that people who teach or manage can look at it.
      * @param string $courselayout How the pages of courses start, one of the constants of course_layout.
@@ -97,7 +97,7 @@ final class shell_config {
         array $terms = [],
         array $pins = [],
         array $tools = [],
-        array $stagemodes = stage_modes::DEFAULTS,
+        array $menu = [],
         bool $simple = false,
         bool $simplepreview = false,
         string $courselayout = course_layout::PLAIN,
@@ -109,7 +109,7 @@ final class shell_config {
         $this->terms = $terms + ['course' => get_string('course'), 'courses' => get_string('mycourses')];
         $this->pins = $pins;
         $this->tools = $tools;
-        $this->stagemodes = $stagemodes;
+        $this->menu = $menu;
         $this->simple = $simple;
         $this->simplepreview = $simplepreview;
         $this->courselayout = $courselayout;
@@ -129,7 +129,7 @@ final class shell_config {
             $this->terms,
             $this->pins,
             $this->tools,
-            $this->stagemodes,
+            $this->menu,
             $this->simple,
             $this->simplepreview,
             $this->courselayout,

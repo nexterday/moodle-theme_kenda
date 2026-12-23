@@ -32,7 +32,8 @@ use theme_kenda\local\text_size;
 /**
  * The navigation around a page.
  *
- * Whatever Moodle or a plugin has in the main menu and is not in the space that is shown goes to the list "More".
+ * Whatever Moodle or a plugin has in the main menu and is not in the space that is shown goes to the list "More". The custom
+ * menu of the site is in the bar at the top, and in a small window in that list as well.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -40,8 +41,8 @@ use theme_kenda\local\text_size;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class shell implements renderable, templatable {
-    /** @var int Number of entries in the bar at the bottom of small screens, next to "More". */
-    private const BAR_ITEMS = 4;
+    /** @var int Number of entries of the main menu that visitors see next to "More". */
+    private const VISITOR_ITEMS = 4;
 
     /** @var int Number of entries in the bar at the top, next to "More". */
     private const TOP_ITEMS = 4;
@@ -67,6 +68,9 @@ class shell implements renderable, templatable {
     /** @var shell_item[] Everything else. */
     private readonly array $more;
 
+    /** @var shell_item[] The entries of the bar at the top as a simple list. */
+    private readonly array $menu;
+
     /** @var moodle_url|null The page that a plugin put in the place of the dashboard. */
     private readonly ?moodle_url $dashboard;
 
@@ -90,20 +94,24 @@ class shell implements renderable, templatable {
         // Simple view is about learning, also in the preview of somebody who teaches.
         $this->space = $this->simple ? 'learning' : ($this->spaces ? $spaces->get_current($this->spaces) : '');
 
-        $menu = (new primary_menu($page))->get_items($page->get_renderer('core'));
-        $this->dashboard = $this->find_replaced_dashboard($menu);
+        $primary = new primary_menu($page);
+        $main = $primary->get_items();
+        $header = $primary->get_header_items($page->get_renderer('core'), $this->config->menu);
+        $this->dashboard = $this->find_replaced_dashboard($main);
         $items = $this->get_space_items($this->space);
         if (!$items) {
             // Visitors, and spaces without entries of their own.
-            $items = array_slice($menu, 0, self::BAR_ITEMS);
+            $items = array_slice($main, 0, self::VISITOR_ITEMS);
         }
-        $more = array_values(array_filter($menu, fn(shell_item $item) => !$this->contains($items, $item)));
+        $header = array_values(array_filter($header, fn(shell_item $item) => !$this->contains($items, $item)));
+        $more = array_values(array_filter($main, fn(shell_item $item) => !$this->contains([...$items, ...$header], $item)));
         // The few places of Simple view come first, and nothing gets lost.
         $this->items = $this->simple ? $this->get_simple_items() : $items;
         $this->more = $this->simple ? array_values(array_filter(
-            [...$items, ...$this->get_course_items(), ...$more],
+            [...$items, ...$this->get_course_items(), ...$header, ...$more],
             fn(shell_item $item) => !$this->contains($this->items, $item),
         )) : $more;
+        $this->menu = $this->simple ? [] : $header;
     }
 
     /**
@@ -114,7 +122,8 @@ class shell implements renderable, templatable {
      */
     public static function create(moodle_page $page): ?self {
         $shell = new self($page, (new shell_builder())->build($page));
-        return count($shell->items) + count($shell->more) > 1 ? $shell : null;
+        $count = count($shell->items) + count($shell->more);
+        return $count && $count + count($shell->menu) > 1 ? $shell : null;
     }
 
     /**
@@ -157,7 +166,20 @@ class shell implements renderable, templatable {
      */
     public function get_body_classes(): array {
         $classes = ['kenda-shell', $this->config->variant === shell_config::TOP ? 'kenda-shell-top' : 'kenda-shell-rail'];
+        if ($this->menu) {
+            $classes[] = 'kenda-has-menu';
+        }
         return $this->simple ? [...$classes, 'kenda-simple'] : $classes;
+    }
+
+    /**
+     * Returns the data for the menu in the bar at the top.
+     *
+     * @param renderer_base $output The renderer.
+     * @return array Empty if there is none.
+     */
+    public function export_menu(renderer_base $output): array {
+        return $this->menu ? (new primary_menu($this->page))->export_header($output, $this->config->menu) : [];
     }
 
     /**
@@ -179,10 +201,7 @@ class shell implements renderable, templatable {
         $current = $this->find_current();
         $items = [];
         foreach ($this->items as $index => $item) {
-            $items[] = $item->export($output, $current[$item->id] ?? '') + [
-                'inbar' => $index < self::BAR_ITEMS,
-                'intop' => $index < self::TOP_ITEMS,
-            ];
+            $items[] = $item->export($output, $current[$item->id] ?? '') + ['intop' => $index < self::TOP_ITEMS];
         }
         $export = fn(shell_item $item) => $item->export($output, $current[$item->id] ?? '');
         $istop = $this->config->variant === shell_config::TOP;
@@ -190,11 +209,13 @@ class shell implements renderable, templatable {
         return [
             'rail' => !$istop,
             'items' => $items,
-            'hidden' => array_values(array_filter($items, fn(array $item) => !$item['inbar'])),
             'pins' => array_map($export, $this->config->pins),
             'haspins' => (bool) $this->config->pins,
             'tools' => array_map($export, $this->config->tools),
             'hastools' => (bool) $this->config->tools,
+            'menu' => array_map($export, $this->menu),
+            'hasmenu' => (bool) $this->menu,
+            'newtabs' => $this->get_new_tabs(),
             'more' => array_map($export, $this->more),
             'hasmore' => (bool) $this->more,
             'spaces' => $this->export_spaces($output),
@@ -222,6 +243,18 @@ class shell implements renderable, templatable {
     }
 
     /**
+     * Returns the addresses in the bar at the top that open in a new tab. The list "More" cannot tell, because it leaves out
+     * what the navigation has already.
+     *
+     * @return string[]
+     */
+    private function get_new_tabs(): array {
+        $links = array_merge(...array_map(fn(shell_item $item) => [$item, ...$item->children], $this->config->menu));
+        $links = array_filter($links, fn(shell_item $item) => $item->newtab && $item->url);
+        return $this->menu ? array_values(array_map(fn(shell_item $item) => $item->url->out(false), $links)) : [];
+    }
+
+    /**
      * Returns the few places of Simple view.
      *
      * @return shell_item[]
@@ -235,11 +268,6 @@ class shell implements renderable, templatable {
             new shell_item('home', get_string('home'), $this->get_start_url('learning'), 'i/home'),
             new shell_item('text', get_string('textsize', 'theme_kenda'), null, 'e/styleparagraph', false, [
                 'data-kenda-panel' => 'text',
-            ]),
-            new shell_item('listen', get_string('readaloud', 'theme_kenda'), null, 'i/messagecontentaudio', false, [
-                'data-action' => 'kenda-listen',
-                'aria-pressed' => 'false',
-                'hidden' => 'hidden',
             ]),
             new shell_item('help', get_string('gethelp', 'theme_kenda'), null, 'e/help', false, [
                 'data-kenda-panel' => 'help',
@@ -323,7 +351,6 @@ class shell implements renderable, templatable {
             'name' => $space,
             'label' => get_string("space_{$space}", 'theme_kenda'),
             'icon' => $output->pix_icon(spaces::ICONS[$space], ''),
-            'key' => array_search($space, spaces::ALL, true) + 1,
             'current' => $space === $this->space,
         ], $this->spaces);
     }
@@ -334,7 +361,7 @@ class shell implements renderable, templatable {
      * @return string[] The value for aria-current by the name of the entry, at most one.
      */
     private function find_current(): array {
-        $all = [...$this->items, ...$this->config->tools, ...$this->config->pins, ...$this->more];
+        $all = [...$this->items, ...$this->config->tools, ...$this->config->pins, ...$this->menu, ...$this->more];
         if ($this->page->has_set_url()) {
             foreach ($all as $item) {
                 if ($item->leads_to($this->page->url)) {

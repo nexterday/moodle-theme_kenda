@@ -30,7 +30,6 @@ import Pending from 'core/pending';
 import {getStrings} from 'core/str';
 import Templates from 'core/templates';
 import {getOptions, handleFieldKey, updateOptions} from 'theme_kenda/listbox';
-import {isTaken} from 'theme_kenda/shell';
 
 const SELECTORS = {
     panel: '#kenda-panel-palette',
@@ -38,11 +37,9 @@ const SELECTORS = {
     here: '[data-region="kenda-palette-here"]',
     found: '[data-region="kenda-palette-found"]',
     status: '[data-region="kenda-palette-status"]',
-    key: '[data-region="kenda-palette-key"]',
-    opener: '[data-kenda-panel="palette"]',
     option: '.kenda-palette-option',
-    // The bar at the bottom and the panel "More" have everything between them, on every size of the window.
-    navigation: '.kenda-bar .kenda-item:not([data-kenda-panel="more"]), #kenda-panel-more .kenda-item:not([aria-current="true"])',
+    // The panel "More" has everything, although some of it only shows in a small window.
+    navigation: '#kenda-panel-more .kenda-item:not(.kenda-space[aria-current])',
     tabs: '.secondary-navigation a[href]',
     editing: '.editmode-switch-form input[name="setmode"]',
     account: '[data-region="usermenu"] a.dropdown-item[href]',
@@ -228,36 +225,6 @@ const handleClick = (event) => {
 };
 
 /**
- * Tells whether the keys are Ctrl and K, or Cmd and K. On keyboards without Latin letters, the place of the key counts.
- *
- * @param {KeyboardEvent} event The event.
- * @returns {Boolean}
- */
-const isShortcut = (event) => {
-    const key = (event.key ?? '').toLowerCase();
-    const isK = key === 'k' || (event.code === 'KeyK' && !/^[a-z]$/.test(key));
-    return isK && event.ctrlKey !== event.metaKey && !event.altKey && !event.shiftKey;
-};
-
-/**
- * Opens or closes the search with the keyboard.
- *
- * @param {KeyboardEvent} event The event.
- */
-const handleShortcut = (event) => {
-    if (!isShortcut(event)) {
-        return;
-    }
-    if (panel.open) {
-        event.preventDefault();
-        panel.close();
-    } else if (!isTaken(event)) {
-        event.preventDefault();
-        document.querySelector(SELECTORS.opener)?.click();
-    }
-};
-
-/**
  * Starts the module.
  *
  * @param {Number} contextId The context of the site.
@@ -280,10 +247,4 @@ export const init = (contextId) => {
     panel.addEventListener('click', handleClick);
     field.addEventListener('input', search);
     field.addEventListener('keydown', (event) => handleFieldKey(panel, field, event));
-    document.addEventListener('keydown', handleShortcut);
-
-    document.querySelectorAll(SELECTORS.key).forEach((key) => {
-        key.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '\u2318 K' : 'Ctrl K';
-        key.hidden = false;
-    });
 };

@@ -76,7 +76,6 @@ class exam_page implements renderable, templatable {
             'sidepreblocks' => $blocks,
             'hasblocks' => str_contains($blocks, 'data-block='),
             'calmtimer' => $config->calmtimer,
-            'expandcanvas' => $config->expandcanvas,
             'textsizes' => json_encode(text_size::SIZES),
             'languagemenu' => $output->secure_layout_language_menu(),
             'logininfo' => $output->secure_layout_login_info(),

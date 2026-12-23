@@ -75,7 +75,7 @@ Feature: Use the site with the Kenda theme
 
   Scenario: An administrator finds the settings of the theme
     Given I log in as "admin"
-    When I navigate to "Appearance > Themes" in site administration
+    When I visit "/admin/themeselector.php"
     And I click on "Edit theme settings 'Kenda'" "link" in the "#theme-card-kenda" "css_element"
     Then I should see "Brand colour"
     And I should see "Rounded corners"

@@ -149,21 +149,18 @@ final class exam_page_test extends \advanced_testcase {
         $this->redirectHook(build_exam::class, fn() => null);
         $data = $this->export($user);
         $this->assertTrue($data['calmtimer']);
-        $this->assertTrue($data['expandcanvas']);
 
-        $this->redirectHook(build_exam::class, fn(build_exam $hook) => $hook->set_config(new exam_config(false, false)));
+        $this->redirectHook(build_exam::class, fn(build_exam $hook) => $hook->set_config(new exam_config(false)));
         $data = $this->export($user);
         $this->assertFalse($data['calmtimer']);
-        $this->assertFalse($data['expandcanvas']);
 
         $this->redirectHook(build_exam::class, function (build_exam $hook): void {
-            $hook->set_config(new exam_config(false, false));
+            $hook->set_config(new exam_config(false));
             throw new \coding_exception('Broken plugin');
         });
         $data = $this->export($user);
         $this->assertDebuggingCalled();
         $this->assertTrue($data['calmtimer']);
-        $this->assertTrue($data['expandcanvas']);
     }
 
     /**

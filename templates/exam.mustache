@@ -32,7 +32,6 @@
     * logininfo - HTML of the login information, empty unless the site shows it here
     * hasblocks - Whether there are blocks, usually the quiz navigation
     * calmtimer - Whether the remaining time is shown in quiet colours
-    * expandcanvas - Whether questions with a tool can fill the window
     * textsizes - The sizes of the text in percent as JSON
     * sidepreblocks - HTML of the blocks
     * headercontent - Data for the activity header
@@ -55,7 +54,6 @@
         "languagemenu": "",
         "logininfo": "",
         "calmtimer": true,
-        "expandcanvas": true,
         "textsizes": "[100, 110, 125, 150]",
         "hasblocks": true,
         "sidepreblocks": "<section data-block=\"quiz_navblock\"><h2>Quiz navigation</h2></section>"
@@ -104,15 +102,6 @@
         </div>
         <div class="visually-hidden" role="status" data-region="kenda-exam-status"></div>
     </div>
-    {{#expandcanvas}}
-        <template id="kenda-exam-expand">
-            <button type="button" class="btn btn-secondary btn-sm kenda-exam-expand" data-action="kenda-exam-expand">
-                {{#pix}} e/fullscreen, core {{/pix}}
-                <span data-region="label" data-collapse="{{#str}} examcollapse, theme_kenda {{/str}}">{{!
-                    }}{{#str}} examexpand, theme_kenda {{/str}}</span>
-            </button>
-        </template>
-    {{/expandcanvas}}
 
     <div id="page" class="container-fluid">
         <header id="page-header" class="row" data-for="page-heading">

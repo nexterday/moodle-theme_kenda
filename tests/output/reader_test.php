@@ -35,7 +35,6 @@ use theme_kenda\local\reading_comfort;
 #[CoversClass(reader::class)]
 #[CoversClass(book_chapters::class)]
 #[CoversClass(core_renderer::class)]
-#[CoversClass(keys::class)]
 #[CoversClass(reading_comfort::class)]
 final class reader_test extends \advanced_testcase {
     /** @var stdClass The course. */
@@ -107,14 +106,11 @@ final class reader_test extends \advanced_testcase {
     }
 
     /**
-     * Only the first pages of activities to read have the bar, and files and links only offer notes.
+     * Only the first pages of activities with text have the bar.
      */
     public function test_pages(): void {
-        $this->assertTrue(reader::create($this->create_activity('page'))->hastext);
-        $url = reader::create($this->create_activity('url'));
-        $this->assertFalse($url->hastext);
-        $this->assertTrue($url->hasnotes);
-        $this->assertSame([], $url->get_body_classes());
+        $this->assertNotNull(reader::create($this->create_activity('page')));
+        $this->assertNull(reader::create($this->create_activity('url')));
         $this->assertNull(reader::create($this->create_activity('forum')));
 
         $page = $this->create_activity('page');
@@ -149,37 +145,26 @@ final class reader_test extends \advanced_testcase {
     }
 
     /**
-     * All guests share one account, so they do not get notes.
+     * People can save notes from an earlier version, whether the reader is on or not. Guests share one account, and an
+     * administrator who looks at the site as somebody else is not that person.
      */
-    public function test_guests_have_no_notes(): void {
-        $this->setGuestUser();
-        $reader = reader::create($this->create_activity('page'));
-        $this->assertFalse($reader->hasnotes);
-        $this->assertNull($reader->export_for_template($this->get_output())['notes']);
-        $this->assertNull(reader::create($this->create_activity('url')));
-    }
+    public function test_old_notes(): void {
+        set_config('studios', '', 'theme_kenda');
+        $has = fn(string $module) => str_contains(
+            $this->get_kenda($this->create_activity($module))->course_content_header(),
+            'data-region="kenda-old-notes"',
+        );
+        $this->assertTrue($has('page'));
+        $this->assertTrue($has('url'));
+        $this->assertFalse($has('forum'));
 
-    /**
-     * An administrator who looks at the site as somebody else does not get notes in the name of that person.
-     */
-    public function test_no_notes_for_somebody_else(): void {
         $student = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $this->setGuestUser();
+        $this->assertFalse($has('page'));
         $this->setAdminUser();
+        $this->assertTrue($has('page'));
         \core\session\manager::loginas($student->id, \context_system::instance());
-        $this->assertFalse(reader::create($this->create_activity('page'))->hasnotes);
-    }
-
-    /**
-     * Names go into notes as plain text.
-     */
-    public function test_names_in_notes(): void {
-        $page = $this->create_activity('page');
-        $notes = reader::create($page)->export_for_template($this->get_output())['notes'];
-        $this->assertSame('Cells & more', $notes['course']);
-        $this->assertSame('Walls & doors', $notes['activity']);
-
-        $html = $this->get_kenda($page)->course_content_header();
-        $this->assertStringContainsString('data-activity="Walls &amp; doors"', $html);
+        $this->assertFalse($has('page'));
     }
 
     /**
@@ -271,8 +256,7 @@ final class reader_test extends \advanced_testcase {
         $output = $this->get_kenda($this->create_page($book, 'book', $ids[0]));
         $this->assertStringContainsString('data-region="kenda-reader"', $output->course_content_header());
         $end = $output->activity_navigation();
-        $this->assertStringContainsString('data-action="kenda-chapter-next"', $end);
-        $this->assertStringNotContainsString('data-action="kenda-chapter-previous"', $end);
+        $this->assertSame(1, substr_count($end, 'kenda-chapter-link"'));
         $this->assertStringContainsString('1.1. Part', $end);
 
         $output = $this->get_kenda($this->create_activity('page'));
@@ -288,22 +272,16 @@ final class reader_test extends \advanced_testcase {
         $output = new class ($page, RENDERER_TARGET_GENERAL) extends core_renderer {
             #[\Override]
             public function render_from_template($templatename, $context) {
-                throw new \coding_exception("No {$templatename} today");
+                if ($templatename === 'theme_kenda/reader') {
+                    throw new \coding_exception("No {$templatename} today");
+                }
+                return parent::render_from_template($templatename, $context);
             }
         };
         $this->assertStringNotContainsString('kenda-reader', $output->course_content_header());
         $this->assertDebuggingCalled();
         $this->assertStringNotContainsString('kenda-chapter-end', $output->activity_navigation());
         $this->assertDebuggingNotCalled();
-    }
-
-    /**
-     * The arrows follow the direction of the language.
-     */
-    public function test_keys(): void {
-        $keys = (new keys(keys::BOOK))->export_for_template($this->get_output());
-        $this->assertSame(['key' => '→', 'what' => 'Next chapter'], $keys['keys'][0]);
-        $this->assertFalse($keys['on']);
     }
 
     /**

@@ -14,9 +14,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Discussions of a forum: replies can be folded, and a quick reply stays in view while reading.
- *
- * The form for the reply stays where the forum has it in the page. Only a class places it at the bottom of the window.
+ * Discussions of a forum: replies can be folded.
  *
  * @module     theme_kenda/forum
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -25,86 +23,14 @@
  */
 
 import Pending from 'core/pending';
-import {getString, getStrings} from 'core/str';
+import {getStrings} from 'core/str';
 
 const SELECTORS = {
     post: 'article[data-region="post"]',
-    content: '[data-content="forum-post"]',
     replies: '[data-region="replies-container"]',
-    reply: 'a[data-action="collapsible-link"]',
-    form: '[data-content="inpage-reply-content"]',
-    subject: '[data-region-content="forum-post-core-subject"]',
-    replyTo: '.kenda-forum-replyto',
 };
 
-const CLASSES = {
-    dock: 'kenda-forum-dock',
-    page: 'kenda-forum-replying',
-    replyTo: 'kenda-forum-replyto',
-    toggle: 'kenda-forum-toggle',
-};
-
-const HEIGHT = '--kenda-forum-dock-height';
-
-let dock = null;
-let replyingTo = null;
-let observer = null;
-
-/**
- * Makes room at the end of the page for the form, as long as it is open.
- */
-const updateRoom = () => {
-    const height = dock?.offsetHeight ?? 0;
-    document.body.classList.toggle(CLASSES.page, height > 0);
-    document.body.style.setProperty(HEIGHT, `${height}px`);
-};
-
-/**
- * Places a form at the bottom of the window. There is only one at a time; others go back to their post.
- *
- * @param {HTMLElement} form The form.
- */
-const placeForm = async(form) => {
-    if (dock !== form) {
-        observer.disconnect();
-        dock?.classList.remove(CLASSES.dock);
-        dock = form;
-        dock.classList.add(CLASSES.dock);
-        observer.observe(dock);
-    }
-    updateRoom();
-
-    if (!form.querySelector(SELECTORS.replyTo)) {
-        const title = document.createElement('p');
-        title.className = CLASSES.replyTo;
-        form.prepend(title);
-        const post = form.closest(SELECTORS.content);
-        const label = post.dataset.postLabel ?? post.getAttribute('aria-label')
-            ?? post.querySelector(SELECTORS.subject)?.textContent.trim() ?? '';
-        title.textContent = await getString('forumreplyto', 'theme_kenda', label);
-    }
-};
-
-/**
- * Waits for the form that the forum opens after a click on "Reply".
- */
-const setupReplies = () => {
-    observer = new ResizeObserver(updateRoom);
-    document.addEventListener('click', (event) => {
-        const link = event.target.closest(SELECTORS.reply);
-        if (link) {
-            replyingTo = link.closest(SELECTORS.content);
-        }
-    }, true);
-    // The forum puts the focus into the form as soon as it is there.
-    document.addEventListener('focusin', (event) => {
-        const form = event.target.closest(SELECTORS.form);
-        if (form && replyingTo?.contains(form)) {
-            replyingTo = null;
-            placeForm(form).catch((error) => window.console.warn(error));
-        }
-    });
-};
+const CLASS_TOGGLE = 'kenda-forum-toggle';
 
 /**
  * Adds a button to every reply that has replies itself.
@@ -123,7 +49,7 @@ const setupFolding = async() => {
         const [hide, show] = strings.slice(index * 2, index * 2 + 2);
         const button = document.createElement('button');
         button.type = 'button';
-        button.className = `btn btn-link btn-sm ${CLASSES.toggle}`;
+        button.className = `btn btn-link btn-sm ${CLASS_TOGGLE}`;
         button.textContent = hide;
         button.setAttribute('aria-expanded', 'true');
         button.addEventListener('click', () => {
@@ -140,7 +66,6 @@ const setupFolding = async() => {
  */
 export const init = async() => {
     const pending = new Pending('theme_kenda/forum');
-    setupReplies();
     try {
         await setupFolding();
     } catch (error) {

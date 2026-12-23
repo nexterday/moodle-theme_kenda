@@ -17,7 +17,6 @@
 namespace theme_kenda\output;
 
 use mod_assign\output\assign_submission_status;
-use mod_assign\output\grading_app;
 use theme_kenda\local\studios;
 
 /**
@@ -55,15 +54,6 @@ class mod_assign_renderer extends \mod_assign\output\renderer {
                 ? $this->render_from_template('theme_kenda/assign_checklist', $checklist->export_for_template($this)) . $html
                 : $html;
         }, fn() => $html);
-    }
-
-    #[\Override]
-    public function render_grading_app(grading_app $app) {
-        $html = parent::render_grading_app($app);
-        return $this->enhance(studios::ASSIGN, fn() => $html . $this->render_from_template(
-            'theme_kenda/keys',
-            (new keys(keys::GRADER))->export_for_template($this),
-        ), fn() => $html);
     }
 
     /**

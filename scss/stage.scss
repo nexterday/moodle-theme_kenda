@@ -92,14 +92,14 @@
     .drawer.drawer-left,
     .drawer-toggles .drawer-left-toggle,
     #page-header,
+    .kenda-simple-bar,
     #page .secondary-navigation,
     #page-footer {
         display: none;
     }
 
-    // Bootstrap decides with !important when these are displayed.
-    .kenda-rail,
-    .kenda-bar {
+    // Bootstrap decides with !important when this is displayed.
+    .kenda-rail {
         visibility: hidden;
     }
 }

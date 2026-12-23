@@ -29,7 +29,6 @@ use theme_kenda\hook\site_tokens;
 use theme_kenda\local\insert_list;
 use theme_kenda\local\palette_search;
 use theme_kenda\local\reading_comfort;
-use theme_kenda\local\shortcuts;
 use theme_kenda\local\text_size;
 use theme_kenda\local\tokens;
 use theme_kenda\output\course_drawer;
@@ -88,13 +87,6 @@ function theme_kenda_user_preferences(): array {
             'null' => NULL_NOT_ALLOWED,
             'default' => text_size::SIZES[0],
             'choices' => text_size::SIZES,
-            'permissioncallback' => [core_user::class, 'is_current_user'],
-        ],
-        shortcuts::PREFERENCE => [
-            'type' => PARAM_INT,
-            'null' => NULL_NOT_ALLOWED,
-            'default' => 0,
-            'choices' => [0, 1],
             'permissioncallback' => [core_user::class, 'is_current_user'],
         ],
         ...reading_comfort::get_definitions(),

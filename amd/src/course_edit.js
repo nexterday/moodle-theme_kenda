@@ -28,38 +28,35 @@
 import {getCurrentCourseEditor} from 'core_courseformat/courseeditor';
 import Pending from 'core/pending';
 import {getString} from 'core/str';
-import {addKeys} from 'theme_kenda/keys';
+import {add as addToast} from 'core/toast';
 
 const SELECTORS = {
-    bar: '[data-region="kenda-undo"]',
-    text: '[data-region="kenda-undo-text"]',
+    message: '[data-region="kenda-undo"]',
     undo: '[data-action="kenda-undo"]',
-    close: '[data-action="kenda-undo-close"]',
+    toast: '.toast',
+    close: '[data-bs-dismiss="toast"]',
     completion: '[data-region="kenda-bulk-completion"]',
     bulk: '[data-for="bulkactions"]',
-    bulkOn: '[data-for="enableBulk"]',
-    content: '.course-content',
     tools: '.kenda-tools',
     activity: '.course-content [data-for="cmitem"][data-id]',
     section: '.course-content [data-for="section"][data-id]',
     card: '.activity-item',
-    settings: 'a.editing_update',
-    select: '[data-action="toggleSelectionCm"]',
-    chosen: '.kenda-chosen',
 };
 
 const CLASSES = {
     hiddenActivity: 'hiddenactivity',
     hiddenSection: 'hidden',
     indented: 'indented',
-    chosen: 'kenda-chosen',
 };
 
+// How long the way back is offered, in milliseconds. It stays longer while somebody points at it or has the focus in it.
+const TIME_TO_UNDO = 20000;
+
 let editor = null;
-let bar = null;
 let undo = null;
 let isUndoing = false;
-let chosenId = null;
+// Counts the messages, so that an older one does not appear after a newer one.
+let latest = 0;
 
 /**
  * Tells whether a list has an id. Some ids are numbers, others are texts.
@@ -314,11 +311,19 @@ const CHANGES = {
 const OTHERS = ['cmDelete', 'sectionDelete', 'cmDuplicate', 'addSection', 'newModule'];
 
 /**
- * Hides the bar with the last change.
+ * Returns the notifications with the last change.
+ *
+ * @returns {HTMLElement[]}
  */
-const closeBar = () => {
-    bar.hidden = true;
+const getToasts = () => [...document.querySelectorAll(SELECTORS.message)].map((message) => message.closest(SELECTORS.toast));
+
+/**
+ * Closes the notification with the last change.
+ */
+const closeMessage = () => {
+    latest++;
     undo = null;
+    getToasts().forEach((toast) => toast.querySelector(SELECTORS.close).click());
 };
 
 /**
@@ -335,17 +340,36 @@ const focus = (element) => {
 };
 
 /**
- * Says what happened.
+ * Says what happened, in a notification of Moodle.
  *
  * @param {String} text The text.
  * @param {Function|null} action What the button does, null if nothing can be undone. Returns what was changed on the page.
  */
-const showBar = (text, action) => {
+const showMessage = async(text, action) => {
+    closeMessage();
+    const number = latest;
+    const label = action ? await getString('undo', 'theme_kenda') : '';
+    if (number !== latest) {
+        return;
+    }
     undo = action;
-    bar.hidden = false;
-    bar.querySelector(SELECTORS.undo).hidden = !action;
-    // The region has to be there before its text changes. Otherwise screen readers do not read it.
-    bar.querySelector(SELECTORS.text).textContent = text;
+    const message = document.createElement('span');
+    message.dataset.region = 'kenda-undo';
+    message.textContent = text;
+    if (action) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-secondary btn-sm ms-2';
+        button.dataset.action = 'kenda-undo';
+        button.textContent = label;
+        message.append(button);
+    }
+    await addToast(message.outerHTML, {
+        type: action ? 'info' : 'danger',
+        autohide: !!action,
+        delay: TIME_TO_UNDO,
+        closeButton: true,
+    });
 };
 
 /**
@@ -358,7 +382,7 @@ const offerUndo = async(change, before) => {
     const name = before.length === 1
         ? getText(before[0].name)
         : await getString('undoitems', 'theme_kenda', before.length);
-    showBar(await getString(change.text, 'theme_kenda', name), async() => {
+    await showMessage(await getString(change.text, 'theme_kenda', name), async() => {
         await change.undo(before);
         return getElements(change.selector, [before[0].id])[0];
     });
@@ -366,17 +390,15 @@ const offerUndo = async(change, before) => {
 
 /**
  * Undoes the last change.
- *
- * @returns {Boolean} Whether there was one.
  */
 const undoLast = () => {
     const action = undo;
     if (!action) {
-        return false;
+        return;
     }
     const pending = new Pending('theme_kenda/course_edit:undo');
-    const hadFocus = bar.contains(document.activeElement);
-    closeBar();
+    const hadFocus = getToasts().some((toast) => toast.contains(document.activeElement));
+    closeMessage();
     isUndoing = true;
     (async() => {
         try {
@@ -389,7 +411,6 @@ const undoLast = () => {
             pending.resolve();
         }
     })();
-    return true;
 };
 
 /**
@@ -418,119 +439,11 @@ const wrap = (original, change) => async(stateManager, ids, ...targets) => {
         revert();
         mutations.unlockAll(stateManager);
         const text = await getString('undofailed', 'theme_kenda');
-        showBar([text, error.message].filter((part) => part).join(' '), null);
+        await showMessage([text, error.message].filter((part) => part).join(' '), null);
         return;
     }
     if (before.length && !isUndoing) {
         await offerUndo(change, before);
-    }
-};
-
-/**
- * Presses something on the page.
- *
- * @param {HTMLElement|null|undefined} element The element.
- * @returns {Boolean} Whether there was something to press.
- */
-const press = (element) => {
-    element?.click();
-    return !!element;
-};
-
-/**
- * Returns the activity that was chosen with the keyboard, or that has the focus.
- *
- * @returns {HTMLElement|undefined}
- */
-const getChosen = () => document.activeElement.closest(SELECTORS.activity) ?? getElements(SELECTORS.activity, [chosenId])[0];
-
-/**
- * Marks an activity and gives it the focus.
- *
- * @param {HTMLElement} activity The activity.
- */
-const choose = (activity) => {
-    document.querySelectorAll(SELECTORS.chosen).forEach((other) => other.classList.remove(CLASSES.chosen));
-    chosenId = activity.dataset.id;
-    activity.classList.add(CLASSES.chosen);
-    activity.tabIndex = -1;
-    activity.focus();
-};
-
-/**
- * Goes to another activity.
- *
- * @param {Number} step 1 for the next one, -1 for the previous one.
- * @returns {Boolean}
- */
-const go = (step) => {
-    const activities = [...document.querySelectorAll(SELECTORS.activity)].filter((item) => item.getClientRects().length);
-    const index = activities.indexOf(getChosen());
-    const next = activities[index < 0 ? 0 : index + step];
-    if (next) {
-        choose(next);
-    }
-    return !!next;
-};
-
-/**
- * Presses a command in the menu of the chosen activity. The menu only has what the person may do.
- *
- * @param {String} name The command.
- * @returns {Boolean}
- */
-const command = (name) => {
-    const activity = getChosen();
-    if (activity) {
-        chosenId = activity.dataset.id;
-    }
-    return press(activity?.querySelector(`[data-action="${name}"]`));
-};
-
-/**
- * Hides the chosen activity, or shows it.
- *
- * @returns {Boolean}
- */
-const toggleVisibility = () => {
-    const activity = getChosen();
-    const cm = activity && [...editor.state.cm.values()].find(({id}) => String(id) === activity.dataset.id);
-    return !!cm && command(cm.visible && !cm.stealth ? 'cmHide' : 'cmShow');
-};
-
-/**
- * Selects the chosen activity for a change of several ones.
- *
- * @returns {Boolean}
- */
-const toggleSelection = () => {
-    const activity = getChosen();
-    const box = activity?.querySelector(SELECTORS.select);
-    if (!box) {
-        return false;
-    }
-    chosenId = activity.dataset.id;
-    if (!editor.state.bulk?.enabled) {
-        press(document.querySelector(SELECTORS.bulkOn));
-    }
-    return press(box);
-};
-
-/**
- * Keeps the mark when Moodle draws the chosen activity again.
- */
-const keepChosen = () => {
-    if (chosenId === null || document.querySelector(SELECTORS.chosen)) {
-        return;
-    }
-    const activity = getElements(SELECTORS.activity, [chosenId])[0];
-    if (!activity) {
-        return;
-    }
-    activity.classList.add(CLASSES.chosen);
-    activity.tabIndex = -1;
-    if (document.activeElement === document.body) {
-        activity.focus({preventScroll: true});
     }
 };
 
@@ -563,7 +476,6 @@ const addCompletion = (url) => {
  */
 export const init = async(completionUrl) => {
     const pending = new Pending('theme_kenda/course_edit:init');
-    bar = document.querySelector(SELECTORS.bar);
     editor = getCurrentCourseEditor();
     await editor.getInitialStatePromise();
 
@@ -574,31 +486,17 @@ export const init = async(completionUrl) => {
     OTHERS.filter((name) => editor.mutations[name]).forEach((name) => {
         const original = editor.mutations[name];
         wrapped[name] = (...args) => {
-            closeBar();
+            closeMessage();
             return original.apply(editor.mutations, args);
         };
     });
     editor.addMutations(wrapped);
 
-    bar.querySelector(SELECTORS.undo).addEventListener('click', undoLast);
-    bar.querySelector(SELECTORS.close).addEventListener('click', () => {
-        closeBar();
-        focus(null);
+    document.addEventListener('click', (event) => {
+        if (event.target.closest(SELECTORS.undo)) {
+            undoLast();
+        }
     });
     addCompletion(completionUrl);
-    addKeys('course', {
-        j: () => go(1),
-        k: () => go(-1),
-        e: () => press(getChosen()?.querySelector(SELECTORS.settings)),
-        h: toggleVisibility,
-        m: () => command('moveCm'),
-        d: () => command('cmDuplicate'),
-        x: toggleSelection,
-        z: undoLast,
-    });
-    const content = document.querySelector(SELECTORS.content);
-    if (content) {
-        new MutationObserver(keepChosen).observe(content, {childList: true, subtree: true});
-    }
     pending.resolve();
 };

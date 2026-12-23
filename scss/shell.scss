@@ -5,10 +5,9 @@
 
 $kenda-rail-width: 5.5rem !default;
 $kenda-rail-corner: 4.5rem !default;
-$kenda-bar-height: 4rem !default;
 
-// The menu of Boost has the same entries as the shell.
-.kenda-shell .primary-navigation {
+// The menu in the bar at the top only has the links of the site. The shell has everything else.
+.kenda-shell:not(.kenda-has-menu) .primary-navigation {
     display: none;
 }
 
@@ -92,9 +91,9 @@ $kenda-bar-height: 4rem !default;
     border-block-start: 1px solid var(--kenda-border);
 }
 
-// Icon above the text, in the rail and in the bar at the bottom.
+// Icon above the text, in the rail and in the row of Simple view.
 .kenda-rail .kenda-item,
-.kenda-bar .kenda-item {
+.kenda-simple-bar .kenda-item {
     flex-direction: column;
     justify-content: center;
     gap: 0.25rem;
@@ -105,7 +104,7 @@ $kenda-bar-height: 4rem !default;
 }
 
 .kenda-rail .kenda-item-label,
-.kenda-bar .kenda-item-label {
+.kenda-simple-bar .kenda-item-label {
     display: -webkit-box;
     max-width: 100%;
     overflow: hidden;
@@ -134,49 +133,10 @@ $kenda-bar-height: 4rem !default;
     }
 }
 
-.kenda-bar {
-    position: fixed;
-    inset-block-end: 0;
-    inset-inline: 0;
-    z-index: $zindex-sticky;
-    background-color: var(--kenda-surface);
-    border-block-start: 1px solid var(--kenda-border);
-
-    .kenda-list {
-        display: flex;
-    }
-
-    li {
-        flex: 1 1 0;
-        min-width: 0;
-    }
-
-    .kenda-item {
-        height: $kenda-bar-height;
-        border-radius: 0;
-    }
-
-    .kenda-item-label {
-        -webkit-line-clamp: 1;
-    }
-}
-
-// A page with its own bar at the bottom, such as the gradebook, needs the place. The menu button is still at the top.
-.hasstickyfooter .kenda-bar {
-    display: none;
-}
-
+// Below this width, the panel "More" has the links.
 @include media-breakpoint-down(lg) {
-    .kenda-shell:not(.hasstickyfooter):not(.kenda-stage) {
-        #page-wrapper {
-            padding-block-end: $kenda-bar-height;
-        }
-
-        .drawer-toggles .drawer-toggler,
-        .btn-footer-popover,
-        .btn-footer-communication {
-            margin-block-end: $kenda-bar-height;
-        }
+    .kenda-shell .primary-navigation {
+        display: none;
     }
 }
 
@@ -231,7 +191,7 @@ $kenda-bar-height: 4rem !default;
     font-size: 0.875rem;
     font-weight: 600;
 
-    &:first-child {
+    .kenda-panel-body > &:first-child {
         margin-block-start: 0;
     }
 }

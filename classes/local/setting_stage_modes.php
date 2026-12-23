@@ -20,7 +20,7 @@ use admin_setting;
 use core_component;
 
 /**
- * Setting with the mode of the focus view for every installed activity.
+ * Setting that says which of the installed activities have the button for the focus view.
  *
  * It is a single setting, so that a new activity module does not ask administrators for another one.
  *
@@ -71,9 +71,9 @@ class setting_stage_modes extends admin_setting {
                 'label' => get_string('pluginname', "mod_{$module}"),
                 'options' => array_map(fn(string $mode) => [
                     'value' => $mode,
-                    'label' => get_string($mode === '' ? 'stagemode_default' : "stagemode_{$mode}", 'theme_kenda'),
+                    'label' => get_string($mode === stage_modes::OFF ? 'stagemode_off' : 'stagemode_button', 'theme_kenda'),
                     'selected' => $mode === $current,
-                ], ['', ...stage_modes::ALL]),
+                ], ['', stage_modes::OFF]),
             ];
         }
         \core_collator::asort_array_of_arrays_by_key($modules, 'label');

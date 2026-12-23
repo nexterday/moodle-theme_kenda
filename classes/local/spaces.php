@@ -30,7 +30,7 @@ use moodle_page;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class spaces {
-    /** @var string[] All spaces. The position is the number of the keyboard shortcut. */
+    /** @var string[] All spaces, in their order. */
     public const ALL = ['learning', 'teaching', 'admin'];
 
     /** @var string[] Icons of the spaces. */

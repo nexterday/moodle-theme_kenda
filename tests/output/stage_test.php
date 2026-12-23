@@ -71,50 +71,27 @@ final class stage_test extends \advanced_testcase {
     }
 
     /**
-     * Returns the mode of the view on a page.
+     * Tells whether a page has the view.
      *
      * @param moodle_page $page The page.
-     * @return string|null Null if the page has no such view.
+     * @return bool
      */
-    private function get_mode(moodle_page $page): ?string {
-        return stage::create($page, shell::create($page))?->mode;
+    private function has_view(moodle_page $page): bool {
+        return stage::create($page, shell::create($page)) !== null;
     }
 
     /**
-     * Tools open in the view by themselves, all other activities have a button, unless a setting says otherwise.
+     * All activities have the button, unless the setting takes it away. Nothing opens by itself.
      */
-    public function test_modes(): void {
-        $this->assertSame('auto', $this->get_mode($this->create_page('lti')));
-        $this->assertSame('button', $this->get_mode($this->create_page('page')));
+    public function test_setting(): void {
+        $this->assertTrue($this->has_view($this->create_page('lti')));
+        $this->assertTrue($this->has_view($this->create_page('page')));
+        $output = $this->create_page('lti')->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $this->assertStringNotContainsString('kenda-stage', $output->body_attributes());
 
         set_config('stagemodes', '{"lti":"off","page":"always"}', 'theme_kenda');
-        $this->assertNull($this->get_mode($this->create_page('lti')));
-        $this->assertSame('always', $this->get_mode($this->create_page('page')));
-    }
-
-    /**
-     * A plugin can say which activities open in the view.
-     */
-    public function test_modes_from_hook(): void {
-        $this->redirectHook(build_shell::class, fn(build_shell $hook) => $hook->set_config(
-            new shell_config(items: $hook->get_config()->items, stagemodes: ['page' => 'auto']),
-        ));
-
-        $this->assertSame('auto', $this->get_mode($this->create_page('page')));
-        $this->assertSame('button', $this->get_mode($this->create_page('lti')));
-    }
-
-    /**
-     * The other tabs of an activity do not open in the view by themselves.
-     */
-    public function test_other_tabs(): void {
-        set_config('stagemodes', '{"quiz":"always"}', 'theme_kenda');
-        $this->assertSame('always', $this->get_mode($this->create_page('quiz')));
-
-        $page = $this->create_page('quiz');
-        $page->set_url(new url('/mod/quiz/edit.php', ['cmid' => $page->cm->id]));
-        $page->set_secondary_active_tab('mod_quiz_edit');
-        $this->assertSame('button', $this->get_mode($page));
+        $this->assertFalse($this->has_view($this->create_page('lti')));
+        $this->assertTrue($this->has_view($this->create_page('page')));
     }
 
     /**
@@ -123,15 +100,14 @@ final class stage_test extends \advanced_testcase {
     public function test_pages_without(): void {
         global $USER;
 
-        set_config('stagemodes', '{"quiz":"always","page":"always"}', 'theme_kenda');
         $output = $this->create_page('quiz', 'secure')->get_renderer('core', null, RENDERER_TARGET_GENERAL);
         $this->assertStringNotContainsString('kenda-stage', $output->standard_top_of_body_html());
         $this->assertStringNotContainsString('kenda-stage', $output->navbar());
-        $this->assertNull($this->get_mode($this->create_page('quiz', 'report')));
+        $this->assertFalse($this->has_view($this->create_page('quiz', 'report')));
 
         $page = $this->create_page('page');
         $USER->editing = 1;
-        $this->assertNull($this->get_mode($page));
+        $this->assertFalse($this->has_view($page));
     }
 
     /**

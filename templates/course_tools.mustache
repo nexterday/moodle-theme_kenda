@@ -17,14 +17,13 @@
 {{!
     @template theme_kenda/course_tools
 
-    Tools for people who build a course: a window for adding something, the last change with undo, and help with an empty course.
+    Tools for people who build a course: a window for adding something, and help with an empty course.
 
     Context variables required for this template:
         * editing - Whether the course is being edited.
         * quickadd - Whether there is the window for adding something.
         * courseid, contextid - The course.
         * completionurl - The page for the completion of several activities, empty if the course does not track it.
-        * keys - The list of keyboard shortcuts, see theme_kenda/keys.
         * empty - Whether the course has no content yet.
         * addurl, importurl, settingsurl - What to start with. An address is empty if the person may not do it.
 
@@ -35,7 +34,6 @@
         "courseid": 2,
         "contextid": 15,
         "completionurl": "https://example.com/course/editbulkcompletion.php?id=2",
-        "keys": {"page": "course", "turnpages": true, "on": false, "keys": [{"key": "/", "what": "Add something"}]},
         "empty": true,
         "addurl": "https://example.com/course/view.php?id=2&edit=1#kenda-add",
         "importurl": "https://example.com/backup/import.php?id=2",
@@ -58,9 +56,8 @@
     <div class="kenda-tools d-print-none">
         {{#quickadd}}
             <button type="button" class="btn btn-outline-secondary" data-kenda-panel="insert" aria-haspopup="dialog">{{!
-                }}{{#str}}insert, theme_kenda{{/str}} <kbd class="kenda-palette-key" aria-hidden="true">/</kbd></button>
+                }}{{#str}}insert, theme_kenda{{/str}}</button>
         {{/quickadd}}
-        {{#keys}}{{> theme_kenda/keys }}{{/keys}}
     </div>
     {{#quickadd}}
         <dialog class="kenda-panel kenda-palette d-print-none" id="kenda-panel-insert" data-contextid="{{contextid}}"{{!
@@ -93,15 +90,6 @@
             </li>
         </template>
     {{/completionurl}}
-    <div class="kenda-undo d-print-none">
-        <div role="status" data-region="kenda-undo-status">
-            <div class="kenda-undo-bar" data-region="kenda-undo" hidden>
-                <span class="kenda-undo-text" data-region="kenda-undo-text"></span>
-                <button type="button" class="btn btn-link" data-action="kenda-undo">{{#str}}undo, theme_kenda{{/str}}</button>
-                <button type="button" class="btn-close" data-action="kenda-undo-close" aria-label="{{#str}}undoclose, theme_kenda{{/str}}"></button>
-            </div>
-        </div>
-    </div>
     {{#js}}
     require(['theme_kenda/course_edit'], function(edit) {
         edit.init('{{{completionurl}}}');

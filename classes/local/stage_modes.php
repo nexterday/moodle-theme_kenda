@@ -17,9 +17,7 @@
 namespace theme_kenda\local;
 
 /**
- * Decides which activities open in the focus view.
- *
- * The settings of the theme come first, then what a plugin says in the navigation, for example with a preset.
+ * Decides which activities have the button for the focus view. The view never opens by itself.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -27,40 +25,23 @@ namespace theme_kenda\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class stage_modes {
-    /** @var string The view opens by itself if there is a large tool on the page. */
-    public const AUTO = 'auto';
-
-    /** @var string The view always opens by itself. */
-    public const ALWAYS = 'always';
-
-    /** @var string There is a button to open the view. */
-    public const BUTTON = 'button';
-
-    /** @var string There is no such view. */
+    /** @var string There is no such view. Activities without this mode have the button. */
     public const OFF = 'off';
 
-    /** @var string[] All modes. */
-    public const ALL = [self::AUTO, self::ALWAYS, self::BUTTON, self::OFF];
-
-    /** @var string[] Activities that show a tool from elsewhere, unless a plugin or a setting says otherwise. */
-    public const DEFAULTS = ['h5pactivity' => self::AUTO, 'lti' => self::AUTO, 'scorm' => self::AUTO];
-
     /**
-     * Returns the mode of an activity.
+     * Tells whether an activity has the button.
      *
      * @param string $module Name of the activity module, without "mod_".
-     * @param string[] $base Modes by module that count if there is no setting.
-     * @return string
+     * @return bool
      */
-    public static function get(string $module, array $base = self::DEFAULTS): string {
-        $mode = self::get_settings()[$module] ?? $base[$module] ?? self::BUTTON;
-        return in_array($mode, self::ALL, true) ? $mode : self::BUTTON;
+    public static function has_button(string $module): bool {
+        return (self::get_settings()[$module] ?? '') !== self::OFF;
     }
 
     /**
      * Returns the modes that were chosen in the settings of the theme.
      *
-     * @return string[] Modes by module, only for modules that do not follow the default.
+     * @return string[] Modes by module, only for modules without the button.
      */
     public static function get_settings(): array {
         return self::clean(json_decode((string) get_config('theme_kenda', 'stagemodes'), true));
@@ -78,7 +59,7 @@ final class stage_modes {
         }
         return array_filter(
             $modes,
-            fn($mode, $module) => in_array($mode, self::ALL, true) && preg_match('/^[a-z][a-z0-9]*$/D', (string) $module),
+            fn($mode, $module) => $mode === self::OFF && preg_match('/^[a-z][a-z0-9]*$/D', (string) $module),
             ARRAY_FILTER_USE_BOTH,
         );
     }

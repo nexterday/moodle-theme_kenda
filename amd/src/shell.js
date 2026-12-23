@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Panels and keyboard shortcuts of the navigation.
+ * Panels of the navigation.
  *
  * Every panel is opened by a link or button with data-kenda-panel. The links also work without this module.
  *
@@ -35,22 +35,13 @@ const SELECTORS = {
     course: '[data-region="kenda-course"]',
     nothing: '[data-region="kenda-nothing"]',
     filter: '[data-action="kenda-filter"]',
-    space: '[data-kenda-key]',
-    // Keys belong to the element that has the focus here.
-    typing: 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), canvas, video, audio, '
-        + '[role="application"], [role="textbox"], [role="combobox"], [role="listbox"], [role="menu"], [role="slider"]',
+    // The button at the top on small screens. In Boost, it opens a drawer with the main menu.
+    menu: '.navbar [data-toggler="drawers"][data-target="theme_boost-drawers-primary"]',
+    newTab: '#kenda-panel-more [data-kenda-newtab]',
+    header: '.primary-navigation a[href]',
 };
 
 let siteContextId = 0;
-
-/**
- * Tells whether a key belongs to the element that has the focus, or to a window in front of the page.
- *
- * @param {KeyboardEvent} event The event.
- * @returns {Boolean}
- */
-export const isTaken = (event) => event.defaultPrevented || !!event.target.closest?.(SELECTORS.typing)
-    || !!document.querySelector('.modal.show');
 
 /**
  * Loads the content of a panel. If that fails, the link is followed instead.
@@ -143,7 +134,7 @@ const handleClick = (event) => {
 };
 
 /**
- * Handles the keyboard: Alt and a number switch the space, the space bar presses links that act as buttons.
+ * Lets the space bar press links that act as buttons.
  *
  * @param {KeyboardEvent} event The event.
  */
@@ -151,21 +142,36 @@ const handleKey = (event) => {
     if (event.key === ' ' && event.target.matches(`a${SELECTORS.opener}[role="button"]`)) {
         event.preventDefault();
         open(event.target);
-        return;
     }
+};
 
-    const digit = (event.code || '').match(/^Digit([1-9])$/);
-    if (!digit || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+/**
+ * Lets the menu button at the top open the panel with all entries. If this fails, it opens the drawer of Boost.
+ */
+const setupMenuButton = () => {
+    const button = document.querySelector(SELECTORS.menu);
+    if (!button) {
         return;
     }
-    // In the focus view, a key must not lead away from the work in a tool.
-    if (isTaken(event) || document.body.classList.contains('kenda-stage')) {
-        return;
-    }
-    const button = document.querySelector(`${SELECTORS.space}[data-kenda-key="${digit[1]}"]`);
-    if (button) {
-        event.preventDefault();
-        button.form.requestSubmit(button);
+    ['data-toggler', 'data-action', 'data-target'].forEach((name) => button.removeAttribute(name));
+    button.dataset.kendaPanel = 'more';
+    button.setAttribute('aria-haspopup', 'dialog');
+    // The entries at the side need a large window, whatever the version of Boost thinks is large.
+    button.classList.remove('d-md-none');
+    button.classList.add('d-lg-none');
+};
+
+/**
+ * Opens links of the menu at the top in a new tab, if they are meant to. Not every version of Moodle has a way to say so.
+ *
+ * @param {MouseEvent} event The event.
+ */
+const prepareLink = (event) => {
+    const link = event.target.closest(SELECTORS.header);
+    const isNewTab = ({dataset}) => new URL(dataset.kendaNewtab).href === link.href;
+    if (link && [...document.querySelectorAll(SELECTORS.newTab)].some(isNewTab)) {
+        link.target = '_blank';
+        link.rel = 'noopener';
     }
 };
 
@@ -176,6 +182,8 @@ const handleKey = (event) => {
  */
 export const init = (contextId) => {
     siteContextId = contextId;
+    setupMenuButton();
+    document.addEventListener('click', prepareLink, true);
     document.addEventListener('click', handleClick);
     document.addEventListener('keydown', handleKey);
     document.addEventListener('input', (event) => {

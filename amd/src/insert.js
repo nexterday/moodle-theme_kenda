@@ -28,7 +28,6 @@ import Pending from 'core/pending';
 import {getStrings} from 'core/str';
 import Templates from 'core/templates';
 import {getOptions, handleFieldKey, updateOptions} from 'theme_kenda/listbox';
-import {isTaken} from 'theme_kenda/shell';
 
 const SELECTORS = {
     panel: '#kenda-panel-insert',
@@ -38,7 +37,6 @@ const SELECTORS = {
     list: '[data-region="kenda-insert-list"]',
     structure: '[data-region="kenda-insert-structure"]',
     status: '[data-region="kenda-insert-status"]',
-    toggle: '[data-action="kenda-keys-toggle"]',
     option: '.kenda-palette-option',
     label: '.kenda-item-label',
     group: '[role="group"]',
@@ -152,8 +150,7 @@ const getModule = (option) => option.href ? new URL(option.href).searchParams.ge
  * Shows only what fits to the text and to the place.
  */
 const filter = () => {
-    // The key that opens the window may also arrive in the field.
-    const words = field.value.replace(/^\s*\//, '').trim().toLocaleLowerCase().split(/\s+/).filter((word) => word !== '');
+    const words = field.value.trim().toLocaleLowerCase().split(/\s+/).filter((word) => word !== '');
     const isInSubsection = !!getPlace().section?.component;
     const getName = (option) => option.querySelector(SELECTORS.label).textContent.trim().toLocaleLowerCase();
     panel.querySelectorAll(SELECTORS.option).forEach((option) => {
@@ -254,22 +251,6 @@ const handleClick = (event) => {
 };
 
 /**
- * Opens the window with the key /. It always works in the content of the course, and elsewhere if shortcuts are on.
- *
- * @param {KeyboardEvent} event The event.
- */
-const handleKey = (event) => {
-    if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || isTaken(event)) {
-        return;
-    }
-    const isAllowed = document.querySelector(SELECTORS.toggle)?.checked || !!event.target.closest(SELECTORS.content);
-    if (isAllowed && !document.querySelector('dialog[open]')) {
-        event.preventDefault();
-        document.querySelector(SELECTORS.opener).click();
-    }
-};
-
-/**
  * Remembers what the person uses in the content of the course.
  *
  * @param {Event} event The event.
@@ -289,10 +270,6 @@ export const init = () => {
     place = panel.querySelector(SELECTORS.place);
     editor = getCurrentCourseEditor();
 
-    // A click between the activities of a section gives it the focus, so that the key works there.
-    document.querySelectorAll(`${SELECTORS.content} ${SELECTORS.section}:not([tabindex])`).forEach((section) => {
-        section.tabIndex = -1;
-    });
     panel.addEventListener('theme_kenda/shell:opened', start);
     panel.addEventListener('click', handleClick);
     field.addEventListener('input', () => {
@@ -304,7 +281,6 @@ export const init = () => {
     place.addEventListener('change', filter);
     document.addEventListener('pointerdown', remember);
     document.addEventListener('focusin', remember);
-    document.addEventListener('keydown', handleKey);
 
     if (window.location.hash === HASH) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);

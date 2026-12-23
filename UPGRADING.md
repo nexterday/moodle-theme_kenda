@@ -2,6 +2,14 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.11.0
+
+- Upgrade `local_kenda` to 0.8.0 together with the theme, if you use it.
+- The preference `theme_kenda_shortcuts` is deleted. In the setting **Focus view**, "always" and "by itself" become the button.
+- Tell people who took notes to open a page, book, file or link in the browser they used, and to save the notes there.
+- Plugins that create `shell_config` with `stagemodes`, or `exam_config` with a second value, have to leave these out.
+- Behat tests find the links of the main menu in the rail or in the panel **More**, and those of the custom menu in the bar at the top.
+
 ## 0.10.0
 
 - New table `theme_kenda_courses` for the layout that a course chose.

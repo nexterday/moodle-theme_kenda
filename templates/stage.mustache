@@ -27,7 +27,6 @@
     * cmid - The activity.
     * peek - Whether to offer a look at the course.
     * palette, searchurl - Whether to offer the search, and the page to search without it.
-    * mode - auto, always or button.
 
     Example context (json):
     {
@@ -38,8 +37,7 @@
         "cmid": 5,
         "peek": true,
         "palette": true,
-        "searchurl": "https://example.com/course/search.php",
-        "mode": "button"
+        "searchurl": "https://example.com/course/search.php"
     }
 }}
 <div class="kenda-stage-bar d-print-none" role="region" aria-label="{{#str}}stage, theme_kenda{{/str}}">
@@ -69,6 +67,6 @@
 </div>
 {{#js}}
 require(['theme_kenda/stage'], function(stage) {
-    stage.init('{{mode}}', {{cmid}});
+    stage.init();
 });
 {{/js}}

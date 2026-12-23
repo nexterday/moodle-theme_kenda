@@ -16,15 +16,14 @@
 /**
  * The focus view of an activity.
  *
- * Only classes change, and nothing moves to another place in the page: a frame that moves would load its content again.
+ * It only opens with its button. Only classes change, and nothing moves to another place in the page: a frame that moves
+ * would load its content again.
  *
  * @module     theme_kenda/stage
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-
-import SessionStorage from 'core/sessionstorage';
 
 const SELECTORS = {
     enter: '[data-action="kenda-stage-enter"]',
@@ -48,10 +47,6 @@ const CLASSES = {
 const MIN_HEIGHT = 200;
 const MIN_WIDTH = 0.5;
 
-// Tools often get their size late. After this time in milliseconds, the page does not change by itself any more.
-const PATIENCE = 10000;
-
-let storageKey = '';
 let wasNarrow = false;
 
 /**
@@ -110,40 +105,15 @@ const leave = () => {
 };
 
 /**
- * Waits for a tool, until the person starts to use the page.
- *
- * @param {Function} found Called once, when there is one.
- */
-const waitForTool = (found) => {
-    const observer = new ResizeObserver(() => {
-        if (hasTool()) {
-            stop();
-            found();
-        }
-    });
-    const timer = setTimeout(() => stop(), PATIENCE);
-    const stop = () => {
-        observer.disconnect();
-        clearTimeout(timer);
-        ['pointerdown', 'keydown'].forEach((name) => document.removeEventListener(name, stop, true));
-    };
-    ['pointerdown', 'keydown'].forEach((name) => document.addEventListener(name, stop, true));
-    // Reports the size at the start as well.
-    observer.observe(document.querySelector(SELECTORS.region));
-};
-
-/**
  * Handles clicks on the buttons that open and close the view.
  *
  * @param {MouseEvent} event The event.
  */
 const handleClick = (event) => {
     if (event.target.closest(SELECTORS.enter)) {
-        SessionStorage.set(storageKey, '');
         enter();
         document.querySelector(SELECTORS.leave).focus();
     } else if (event.target.closest(SELECTORS.leave)) {
-        SessionStorage.set(storageKey, 'closed');
         leave();
         document.querySelector(SELECTORS.enter)?.focus();
     }
@@ -151,17 +121,7 @@ const handleClick = (event) => {
 
 /**
  * Starts the module.
- *
- * @param {String} mode always, auto for pages with a large tool, or button.
- * @param {Number} cmid The activity.
  */
-export const init = (mode, cmid) => {
-    storageKey = `theme_kenda/stage/${cmid}`;
+export const init = () => {
     document.addEventListener('click', handleClick);
-    if (mode === 'always') {
-        enter();
-        waitForTool(enter);
-    } else if (mode === 'auto' && SessionStorage.get(storageKey) !== 'closed') {
-        waitForTool(enter);
-    }
 };

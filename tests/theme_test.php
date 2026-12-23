@@ -235,7 +235,7 @@ final class theme_test extends \advanced_testcase {
                 if (!str_contains($selector, '.kenda-') || str_contains(end($parts), '.kenda-') && count($parts) > 1) {
                     continue;
                 }
-                $around = '/\.kenda-(shell|stage|workspace|exam)(-rail|-top|-main|-calm|-large|-expanded)?(?![\w-])/';
+                $around = '/\.kenda-(shell|stage|workspace|exam)(-rail|-top|-main|-calm)?(?![\w-])/';
                 $isbody = (bool) preg_match($around, end($parts));
                 if (str_contains(end($parts), '.kenda-') && !$isbody) {
                     continue;

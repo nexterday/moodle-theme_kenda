@@ -72,6 +72,27 @@ final class upgrade_test extends \advanced_testcase {
     }
 
     /**
+     * The preference for keyboard shortcuts is gone, and the focus view does not open by itself any more.
+     */
+    public function test_removals(): void {
+        global $CFG, $DB;
+
+        require_once("{$CFG->libdir}/upgradelib.php");
+        require_once("{$CFG->dirroot}/theme/kenda/db/upgrade.php");
+        $this->resetAfterTest();
+        $user = $this->getDataGenerator()->create_user();
+        set_user_preference('theme_kenda_shortcuts', 1, $user);
+        set_user_preference('theme_kenda_space', 'learning', $user);
+        set_config('stagemodes', '{"lti":"off","page":"always","quiz":"auto"}', 'theme_kenda');
+        set_config('version', 2026122209, 'theme_kenda');
+
+        $this->assertTrue(xmldb_theme_kenda_upgrade(2026122209));
+        $this->assertFalse($DB->record_exists('user_preferences', ['name' => 'theme_kenda_shortcuts']));
+        $this->assertTrue($DB->record_exists('user_preferences', ['name' => 'theme_kenda_space']));
+        $this->assertSame('{"lti":"off"}', get_config('theme_kenda', 'stagemodes'));
+    }
+
+    /**
      * Settings before and after the upgrade.
      *
      * @return array[]

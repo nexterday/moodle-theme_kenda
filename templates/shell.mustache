@@ -17,14 +17,16 @@
 {{!
     @template theme_kenda/shell
 
-    The navigation around a page: a rail on large screens, a bar at the bottom of small ones, and panels that open on demand.
+    The navigation around a page: a rail on large screens, and panels that open on demand. On small screens, the panel
+    "More" has everything, and the menu button in the bar of Boost opens it.
 
     Context variables required for this template:
     * rail - Whether there is a rail. Otherwise the entries are in the bar at the top.
-    * items - The entries, see theme_kenda/shell_item, with inbar for those that fit in the bar at the bottom.
-    * hidden - The entries that do not fit there.
+    * items - The entries, see theme_kenda/shell_item, with intop for those that fit in the bar at the top.
     * pins, haspins - Pinned pages.
     * tools, hastools - Buttons that act on the page.
+    * menu, hasmenu - The custom menu of the site, which is in the bar at the top on large screens.
+    * newtabs - Addresses in that menu that open in a new tab.
     * more, hasmore - The rest of the main menu.
     * spaces, hasspaces, spaceurl, sesskey - See theme_kenda/shell_spaces.
     * coursestitle - Heading of the list of courses.
@@ -40,18 +42,20 @@
     {
         "rail": true,
         "items": [
-            {"label": "Dashboard", "url": "https://example.com/my/", "icon": "", "current": "page", "inbar": true, "attributes": []}
+            {"label": "Dashboard", "url": "https://example.com/my/", "icon": "", "current": "page", "intop": true, "attributes": []}
         ],
-        "hidden": [],
         "pins": [{"label": "Reading list", "url": "https://example.com/mod/page/view.php?id=3", "icon": "", "attributes": []}],
         "haspins": true,
         "tools": [],
         "hastools": false,
+        "menu": [{"label": "Support", "url": "https://example.com/support", "icon": "", "attributes": []}],
+        "hasmenu": true,
+        "newtabs": ["https://example.com/support"],
         "more": [{"label": "Library", "url": "https://example.com/library", "icon": "", "attributes": []}],
         "hasmore": true,
         "spaces": [
-            {"name": "learning", "label": "Learning", "icon": "", "key": 1, "current": true},
-            {"name": "teaching", "label": "Teaching", "icon": "", "key": 2, "current": false}
+            {"name": "learning", "label": "Learning", "icon": "", "current": true},
+            {"name": "teaching", "label": "Teaching", "icon": "", "current": false}
         ],
         "hasspaces": true,
         "spaceurl": "https://example.com/theme/kenda/space.php",
@@ -93,36 +97,24 @@
     </nav>
 {{/rail}}
 
-<nav class="kenda-bar d-lg-none d-print-none" aria-label="{{#str}}mainnavigation, theme_kenda{{/str}}">
-    <ul class="kenda-list">
-        {{#items}}{{#inbar}}<li>{{> theme_kenda/shell_item }}</li>{{/inbar}}{{/items}}
-        <li>
-            <button type="button" class="kenda-item" data-kenda-panel="more">
-                <span class="kenda-item-icon" aria-hidden="true">{{#pix}}i/moremenu, core{{/pix}}</span>
-                <span class="kenda-item-label">{{#str}}more, theme_kenda{{/str}}</span>
-            </button>
-        </li>
-    </ul>
-</nav>
-
 <dialog class="kenda-panel d-print-none" id="kenda-panel-more" aria-labelledby="kenda-panel-more-title">
     <div class="kenda-panel-head">
         <h2 class="h5 m-0" id="kenda-panel-more-title">{{#str}}more, theme_kenda{{/str}}</h2>
         <form method="dialog"><button type="submit" class="btn-close" aria-label="{{#str}}closebuttontitle{{/str}}"></button></form>
     </div>
     <div class="kenda-panel-body">
-        {{#hasspaces}}
-            <h3 class="kenda-panel-label">{{#str}}spaces, theme_kenda{{/str}}</h3>
-            {{> theme_kenda/shell_spaces }}
-        {{/hasspaces}}
         <ul class="kenda-list d-lg-none">
-            {{#hidden}}<li>{{> theme_kenda/shell_item }}</li>{{/hidden}}
+            {{#items}}<li>{{> theme_kenda/shell_item }}</li>{{/items}}
         </ul>
         {{^rail}}
             <ul class="kenda-list d-none d-lg-block">
                 {{#items}}{{^intop}}<li>{{> theme_kenda/shell_item }}</li>{{/intop}}{{/items}}
             </ul>
         {{/rail}}
+        {{#hasspaces}}
+            <h3 class="kenda-panel-label">{{#str}}spaces, theme_kenda{{/str}}</h3>
+            {{> theme_kenda/shell_spaces }}
+        {{/hasspaces}}
         <div data-region="kenda-pins-box"{{^haspins}} hidden{{/haspins}}>
             <h3 class="kenda-panel-label">{{#str}}pins, theme_kenda{{/str}}</h3>
             <ul class="kenda-list" data-region="kenda-pins">
@@ -134,6 +126,15 @@
                 {{#tools}}<li>{{> theme_kenda/shell_item }}</li>{{/tools}}
             </ul>
         {{/hastools}}
+        {{#newtabs}}<span data-kenda-newtab="{{.}}" hidden></span>{{/newtabs}}
+        {{#hasmenu}}
+            <div class="d-lg-none">
+                <h3 class="kenda-panel-label">{{#str}}headermenu, theme_kenda{{/str}}</h3>
+                <ul class="kenda-list">
+                    {{#menu}}<li>{{> theme_kenda/shell_item }}</li>{{/menu}}
+                </ul>
+            </div>
+        {{/hasmenu}}
         {{#hasmore}}
             <h3 class="kenda-panel-label">{{#str}}sitemenu, theme_kenda{{/str}}</h3>
             <ul class="kenda-list">

@@ -1,6 +1,7 @@
 // Simple view: a few fixed places, larger targets, and the steps as a list.
 
 .kenda-item[hidden],
+.kenda-notice[hidden],
 .kenda-list > li:has(> .kenda-item[hidden]) {
     display: none;
 }
@@ -20,6 +21,28 @@
             min-height: 3.25rem;
             font-size: 1.125rem;
         }
+    }
+}
+
+// On small screens, the places are a row at the start of the page.
+.kenda-simple-bar {
+    margin-block-end: 1rem;
+    background-color: var(--kenda-surface);
+    border: 1px solid var(--kenda-border);
+    border-radius: var(--kenda-radius-sm);
+
+    .kenda-list {
+        display: flex;
+    }
+
+    li {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .kenda-item {
+        height: 100%;
+        min-height: 4rem;
     }
 }
 

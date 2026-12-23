@@ -70,6 +70,27 @@ class core_renderer extends \theme_boost\output\core_renderer {
     }
 
     /**
+     * Renders a template. The page of Boost gets the menu of Kenda for the bar at the top.
+     *
+     * If that fails, it keeps the one that Moodle has made.
+     *
+     * @param string $templatename Name of the template.
+     * @param array|\stdClass $context The data.
+     * @return string
+     */
+    public function render_from_template($templatename, $context) {
+        if ($templatename === 'theme_boost/drawers' && is_array($context)) {
+            $shell = $this->get_shell();
+            try {
+                $context['primarymoremenu'] = $shell ? $shell->export_menu($this) : $context['primarymoremenu'];
+            } catch (\Throwable $e) {
+                $this->report($e);
+            }
+        }
+        return parent::render_from_template($templatename, $context);
+    }
+
+    /**
      * Returns the attributes of the html tag, in exams and in Simple view with the size of the text.
      *
      * @return string
@@ -187,6 +208,8 @@ class core_renderer extends \theme_boost\output\core_renderer {
                 'url' => (new \core\url('/theme/kenda/simple.php'))->out(false),
                 'sesskey' => sesskey(),
             ]) : '', '');
+        $notice .= $this->render_enhancement(fn(shell $shell) => $shell->simple
+            ? $this->render_from_template('theme_kenda/simple_bar', $shell->export_for_template($this)) : '', '');
         return $notice . $header . $this->render_enhancement(function (shell $shell): string {
             if (!$shell->config->features['courseline']) {
                 return '';
@@ -260,6 +283,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $start = $this->get_course_start($shell);
             return $start ? $this->render_from_template('theme_kenda/course_start', $start->export_for_template($this)) : '';
         }, '');
+        $home .= $this->render_old_notes();
         return parent::course_content_header($onlyifnotcalledbefore) . $home . $this->render_reader(
             fn(reader $reader) => $this->render_from_template('theme_kenda/reader', $reader->export_for_template($this)),
             '',
@@ -276,6 +300,27 @@ class core_renderer extends \theme_boost\output\core_renderer {
             $end = $reader->export_end($this);
             return $end ? $this->render_from_template('theme_kenda/reader_end', $end) : '';
         }, '') . parent::activity_navigation();
+    }
+
+    /**
+     * Returns the message for people who have notes from an earlier version in this browser. A script shows it to them.
+     *
+     * All guests are the same person, and an administrator is not the one they look as.
+     *
+     * @return string
+     */
+    private function render_old_notes(): string {
+        global $CFG, $USER;
+
+        $haspage = in_array($this->page->cm?->modname, ['page', 'book', 'resource', 'url'], true)
+            && $this->page->pagelayout === 'incourse';
+        if (!$haspage || !isloggedin() || isguestuser() || \core\session\manager::is_loggedinas()) {
+            return '';
+        }
+        return $this->render_enhancement(fn() => $this->render_from_template('theme_kenda/old_notes', [
+            'site' => $CFG->wwwroot,
+            'userid' => (int) $USER->id,
+        ]), '');
     }
 
     /**

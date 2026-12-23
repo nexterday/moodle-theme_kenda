@@ -16,6 +16,7 @@
 
 namespace theme_kenda\output;
 
+use core\navigation\output\more_menu;
 use core\navigation\output\primary;
 use core\output\pix_icon;
 use core\output\renderer_base;
@@ -25,6 +26,8 @@ use theme_kenda\local\shell_item;
 /**
  * The main menu of Moodle: its own entries, those of plugins and the custom menu of the site.
  *
+ * The navigation of Kenda has the first two. The custom menu stays in the bar at the top, as Boost shows it.
+ *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
  * @author     Nexterday
@@ -32,13 +35,77 @@ use theme_kenda\local\shell_item;
  */
 class primary_menu extends primary {
     /**
-     * Returns the entries. Those of a submenu follow the entry they belong to.
+     * Returns the entries of Moodle and of plugins. Those of a submenu follow the entry they belong to.
      *
-     * @param renderer_base $output The renderer.
      * @return shell_item[]
      */
-    public function get_items(renderer_base $output): array {
-        return $this->flatten($this->merge_primary_and_custom($this->get_primary_nav(), $this->get_custom_menu($output)));
+    public function get_items(): array {
+        return $this->flatten($this->get_primary_nav());
+    }
+
+    /**
+     * Returns the entries of the bar at the top as a simple list, for small windows and for Simple view.
+     *
+     * @param renderer_base $output The renderer.
+     * @param shell_item[] $links Links after the custom menu.
+     * @return shell_item[]
+     */
+    public function get_header_items(renderer_base $output, array $links): array {
+        $items = $this->flatten($this->get_custom_menu($output), 'custom');
+        foreach ($links as $link) {
+            if ($link->url) {
+                $items[] = $link;
+            }
+            foreach ($link->children as $child) {
+                $label = "{$link->label}: {$child->label}";
+                $items[] = new shell_item($child->id, $label, $child->url, $child->icon, newtab: $child->newtab);
+            }
+        }
+        return $items;
+    }
+
+    /**
+     * Returns the data for the bar at the top, in the form that the template of Boost expects.
+     *
+     * @param renderer_base $output The renderer.
+     * @param shell_item[] $links Links after the custom menu.
+     * @return array
+     */
+    public function export_header(renderer_base $output, array $links): array {
+        $nodes = [...$this->get_custom_menu($output), ...array_map($this->get_node(...), $links)];
+        // This also marks the entry that belongs to the page.
+        $nodes = $this->merge_primary_and_custom([], $nodes);
+        $data = (new more_menu((object) $nodes, 'navbar-nav', false))->export_for_template($output);
+        // Since Moodle 5.3, a component draws the menu.
+        if ($data && method_exists($this, 'export_react_props')) {
+            $data['reactprops'] = $this->export_react_props($nodes, $data);
+        }
+        return $data;
+    }
+
+    /**
+     * Returns a link in the form of the custom menu.
+     *
+     * @param shell_item $link The link.
+     * @return \stdClass
+     */
+    private function get_node(shell_item $link): \stdClass {
+        $attributes = [];
+        foreach ($link->get_link_attributes() as $name => $value) {
+            $attributes[] = ['name' => $name, 'value' => $value];
+        }
+        return (object) [
+            'moremenuid' => uniqid(),
+            'key' => $link->id,
+            'sort' => $link->id,
+            'text' => $link->label,
+            'title' => $link->newtab ? get_string('opensinnewwindow') : '',
+            'url' => $link->url?->out(),
+            'is_action_link' => (bool) $attributes,
+            'actionattributes' => $attributes,
+            'children' => array_map($this->get_node(...), $link->children),
+            'haschildren' => (bool) $link->children,
+        ];
     }
 
     /**

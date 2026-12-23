@@ -29,13 +29,10 @@ final class exam_config {
      * Creates the options.
      *
      * @param bool $calmtimer Whether the remaining time is shown in quiet colours until it gets short.
-     * @param bool $expandcanvas Whether questions with a drawing area or another tool can fill the window.
      */
     public function __construct(
         /** @var bool Whether the remaining time is shown in quiet colours until it gets short. */
         public readonly bool $calmtimer = true,
-        /** @var bool Whether questions with a drawing area or another tool can fill the window. */
-        public readonly bool $expandcanvas = true,
     ) {
     }
 }

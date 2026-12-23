@@ -102,35 +102,6 @@ class behat_theme_kenda extends behat_base {
     }
 
     /**
-     * Presses a key while no field has the focus, or while the element that has it does not take text.
-     *
-     * @When I press the key :key on the page
-     * @param string $key The character.
-     */
-    public function i_press_the_key_on_the_page(string $key): void {
-        $this->execute_script(
-            "if (document.activeElement.closest('[data-region=\"kenda-keys\"]')) { document.activeElement.blur(); }",
-        );
-        behat_base::type_keys($this->getSession(), [$key]);
-        $this->wait_for_pending_js();
-    }
-
-    /**
-     * Checks which answer of the only question on the page is chosen.
-     *
-     * @Then answer :number of the question should be chosen
-     * @param int $number The place of the answer, 0 if none is chosen.
-     */
-    public function answer_of_the_question_should_be_chosen(int $number): void {
-        $found = (int) $this->evaluate_script(
-            "[...document.querySelectorAll('.que .answer input[type=radio]')].findIndex((input) => input.checked) + 1",
-        );
-        if ($found !== $number) {
-            throw new ExpectationException("Answer {$found} is chosen.", $this->getSession());
-        }
-    }
-
-    /**
      * Creates a page with two headings and enough text to scroll.
      *
      * @Given a page to read :name exists in course :course
@@ -170,18 +141,47 @@ class behat_theme_kenda extends behat_base {
     }
 
     /**
-     * Checks that people can read while they write.
+     * Puts a note into the browser, as version 0.10 of the theme did.
      *
-     * @Then the notes should not cover the text
+     * @Given this browser has the note :text of :username from an earlier version
+     * @param string $text The note.
+     * @param string $username The person.
      */
-    public function the_notes_should_not_cover_the_text(): void {
-        $covered = $this->evaluate_script(
-            "document.querySelector('[role=main] p').getBoundingClientRect().right"
-                . " - document.querySelector('.kenda-notes').getBoundingClientRect().left",
-        );
-        if ($covered > 0) {
-            throw new ExpectationException("The notes cover {$covered} pixels of the text.", $this->getSession());
-        }
+    public function this_browser_has_the_note(string $text, string $username): void {
+        global $CFG;
+
+        $site = json_encode("theme_kenda:{$CFG->wwwroot}");
+        $note = json_encode([
+            'userid' => (int) \core_user::get_user_by_username($username, 'id', null, MUST_EXIST)->id,
+            'courseid' => 2,
+            'cmid' => 3,
+            'course' => 'Biology',
+            'activity' => 'Cells',
+            'section' => 'Walls',
+            'time' => 1766000000000,
+            'text' => $text,
+        ]);
+        $this->execute_script(<<<JS
+            const request = indexedDB.open({$site}, 1);
+            request.onupgradeneeded = () => {
+                const store = request.result.createObjectStore('notes', {keyPath: 'id', autoIncrement: true});
+                store.createIndex('course', ['userid', 'courseid']);
+            };
+            request.onsuccess = () => {
+                const transaction = request.result.transaction('notes', 'readwrite');
+                transaction.objectStore('notes').add({$note});
+                transaction.oncomplete = () => {
+                    request.result.close();
+                    window.kendaNote = true;
+                };
+            };
+            JS);
+        $this->spin(function (): bool {
+            if (!$this->evaluate_script('window.kendaNote === true')) {
+                throw new ExpectationException('The note is not saved.', $this->getSession());
+            }
+            return true;
+        });
     }
 
     /**
@@ -204,40 +204,22 @@ class behat_theme_kenda extends behat_base {
     }
 
     /**
-     * Replaces the voices of the browser, which has none in tests.
+     * Checks that nothing stays at the bottom of the window, where it could cover the buttons of forms and of plugins.
      *
-     * @Given /^this device has a voice (?P<kind>of its own|from a service only)$/
-     * @param string $kind Whether the voice works without a service.
+     * @Then Kenda should have nothing at the bottom of the window
      */
-    public function this_device_has_a_voice(string $kind): void {
-        $local = json_encode($kind === 'of its own');
-        $this->execute_script(<<<JS
-            (() => {
-                const synthesis = window.speechSynthesis;
-                window.SpeechSynthesisUtterance = class extends EventTarget {
-                    constructor(text) {
-                        super();
-                        this.text = text;
-                    }
-                };
-                synthesis.getVoices = () => [{lang: 'en-GB', localService: {$local}, default: true}];
-                synthesis.speak = () => null;
-                synthesis.dispatchEvent(new Event('voiceschanged'));
-            })();
+    public function kenda_should_have_nothing_at_the_bottom(): void {
+        $found = $this->evaluate_script(<<<'JS'
+            [...document.querySelectorAll('[class*="kenda-"]:not(html):not(body)')].filter((element) => {
+                const style = getComputedStyle(element);
+                const box = element.getBoundingClientRect();
+                return ['fixed', 'sticky'].includes(style.position) && box.height > 0 && box.height < innerHeight / 2
+                    && box.bottom > innerHeight - 100;
+            }).map((element) => element.className).join(', ')
             JS);
-    }
-
-    /**
-     * Presses an arrow key while nothing on the page has the focus.
-     *
-     * @When I press the arrow key :direction on the page
-     * @param string $direction left or right.
-     */
-    public function i_press_the_arrow_key_on_the_page(string $direction): void {
-        $this->execute_script('document.activeElement.blur();');
-        $key = $direction === 'left' ? behat_keys::ARROW_LEFT : behat_keys::ARROW_RIGHT;
-        behat_base::type_keys($this->getSession(), [$key]);
-        $this->wait_for_pending_js();
+        if ($found) {
+            throw new ExpectationException("These are at the bottom: {$found}", $this->getSession());
+        }
     }
 
     /**

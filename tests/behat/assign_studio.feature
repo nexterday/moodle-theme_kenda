@@ -27,7 +27,7 @@ Feature: Hand in and grade an assignment
       | assign   | Report | BIO    | report   | 1                                   | 1                | rubric                            |
 
   @javascript @accessibility
-  Scenario: A student follows the steps, and a tutor grades with the keys
+  Scenario: A student follows the steps, and a tutor grades
     Given I am on the "Report" "assign activity" page logged in as "teacher1"
     And I go to "Report" advanced grading definition page
     And I set the following fields to these values:
@@ -52,11 +52,8 @@ Feature: Hand in and grade an assignment
     And I log out
     And I am on the "Report" "assign activity" page logged in as "tutor1"
     And I go to "Sam Student" "Report" activity advanced grading page
-    And I click on "Keyboard shortcuts" "text"
-    And I click on "Use these shortcuts" "checkbox"
-    And I click on "Keyboard shortcuts" "text"
-    And I press the key "3" on the page
-    And I press the key "2" on the page
+    And I click on ".criterion.first .level.last" "css_element"
+    And I click on ".criterion.last .level.odd" "css_element"
     And ".criterion.first .level.last.checked" "css_element" should exist
     And ".criterion.last .level.odd.checked" "css_element" should exist
     And I press "Save changes"

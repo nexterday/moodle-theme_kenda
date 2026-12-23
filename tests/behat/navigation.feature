@@ -64,7 +64,7 @@ Feature: Find my way with the Kenda navigation
     And I am on site homepage
     Then "body.kenda-workspace" "css_element" should exist
     And ".kenda-spaces" "css_element" should not exist
-    And I should see "Help"
+    And "Help" "link" should exist in the ".primary-navigation" "css_element"
 
   Scenario: The space for administration leads to the site administration
     Given I log in as "admin"
@@ -76,14 +76,14 @@ Feature: Find my way with the Kenda navigation
     And "Users" "link" should not exist in the ".kenda-rail" "css_element"
 
   @javascript
-  Scenario: Someone who teaches one course and studies in another changes the space with the keyboard
+  Scenario: Someone who teaches one course and studies in another changes the space
     Given I log in as "both1"
     And I click on "[data-kenda-panel=courses]" "css_element" in the ".kenda-rail" "css_element"
     And I should see "Biology" in the "#kenda-panel-courses" "css_element"
     And I should see "Chemistry" in the "#kenda-panel-courses" "css_element"
     And I press the escape key
     And I should not see "Chemistry" in the "#kenda-panel-courses" "css_element"
-    When I press the alt 2 key
+    When I click on "Teaching" "button" in the ".kenda-rail" "css_element"
     And ".kenda-rail [value=teaching][aria-current]" "css_element" should exist
     And I click on "[data-kenda-panel=courses]" "css_element" in the ".kenda-rail" "css_element"
     Then I should see "Biology" in the "#kenda-panel-courses" "css_element"
@@ -110,17 +110,30 @@ Feature: Find my way with the Kenda navigation
     And I should see "Reading" in the "page-header" "region"
 
   @javascript
-  Scenario: A small screen has the bar at the bottom
-    Given I change window size to "mobile"
+  Scenario: On a small screen, the menu button at the top has everything
+    Given the following config values are set as admin:
+      | custommenuitems | Library\|/course/index.php?library=1 |
+    And I change window size to "mobile"
     When I am on the "reading" "Activity" page logged in as "student1"
-    Then ".kenda-bar" "css_element" should be visible
-    And ".kenda-rail" "css_element" should not be visible
-    And I click on "More" "button" in the ".kenda-bar" "css_element"
-    And I should see "More" in the "#kenda-panel-more" "css_element"
-    And I press the escape key
-    And I click on "[data-kenda-panel=courses]" "css_element" in the ".kenda-bar" "css_element"
+    Then ".kenda-rail" "css_element" should not be visible
+    And Kenda should have nothing at the bottom of the window
+    And I click on "[data-kenda-panel=more]" "css_element" in the ".navbar" "css_element"
+    And I should see "Dashboard" in the "#kenda-panel-more" "css_element"
+    And I should see "Grades" in the "#kenda-panel-more" "css_element"
+    And I should see "Library" in the "#kenda-panel-more" "css_element"
+    And I click on "[data-kenda-panel=courses]" "css_element" in the "#kenda-panel-more" "css_element"
     And I click on "Look into Biology" "button" in the "#kenda-panel-courses" "css_element"
     And I should see "Reading" in the "#kenda-panel-peek" "css_element"
+
+  @javascript
+  Scenario: The custom menu of the site stays in the bar at the top
+    Given the following config values are set as admin:
+      | custommenuitems | Library\|/course/index.php?library=1 |
+    When I am on the "reading" "Activity" page logged in as "student1"
+    Then I should see "Library" in the ".primary-navigation" "css_element"
+    And I should not see "Dashboard" in the ".primary-navigation" "css_element"
+    And I click on "More" "button" in the ".kenda-rail" "css_element"
+    And I should not see "Library" in the "#kenda-panel-more" "css_element"
 
   @javascript @accessibility
   Scenario: The navigation can be used by everybody

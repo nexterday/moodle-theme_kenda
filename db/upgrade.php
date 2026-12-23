@@ -63,5 +63,19 @@ function xmldb_theme_kenda_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026122209, 'theme', 'kenda');
     }
 
+    if ($oldversion < 2026122300) {
+        // There are no keyboard shortcuts any more.
+        $DB->delete_records('user_preferences', ['name' => 'theme_kenda_shortcuts']);
+
+        // The focus view only opens with its button. Activities without it stay without.
+        $modes = json_decode((string) get_config('theme_kenda', 'stagemodes'), true);
+        if (is_array($modes)) {
+            $modes = array_filter($modes, fn($mode) => $mode === 'off');
+            set_config('stagemodes', $modes ? json_encode($modes) : '', 'theme_kenda');
+        }
+
+        upgrade_plugin_savepoint(true, 2026122300, 'theme', 'kenda');
+    }
+
     return true;
 }

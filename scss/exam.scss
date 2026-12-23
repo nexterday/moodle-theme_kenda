@@ -113,10 +113,10 @@
     font-size: 0.8125rem;
 }
 
-// Text in exams has a size of its own. It works like the text size of the browser, so nothing is zoomed. The bar, the time
-// and the row of buttons at the bottom must not cover what gets the focus.
+// Text in exams has a size of its own. It works like the text size of the browser, so nothing is zoomed. The bar and
+// the time must not cover what gets the focus.
 [data-kenda-text] {
-    scroll-padding-block: calc(#{$navbar-height} + 4rem) 6rem;
+    scroll-padding-block: calc(#{$navbar-height} + 4rem) 1rem;
 }
 
 @each $size in (110, 125, 150) {
@@ -193,77 +193,7 @@
     }
 }
 
-// The buttons to the other pages of the attempt are always in reach, unless the window is very low.
-@media (min-height: 30rem) {
-    .kenda-exam #responseform .submitbtns {
-        position: sticky;
-        inset-block-end: 0;
-        z-index: $zindex-sticky - 2;
-        justify-content: center;
-        gap: 0.75rem;
-        padding-block: 0.75rem;
-        background-color: var(--kenda-surface);
-        border-block-start: 1px solid var(--kenda-border);
-    }
-
-    // Floating buttons of plugins are in the corners. They would always cover a button there.
-    .kenda-exam #responseform .submitbtns .mod_quiz-next-nav {
-        margin-inline-start: 0;
-    }
-}
-
-.kenda-exam-expand {
-    margin-block-start: 0.7em;
-
-    > * {
-        pointer-events: none;
-    }
-}
-
-// A question that fills the window between the bar and the row of buttons. It stays where it is in the page, so answers are
-// kept and tools in frames are not loaded again.
-.kenda-exam-large {
-    overflow: hidden;
-
-    .kenda-exam-expanded {
-        position: fixed;
-        inset-block: $navbar-height 0;
-        inset-inline: 0;
-        z-index: $zindex-sticky - 4;
-        margin: 0;
-        padding: 4rem 1rem 5.5rem;
-        overflow: auto;
-        background-color: var(--kenda-surface);
-    }
-
-    .kenda-exam-expanded .kenda-exam-expand {
-        position: fixed;
-        inset-block-start: calc(#{$navbar-height} + 0.75rem);
-        inset-inline-start: 1rem;
-        z-index: $zindex-sticky - 3;
-        margin: 0;
-    }
-
-    #quiz-timer-wrapper {
-        position: fixed;
-        inset-block-start: calc(#{$navbar-height} + 0.75rem);
-        inset-inline-end: 1rem;
-    }
-
-    #responseform .submitbtns {
-        position: fixed;
-        inset-block-end: 0;
-        inset-inline: 0;
-        z-index: $zindex-sticky - 2;
-        padding: 0.75rem 1rem;
-    }
-}
-
 @include media-breakpoint-down(md) {
-    .kenda-exam #responseform .submitbtns {
-        justify-content: flex-end;
-    }
-
     .kenda-exam-bar {
         gap: 0.5rem;
         padding-inline: 0.5rem;

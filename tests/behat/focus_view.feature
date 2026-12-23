@@ -30,20 +30,20 @@ Feature: Work with a tool in the focus view
       | theme | kenda |
 
   @javascript
-  Scenario Outline: A tool opens in the focus view and is not loaded again when I leave it
+  Scenario Outline: A tool is not loaded again when I open and leave the focus view
     When I am on the "tool" "Activity" page logged in as "<user>"
-    Then "body.kenda-stage" "css_element" should exist
+    Then "body.kenda-stage" "css_element" should not exist
+    And I mark the content of the "#contentframe" frame
+    And I click on "Focus view" "button"
+    And "body.kenda-stage" "css_element" should exist
     And I should see "Simulation" in the ".kenda-stage-bar" "css_element"
     And ".kenda-rail" "css_element" should not be visible
     And "#page-header" "css_element" should not be visible
     And the content of the page should have its own coordinates
-    And I mark the content of the "#contentframe" frame
     And I click on "Leave focus view" "button"
     And "body.kenda-stage" "css_element" should not exist
     And ".kenda-rail" "css_element" should be visible
     And the content of the page should have its own coordinates
-    And I click on "Focus view" "button"
-    And ".kenda-rail" "css_element" should not be visible
     And the "#contentframe" frame should not have been loaded again
 
     Examples:
@@ -53,15 +53,12 @@ Feature: Work with a tool in the focus view
       | teacher1 |
 
   @javascript
-  Scenario: The tool stays closed after I left the focus view, until I open it again
+  Scenario: The focus view never opens by itself
     Given I am on the "tool" "Activity" page logged in as "student1"
-    And I click on "Leave focus view" "button"
-    When I reload the page
-    And I wait "2" seconds
-    Then ".kenda-rail" "css_element" should be visible
     And I click on "Focus view" "button"
-    And I reload the page
-    And "body.kenda-stage" "css_element" should exist
+    When I reload the page
+    Then ".kenda-rail" "css_element" should be visible
+    And "body.kenda-stage" "css_element" should not exist
 
   @javascript
   Scenario: I look at the course from the focus view and go back to it
@@ -77,9 +74,8 @@ Feature: Work with a tool in the focus view
 
   @javascript
   Scenario: Navigation that an activity adds as a block stays within reach
-    Given the following config values are set as admin:
-      | stagemodes | {"book":"always"} | theme_kenda |
-    When I am on the "book" "Activity" page logged in as "student1"
+    Given I am on the "book" "Activity" page logged in as "student1"
+    When I click on "Focus view" "button"
     Then "body.kenda-stage" "css_element" should exist
     And I should see "Cells" in the "#theme_boost-drawers-blocks" "css_element"
 
@@ -94,15 +90,16 @@ Feature: Work with a tool in the focus view
   @javascript
   Scenario: The focus view on a small screen
     Given I change window size to "mobile"
-    When I am on the "tool" "Activity" page logged in as "student1"
+    And I am on the "tool" "Activity" page logged in as "student1"
+    When I click on "Focus view" "button"
     Then ".kenda-stage-bar" "css_element" should be visible
-    And ".kenda-bar" "css_element" should not be visible
+    And Kenda should have nothing at the bottom of the window
     And I click on "Leave focus view" "button"
-    And ".kenda-bar" "css_element" should be visible
+    And ".kenda-stage-bar" "css_element" should not be visible
 
   Scenario: An administrator switches the focus view off for an activity
     Given I log in as "admin"
-    And I navigate to "Appearance > Themes" in site administration
+    And I visit "/admin/themeselector.php"
     And I click on "Edit theme settings 'Kenda'" "link" in the "#theme-card-kenda" "css_element"
     When I set the field "External tool" to "Off"
     And I press "Save changes"

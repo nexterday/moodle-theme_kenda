@@ -26,6 +26,7 @@
     * drawer - Whether it opens the list of courses.
     * current - Value for aria-current, empty if the entry is not the current one.
     * attributes - More HTML attributes: name, value.
+    * newtab - Whether the link opens in a new tab.
 
     Example context (json):
     {
@@ -34,7 +35,8 @@
         "icon": "<i class=\"icon fa fa-graduation-cap\" aria-hidden=\"true\"></i>",
         "drawer": true,
         "current": "true",
-        "attributes": [{"name": "data-example", "value": "1"}]
+        "attributes": [{"name": "data-example", "value": "1"}],
+        "newtab": false
     }
 }}
 {{#url}}
@@ -42,7 +44,8 @@
         }}{{#drawer}} data-kenda-panel="courses"{{/drawer}}{{!
         }}{{#attributes}} {{name}}="{{value}}"{{/attributes}}>
         <span class="kenda-item-icon" aria-hidden="true">{{{icon}}}</span>
-        <span class="kenda-item-label">{{{label}}}</span>
+        <span class="kenda-item-label">{{{label}}}{{#newtab}} {{#pix}}i/externallink, core{{/pix}}{{!
+            }}<span class="visually-hidden">{{#str}}opensinnewwindowbracketed{{/str}}</span>{{/newtab}}</span>
     </a>
 {{/url}}
 {{^url}}

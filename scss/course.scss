@@ -167,40 +167,6 @@ summary.kenda-start-head {
     }
 }
 
-.kenda-undo {
-    position: fixed;
-    inset-block-end: 5.5rem;
-    inset-inline: 1rem;
-    z-index: $zindex-sticky + 1;
-    display: flex;
-    justify-content: center;
-    pointer-events: none;
-}
-
-.kenda-undo-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    max-width: 40rem;
-    padding: 0.5rem 1rem;
-    background-color: var(--kenda-surface);
-    border: 1px solid var(--kenda-border);
-    border-radius: var(--kenda-radius);
-    box-shadow: $box-shadow;
-    color: var(--kenda-text);
-    pointer-events: auto;
-}
-
-.kenda-undo-text {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.kenda-chosen {
-    outline: 3px solid var(--bs-link-color);
-    outline-offset: 2px;
-}
-
 // Why something is not open yet reads as one label.
 .kenda-workspace .availability-excerpt {
     display: inline-block;

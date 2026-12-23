@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Keeps notes in the database of the browser. Nothing is sent anywhere.
+ * The notes that earlier versions of the theme kept in the database of the browser. Nothing is sent anywhere.
  *
  * @module     theme_kenda/notes_store
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -24,8 +24,7 @@
 
 const DATABASE = 'theme_kenda';
 const STORE = 'notes';
-
-let database = null;
+const INDEX = 'course';
 
 /**
  * Waits for a request to the database.
@@ -39,57 +38,65 @@ const wait = (request) => new Promise((resolve, reject) => {
 });
 
 /**
- * Waits until a change is written.
- *
- * @param {Function} change Gets the store and returns a request.
- * @returns {Promise} The result of the request.
- */
-const write = (change) => new Promise((resolve, reject) => {
-    const transaction = database.transaction(STORE, 'readwrite');
-    const request = change(transaction.objectStore(STORE));
-    transaction.oncomplete = () => resolve(request.result);
-    transaction.onabort = () => reject(transaction.error);
-});
-
-/**
- * Opens the database. Fails if the browser does not allow it.
+ * Opens the database of a site. It is not created if it is not there.
  *
  * @param {String} site Address of the site. Sites in folders of one server share their databases.
+ * @returns {Promise<IDBDatabase|null>} Null if there is none.
  */
-export const open = async(site) => {
-    const request = indexedDB.open(`${DATABASE}:${site}`, 1);
+const open = async(site) => {
+    const request = indexedDB.open(`${DATABASE}:${site}`);
+    let isNew = false;
     request.onupgradeneeded = () => {
-        const store = request.result.createObjectStore(STORE, {keyPath: 'id', autoIncrement: true});
-        store.createIndex('course', ['userid', 'courseid']);
+        isNew = true;
+        request.transaction.abort();
     };
-    database = await wait(request);
-    // Another tab may need a newer version one day.
-    database.onversionchange = () => database.close();
+    try {
+        return await wait(request);
+    } catch (error) {
+        if (isNew) {
+            return null;
+        }
+        throw error;
+    }
 };
 
 /**
- * Returns the notes that a person took in a course.
+ * Returns all notes that a person took on a site.
  *
+ * @param {String} site Address of the site.
  * @param {Number} userid The person.
- * @param {Number} courseid The course.
- * @returns {Promise<Object[]>} The oldest first.
+ * @returns {Promise<Object[]>} By course, the oldest first.
  */
-export const getNotes = (userid, courseid) => wait(
-    database.transaction(STORE).objectStore(STORE).index('course').getAll([userid, courseid])
-);
+export const getNotes = async(site, userid) => {
+    const database = await open(site);
+    if (!database) {
+        return [];
+    }
+    try {
+        // Lists are greater than any number.
+        const range = IDBKeyRange.bound([userid], [userid, []]);
+        return await wait(database.transaction(STORE).objectStore(STORE).index(INDEX).getAll(range));
+    } finally {
+        database.close();
+    }
+};
 
 /**
- * Saves a note.
+ * Deletes notes.
  *
- * @param {Object} note The note. One that was removed keeps its id.
- * @returns {Promise<Number>} The id.
+ * @param {String} site Address of the site.
+ * @param {Object[]} notes The notes.
  */
-export const saveNote = (note) => write((store) => store.put(note));
-
-/**
- * Removes a note.
- *
- * @param {Number} id The note.
- * @returns {Promise}
- */
-export const removeNote = (id) => write((store) => store.delete(id));
+export const removeNotes = async(site, notes) => {
+    const database = await open(site);
+    try {
+        const transaction = database.transaction(STORE, 'readwrite');
+        notes.forEach(({id}) => transaction.objectStore(STORE).delete(id));
+        await new Promise((resolve, reject) => {
+            transaction.oncomplete = resolve;
+            transaction.onabort = () => reject(transaction.error);
+        });
+    } finally {
+        database.close();
+    }
+};

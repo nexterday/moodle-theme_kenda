@@ -210,19 +210,19 @@ final class shell_test extends \advanced_testcase {
         $this->assertSame('teaching', shell::create($this->create_page())->get_space());
         $this->assertTrue($data['teaching']);
         $this->assertSame([false, true], array_column($data['spaces'], 'current'));
-        $this->assertSame([1, 2], array_column($data['spaces'], 'key'));
         $this->assertSame('learning', $spaces->get_current(['learning', 'admin']));
     }
 
     /**
-     * Visitors and guests get the main menu of Moodle and no spaces. A page without a menu stays as it is in Boost.
+     * Visitors and guests get the main menu of Moodle and no spaces. A page without any menu stays as it is in Boost.
      */
     public function test_visitors(): void {
         set_config('custommenuitems', "Help|/help.php\nContact|/contact.php");
         $this->setGuestUser();
         $data = $this->export($this->create_page('/'));
         $this->assertFalse($data['hasspaces']);
-        $this->assertContains('Help', array_column($data['items'], 'label'));
+        $this->assertContains('Calendar', array_column($data['items'], 'label'));
+        $this->assertSame(['Help', 'Contact'], array_column($data['menu'], 'label'));
         $this->assertNotContains('dashboard', array_column($data['items'], 'id'));
 
         set_config('custommenuitems', '');
@@ -243,11 +243,74 @@ final class shell_test extends \advanced_testcase {
         $data = $this->export($this->create_page());
 
         $more = array_column($data['more'], 'url', 'label');
+        $menu = array_column($data['menu'], 'url', 'label');
         $this->assertStringEndsWith('/local/plugin/index.php', $more['Plugin page']);
-        $this->assertStringEndsWith('/help.php', $more['Help: Phone &amp; mail'] ?? $more['Help: Phone & mail'] ?? '');
-        $this->assertSame('https://example.com/library?a=1&b=2', $more['Library']);
-        $this->assertEmpty(array_intersect(array_column($data['items'], 'url'), $more));
+        $this->assertStringEndsWith('/help.php', $menu['Help: Phone &amp; mail'] ?? $menu['Help: Phone & mail'] ?? '');
+        $this->assertSame('https://example.com/library?a=1&b=2', $menu['Library']);
+        $this->assertEmpty(array_intersect(array_column($data['items'], 'url'), [...$more, ...$menu]));
+        $this->assertEmpty(array_intersect($menu, $more));
         $this->assertSame(['dashboard', 'courses', 'deadlines', 'grades'], array_column($data['items'], 'id'));
+    }
+
+    /**
+     * Returns the entries of the bar at the top, as the page of Boost gets them.
+     *
+     * @param moodle_page $page The page.
+     * @return array[] Data of the entries.
+     */
+    private function get_header(moodle_page $page): array {
+        $output = $page->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $data = shell::create($page)->export_menu($output);
+        return json_decode(json_encode($data['nodecollection'] ?? $data['nodearray'] ?? []), true);
+    }
+
+    /**
+     * The bar at the top has the custom menu of the site with its lists, and then the links of plugins.
+     */
+    public function test_header_menu(): void {
+        set_config('custommenuitems', "Help\n-Phone|/help.php\nLibrary|https://example.com/library");
+        $links = [
+            new shell_item('a', 'Campus', new url('https://example.com/campus'), newtab: true),
+            new shell_item('b', 'Rooms', new url('/rooms.php'), children: [new shell_item('c', 'Lab', new url('/lab.php'))]),
+        ];
+        $this->redirectHook(build_shell::class, fn(build_shell $hook) => $hook->set_config(
+            new shell_config(items: $hook->get_config()->items, menu: $links),
+        ));
+        [$user] = $this->create_person('student');
+        $this->setUser($user);
+        $page = $this->create_page();
+
+        $this->assertContains('kenda-has-menu', shell::create($page)->get_body_classes());
+        $header = $this->get_header($page);
+        $this->assertSame(['Help', 'Library', 'Campus', 'Rooms'], array_column($header, 'text'));
+        $this->assertSame(['Phone'], array_column($header[0]['children'], 'text'));
+        $this->assertSame(['Lab'], array_column($header[3]['children'], 'text'));
+        $this->assertContains(['name' => 'target', 'value' => '_blank'], $header[2]['actionattributes']);
+
+        $menu = array_column($this->export($page)['menu'], null, 'label');
+        $this->assertSame(['Help: Phone', 'Library', 'Campus', 'Rooms', 'Rooms: Lab'], array_keys($menu));
+        $this->assertTrue($menu['Campus']['newtab']);
+        $this->assertFalse($menu['Rooms']['newtab']);
+        $this->assertSame(['https://example.com/campus'], $this->export($page)['newtabs']);
+    }
+
+    /**
+     * Without links of the site, the bar at the top has no menu. Simple view has the links in the panel "More".
+     */
+    public function test_no_header_menu(): void {
+        [$user] = $this->create_person('student');
+        $this->setUser($user);
+        $page = $this->create_page();
+        $this->assertSame([], $this->get_header($page));
+        $this->assertNotContains('kenda-has-menu', shell::create($page)->get_body_classes());
+
+        set_config('custommenuitems', 'Library|https://example.com/library');
+        set_config('simpleview', 1, 'theme_kenda');
+        $page = $this->create_page();
+        $this->assertSame([], $this->get_header($page));
+        $data = $this->export($page);
+        $this->assertSame([], $data['menu']);
+        $this->assertContains('https://example.com/library', array_column($data['more'], 'url'));
     }
 
     /**

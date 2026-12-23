@@ -17,16 +17,15 @@
 namespace theme_kenda\privacy;
 
 use core_privacy\local\metadata\collection;
-use core_privacy\local\request\transform;
 use core_privacy\local\request\user_preference_provider;
 use core_privacy\local\request\writer;
 use theme_kenda\local\reading_comfort;
-use theme_kenda\local\shortcuts;
 use theme_kenda\local\spaces;
 use theme_kenda\local\text_size;
 
 /**
- * Privacy provider. The theme remembers the space, the look of text and the keys someone chose. Notes stay in the browser.
+ * Privacy provider. The theme remembers the space and the look of text that someone chose. Notes of earlier versions
+ * are only in the browser.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -43,7 +42,6 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
     public static function get_metadata(collection $collection): collection {
         $collection->add_user_preference(spaces::PREFERENCE, 'privacy:metadata:preference:space');
         $collection->add_user_preference(text_size::PREFERENCE, 'privacy:metadata:preference:examtext');
-        $collection->add_user_preference(shortcuts::PREFERENCE, 'privacy:metadata:preference:shortcuts');
         foreach (reading_comfort::NAMES as $preference => $name) {
             $collection->add_user_preference($preference, "privacy:metadata:preference:read{$name}");
         }
@@ -78,16 +76,6 @@ class provider implements \core_privacy\local\metadata\provider, user_preference
                 text_size::PREFERENCE,
                 get_string('percents', 'core', $size),
                 get_string('privacy:metadata:preference:examtext', 'theme_kenda'),
-            );
-        }
-
-        $shortcuts = get_user_preferences(shortcuts::PREFERENCE, null, $userid);
-        if ($shortcuts !== null) {
-            writer::export_user_preference(
-                'theme_kenda',
-                shortcuts::PREFERENCE,
-                transform::yesno($shortcuts),
-                get_string('privacy:metadata:preference:shortcuts', 'theme_kenda'),
             );
         }
 

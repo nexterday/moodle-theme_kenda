@@ -25,7 +25,7 @@ use moodle_url;
 use theme_kenda\local\stage_modes;
 
 /**
- * The focus view of an activity: everything around the content makes room, and a slim bar leads back.
+ * The focus view of an activity, behind a button: everything around the content makes room, and a slim bar leads back.
  *
  * The content stays where it is in the page, so tools in frames are not loaded again.
  *
@@ -39,15 +39,12 @@ class stage implements renderable, templatable {
      * Creates the view.
      *
      * @param moodle_page $page The page of an activity.
-     * @param string $mode One of the modes that offer the view.
      * @param bool $peek Whether the bar offers a look at the course.
      * @param bool $palette Whether the bar offers the search.
      */
     private function __construct(
         /** @var moodle_page The page of an activity. */
         private readonly moodle_page $page,
-        /** @var string One of the modes that offer the view. */
-        public readonly string $mode,
         /** @var bool Whether the bar offers a look at the course. */
         private readonly bool $peek,
         /** @var bool Whether the bar offers the search. */
@@ -65,20 +62,14 @@ class stage implements renderable, templatable {
      * @return self|null Null if the page does not have such a view.
      */
     public static function create(moodle_page $page, shell $shell): ?self {
-        if (!$page->cm || $page->pagelayout !== 'incourse' || $page->user_is_editing()) {
+        if (
+            !$page->cm || $page->pagelayout !== 'incourse' || $page->user_is_editing()
+            || !stage_modes::has_button($page->cm->modname)
+        ) {
             return null;
-        }
-        $mode = stage_modes::get($page->cm->modname, $shell->config->stagemodes);
-        if ($mode === stage_modes::OFF) {
-            return null;
-        }
-        // Tabs such as the results or the questions of a quiz are not what the mode is about.
-        $tab = $page->has_secondary_navigation() ? $page->secondarynav?->activenode : null;
-        if ($tab && $tab->key !== 'modulepage') {
-            $mode = stage_modes::BUTTON;
         }
         $features = $shell->config->features;
-        return new self($page, $mode, $features['peek'], $features['commandpalette']);
+        return new self($page, $features['peek'], $features['commandpalette']);
     }
 
     /**
@@ -99,7 +90,6 @@ class stage implements renderable, templatable {
             'peek' => $this->peek,
             'palette' => $this->palette,
             'searchurl' => (new moodle_url('/course/search.php'))->out(false),
-            'mode' => $this->mode,
         ];
     }
 }

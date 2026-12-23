@@ -29,9 +29,9 @@ Feature: Search from anywhere with the Kenda navigation
       | theme | kenda |
 
   @javascript
-  Scenario: A student goes to another activity with the keyboard
+  Scenario: A student goes to another activity with the search
     Given I am on the "reading" "Activity" page logged in as "student1"
-    When I press the ctrl k key
+    When I click on "Search" "button" in the "#usernavigation" "css_element"
     And I set the field "Search for a page, a course or an activity" to "heart"
     And I should see "Heart lab" in the "#kenda-palette-list" "css_element"
     And I should not see "Heart secret"
@@ -55,7 +55,7 @@ Feature: Search from anywhere with the Kenda navigation
   @javascript
   Scenario: The search says when there is nothing, and closes again
     Given I log in as "student1"
-    When I press the ctrl k key
+    When I click on "Search" "button" in the "#usernavigation" "css_element"
     And I set the field "Search for a page, a course or an activity" to "xyzzy"
     Then I should see "Nothing found. Try another word."
     And I press the escape key
@@ -64,7 +64,7 @@ Feature: Search from anywhere with the Kenda navigation
   @javascript
   Scenario: An administrator finds a setting
     Given I log in as "admin"
-    When I press the ctrl k key
+    When I click on "Search" "button" in the "#usernavigation" "css_element"
     And I set the field "Search for a page, a course or an activity" to "manage authentication"
     And I click on "[role=option]" "css_element" in the "[data-region=kenda-palette-found]" "css_element"
     Then I should see "Manage authentication" in the "region-main" "region"
@@ -82,7 +82,7 @@ Feature: Search from anywhere with the Kenda navigation
   @javascript @accessibility
   Scenario: The search can be used by everybody
     Given I am on the "reading" "Activity" page logged in as "student1"
-    When I press the ctrl k key
+    When I click on "Search" "button" in the "#usernavigation" "css_element"
     And I set the field "Search for a page, a course or an activity" to "heart"
     And I should see "Results: 1" in the "#kenda-panel-palette" "css_element"
     Then the "#kenda-panel-palette" "css_element" should meet accessibility standards

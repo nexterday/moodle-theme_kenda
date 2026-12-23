@@ -46,6 +46,8 @@ final class shell_item {
      * @param string $icon A Moodle icon such as i/course, or theme_kenda:name for one of a plugin.
      * @param bool $drawer Whether it opens the list of courses. The link still works without JavaScript.
      * @param string[] $attributes More HTML attributes by name, as plain text.
+     * @param shell_item[] $children Entries below this one. Only the menu at the top has such lists.
+     * @param bool $newtab Whether a link opens in a new tab.
      */
     public function __construct(
         /** @var string Technical name. */
@@ -59,6 +61,10 @@ final class shell_item {
         public readonly bool $drawer = false,
         /** @var string[] More HTML attributes. */
         public readonly array $attributes = [],
+        /** @var shell_item[] Entries below this one. */
+        public readonly array $children = [],
+        /** @var bool Whether a link opens in a new tab. */
+        public readonly bool $newtab = false,
     ) {
         $iscourses = $drawer && $url && $url->compare(new moodle_url('/my/courses.php'), URL_MATCH_BASE);
         $this->url = $iscourses ? course_list::get_url() : $url;
@@ -100,6 +106,15 @@ final class shell_item {
     }
 
     /**
+     * Returns the attributes that a link needs because of where it opens.
+     *
+     * @return string[] By name.
+     */
+    public function get_link_attributes(): array {
+        return $this->newtab && $this->url ? ['target' => '_blank', 'rel' => 'noopener'] : [];
+    }
+
+    /**
      * Returns the data for the template theme_kenda/shell_item.
      *
      * @param renderer_base $output The renderer.
@@ -109,7 +124,7 @@ final class shell_item {
     public function export(renderer_base $output, string $current = ''): array {
         [$component, $icon] = str_contains($this->icon, ':') ? explode(':', $this->icon, 2) : ['core', $this->icon];
         $attributes = [];
-        foreach ($this->attributes as $name => $value) {
+        foreach ($this->attributes + $this->get_link_attributes() as $name => $value) {
             $attributes[] = ['name' => $name, 'value' => $value];
         }
 
@@ -121,6 +136,7 @@ final class shell_item {
             'drawer' => $this->drawer,
             'current' => $current,
             'attributes' => $attributes,
+            'newtab' => $this->newtab,
         ];
     }
 }

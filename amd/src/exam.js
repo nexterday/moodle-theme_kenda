@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Tools on the page around an exam: remaining time, size of the text, flagged questions and larger work areas.
+ * Tools on the page around an exam: remaining time, size of the text and flagged questions.
  *
  * Only classes and attributes change. Questions never move to another place in the page: answers could get lost, and a tool
  * in a frame would load again. If something here fails, the quiz works as usual.
@@ -40,20 +40,6 @@ const SELECTORS = {
     calm: '.kenda-exam-calm',
     timer: '#quiz-timer-wrapper',
     timeLeft: '#quiz-time-left',
-    question: '.que',
-    info: '.info',
-    // Questions where images are dragged are not here. Their pictures have a fixed size, so they gain nothing.
-    tool: 'canvas, svg, iframe, object, embed',
-    // Text editors have frames, and formulas can be drawings.
-    noTool: '.tox, .editor_atto, .editor_tiny, mjx-container, .MathJax',
-    expandTemplate: '#kenda-exam-expand',
-    expand: '[data-action="kenda-exam-expand"]',
-    expandLabel: '[data-region="label"]',
-};
-
-const CLASSES = {
-    page: 'kenda-exam-large',
-    question: 'kenda-exam-expanded',
 };
 
 const TEXT_PREFERENCE = 'theme_kenda_examtext';
@@ -61,12 +47,6 @@ const TEXT_PREFERENCE = 'theme_kenda_examtext';
 // From how many seconds on the time counts as short.
 const TIME_SOON = 600;
 const TIME_LAST = 120;
-
-// How high something has to be to count as a tool, in pixels.
-const MIN_HEIGHT = 150;
-
-let expanded = null;
-let scrollPosition = 0;
 
 /**
  * Tells people with a screen reader about a change.
@@ -172,7 +152,6 @@ const setupPanel = () => {
     button.setAttribute('popovertarget', panel.id);
     panel.addEventListener('click', (event) => {
         if (event.target.closest(SELECTORS.questionLink)) {
-            collapse();
             panel.hidePopover();
         }
     });
@@ -212,94 +191,6 @@ const setupTextSize = (sizes) => {
 };
 
 /**
- * Tells whether a question has a drawing area or another tool that is worth more room.
- *
- * @param {HTMLElement} question The question.
- * @returns {Boolean}
- */
-const hasTool = (question) => [...question.querySelectorAll(SELECTORS.tool)].some(
-    (element) => element.getBoundingClientRect().height >= MIN_HEIGHT && !element.closest(SELECTORS.noTool)
-);
-
-/**
- * Changes the text of a button for the work area.
- *
- * @param {HTMLElement} question The question.
- */
-const swapLabel = (question) => {
-    const label = question.querySelector(`${SELECTORS.expand} ${SELECTORS.expandLabel}`);
-    [label.textContent, label.dataset.collapse] = [label.dataset.collapse, label.textContent];
-};
-
-/**
- * Gives the open question its normal size again.
- */
-const collapse = () => {
-    if (!expanded) {
-        return;
-    }
-    const question = expanded;
-    expanded = null;
-    question.classList.remove(CLASSES.question);
-    document.body.classList.remove(CLASSES.page);
-    swapLabel(question);
-    window.scrollTo({top: scrollPosition, behavior: 'instant'});
-    window.dispatchEvent(new Event('resize'));
-};
-
-/**
- * Lets a question fill the window.
- *
- * @param {HTMLElement} question The question.
- */
-const expand = (question) => {
-    scrollPosition = window.scrollY;
-    expanded = question;
-    question.classList.add(CLASSES.question);
-    document.body.classList.add(CLASSES.page);
-    swapLabel(question);
-    window.dispatchEvent(new Event('resize'));
-};
-
-/**
- * Adds a button to every question with a tool, as soon as the tool has its size.
- */
-const setupWorkAreas = () => {
-    const template = document.querySelector(SELECTORS.expandTemplate);
-    if (!template) {
-        return;
-    }
-    const observer = new ResizeObserver((entries) => entries.forEach(({target}) => {
-        const info = target.querySelector(SELECTORS.info);
-        if (info && hasTool(target)) {
-            observer.unobserve(target);
-            info.append(template.content.cloneNode(true));
-        }
-    }));
-    document.querySelectorAll(SELECTORS.question).forEach((question) => observer.observe(question));
-
-    document.addEventListener('click', (event) => {
-        const question = event.target.closest(SELECTORS.expand)?.closest(SELECTORS.question);
-        if (!question) {
-            return;
-        }
-        if (question === expanded) {
-            collapse();
-        } else {
-            expand(question);
-        }
-    });
-    // Nobody should type into a question that is covered.
-    document.addEventListener('focusin', (event) => {
-        const question = event.target.closest(SELECTORS.question);
-        if (expanded && question && question !== expanded) {
-            collapse();
-            event.target.scrollIntoView({block: 'center'});
-        }
-    });
-};
-
-/**
  * Starts the module.
  *
  * @param {Number[]} sizes The sizes of the text in percent.
@@ -309,5 +200,4 @@ export const init = (sizes) => {
     setupPanel();
     watchFlags();
     watchTime();
-    setupWorkAreas();
 };

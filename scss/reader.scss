@@ -1,4 +1,4 @@
-// Help for reading: the bar above the text, the panels that it opens, the notes, and the end of a chapter.
+// Help for reading: the bar above the text, the panels that it opens, and the end of a chapter.
 
 $kenda-reader-height: 3rem !default;
 
@@ -95,10 +95,6 @@ $kenda-reader-height: 3rem !default;
     }
 }
 
-.kenda-reader-last {
-    margin-inline-start: auto;
-}
-
 .kenda-reader-panel {
     position: absolute;
     inset-block-start: 100%;
@@ -169,12 +165,8 @@ $kenda-reader-height: 3rem !default;
     position: fixed;
     z-index: $zindex-sticky - 4;
     border-radius: var(--kenda-radius-sm);
-    box-shadow: 0 0 0 3px var(--kenda-primary);
-    pointer-events: none;
-}
-
-.kenda-reader-fading {
     box-shadow: 0 0 0 200vmax rgba(var(--bs-body-bg-rgb), 0.75);
+    pointer-events: none;
 }
 
 // What a person likes is inherited, so anything that has its own look keeps it.
@@ -209,76 +201,6 @@ $kenda-reader-height: 3rem !default;
     scroll-margin-block-start: calc(#{$navbar-height} + #{$kenda-reader-height} + 0.75rem);
 }
 
-.kenda-notes {
-    position: fixed;
-    inset-block: calc(#{$navbar-height} + #{$kenda-reader-height} + 1rem) 1rem;
-    inset-inline-end: 1rem;
-    z-index: $zindex-sticky - 2;
-    width: 22rem;
-    max-width: calc(100vw - 2rem);
-    padding: 1rem;
-    overflow: auto;
-    background-color: var(--kenda-surface);
-    border: 1px solid var(--kenda-border);
-    border-radius: var(--kenda-radius);
-    box-shadow: $box-shadow;
-    color: var(--kenda-text);
-}
-
-.kenda-notes-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.kenda-notes-title {
-    margin: 0;
-    font-size: 1.25rem;
-}
-
-.kenda-notes-status {
-    min-height: 2rem;
-    margin-block: 0.5rem;
-}
-
-.kenda-notes-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.kenda-notes-item {
-    margin-block-end: 0.75rem;
-    padding: 0.75rem;
-    background-color: var(--kenda-primary-soft);
-    border-radius: var(--kenda-radius-sm);
-}
-
-.kenda-notes-about {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-}
-
-.kenda-notes-text {
-    margin: 0;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-}
-
-.kenda-notes-tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-block-end: 0.75rem;
-
-    &[hidden] {
-        display: none;
-    }
-}
-
 .kenda-chapter-end {
     margin-block-start: 2rem;
     padding-block-start: 1rem;
@@ -311,39 +233,8 @@ $kenda-reader-height: 3rem !default;
     white-space: normal;
 }
 
-.kenda-keys-book {
-    margin-block-start: 1rem;
-}
-
-// Core and plugins can have a bar at the bottom.
-.hasstickyfooter .kenda-notes {
-    inset-block-end: 5rem;
-}
-
-@include media-breakpoint-up(lg) {
-    // The text makes room, so that people can read while they write.
-    .kenda-notes-open #page.drawers .main-inner {
-        padding-inline-end: var(--kenda-notes-room, 0.5rem);
-    }
-}
-
-@include media-breakpoint-down(lg) {
-    // The bar of the navigation is at the bottom.
-    .kenda-notes,
-    .hasstickyfooter .kenda-notes {
-        inset-block: auto 5rem;
-        max-height: 55vh;
-    }
-}
-
 @include media-breakpoint-down(md) {
     .kenda-reader-label {
         @include visually-hidden();
-    }
-
-    .kenda-notes {
-        inset-inline: 0.5rem;
-        width: auto;
-        max-width: none;
     }
 }

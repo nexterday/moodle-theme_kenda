@@ -25,7 +25,7 @@ use moodle_url;
 use theme_kenda\local\studios;
 
 /**
- * Help for people who build a course: adding something from the keyboard, undo, and a way to start with an empty course.
+ * Help for people who build a course: adding something by its name, undo, and a way to start with an empty course.
  *
  * @package    theme_kenda
  * @copyright  2026 Nexterday {@link https://github.com/Nexterday}
@@ -93,7 +93,6 @@ class course_tools implements renderable, templatable {
             'courseid' => (int) $this->page->course->id,
             'contextid' => $context->id,
             'completionurl' => $hascompletion ? (new moodle_url('/course/editbulkcompletion.php', $id))->out(false) : '',
-            'keys' => $editing ? (new keys(keys::COURSE, $this->quickadd))->export_for_template($output) : null,
             'empty' => $this->empty,
             'addurl' => self::get_add_url((int) $this->page->course->id)->out(false),
             'importurl' => has_capability('moodle/restore:restoretargetimport', $context)

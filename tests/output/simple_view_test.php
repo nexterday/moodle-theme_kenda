@@ -99,7 +99,7 @@ final class simple_view_test extends \advanced_testcase {
         $this->assertTrue($shell->simple);
         $this->assertContains('kenda-simple', $shell->get_body_classes());
         $data = $shell->export_for_template($PAGE->get_renderer('core'));
-        $this->assertCount(4, $data['items']);
+        $this->assertSame(['home', 'text', 'help'], array_column($data['items'], 'id'));
 
         $names = fn(array $items) => array_column($items, 'title');
         $before = [...$names($full['items']), ...$names($full['more'])];

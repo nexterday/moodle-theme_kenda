@@ -2,7 +2,7 @@
 Feature: Take a quiz that is not an exam
   In order to know what to expect and to work quickly
   As a person in a course
-  I need an overview before the start, and keys if I want them
+  I need an overview before the start, and nothing in my way
 
   Background:
     Given the following "users" exist:
@@ -56,46 +56,17 @@ Feature: Take a quiz that is not an exam
       | tutor1   | Preview quiz |
       | teacher1 | Preview quiz |
 
-  @javascript
-  Scenario: I switch the keys on and answer with them
-    Given I am on the "check" "Activity" page logged in as "student1"
-    And I press "Attempt quiz"
-    And I click on "Start attempt" "button" in the "Start attempt" "dialogue"
-    And I press the key "2" on the page
-    And answer "0" of the question should be chosen
-    When I click on "Keyboard shortcuts" "text"
-    And I click on "Use these shortcuts" "checkbox"
-    And I press the key "2" on the page
-    Then answer "2" of the question should be chosen
-    And I press the key "f" on the page
-    And I should see "Remove flag"
-    And I press the key "n" on the page
-    And I should see "Cells have a wall."
-    And I press the key "1" on the page
-    And the field "True" matches value "1"
-    And I press the key "p" on the page
-    And I should see "Which one is odd?"
-    And answer "2" of the question should be chosen
-    And the content of the page should have its own coordinates
-
-  @javascript
-  Scenario: A quiz without a way back has no keys to leave the page
-    Given I am on the "steps" "Activity" page logged in as "student1"
-    And I press "Attempt quiz"
-    When I click on "Keyboard shortcuts" "text"
-    And I click on "Use these shortcuts" "checkbox"
-    Then I should not see "Previous page" in the ".kenda-keys" "css_element"
-    And I press the key "n" on the page
-    And I should see "Cells have a wall."
-
   @javascript @accessibility
-  Scenario: The overview and the list of keys can be used by everybody
+  Scenario: Nothing covers the questions, and the overview can be used by everybody
     Given I am on the "check" "Activity" page logged in as "student1"
     And the page should meet accessibility standards
-    When I am on the "steps" "Activity" page
     And I press "Attempt quiz"
-    And I click on "Keyboard shortcuts" "text"
-    Then the page should meet accessibility standards
+    When I click on "Start attempt" "button" in the "Start attempt" "dialogue"
+    Then I should see "Which one is odd?"
+    And Kenda should have nothing at the bottom of the window
+    And the content of the page should have its own coordinates
+    And I press "Next page"
+    And I should see "Cells have a wall."
 
   Scenario: An administrator switches the additions off
     Given the following config values are set as admin:

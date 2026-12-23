@@ -14,7 +14,7 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * The bar above pages and books: outline, reading time, the look of the text, one paragraph at a time, and listening.
+ * The bar above pages and books: outline, reading time, the look of the text, and one paragraph at a time.
  *
  * The text itself is not changed, except that headings without an id get one, so that the outline can link to them.
  *
@@ -28,7 +28,6 @@ import Pending from 'core/pending';
 import {getString} from 'core/str';
 import {setUserPreference} from 'core_user/repository';
 import {countWords, getBlocks, getHeadings, getRoot} from 'theme_kenda/reader_text';
-import {createUtterance, getLanguage, getVoices, isSupported} from 'theme_kenda/voices';
 
 const SELECTORS = {
     bar: '[data-region="kenda-reader"]',
@@ -40,12 +39,9 @@ const SELECTORS = {
     comfort: '[data-region="kenda-reader-comfort"]',
     focus: '[data-short="focus"]',
     frame: '[data-region="kenda-reader-frame"]',
-    listen: '[data-action="kenda-reader-listen"]',
-    listenLabel: '[data-region="kenda-reader-listen-label"]',
 };
 
 const CLASSES = {
-    fading: 'kenda-reader-fading',
     link: 'kenda-reader-link',
     sub: 'kenda-reader-sub',
 };
@@ -63,10 +59,8 @@ let bar = null;
 let frame = null;
 let headings = [];
 let blocks = [];
-// The paragraph that is read aloud, and the one that the person chose.
-let spoken = null;
+// The paragraph that the person chose.
 let chosen = null;
-let speech = 0;
 
 /**
  * Fills the outline.
@@ -165,12 +159,11 @@ const getScrolledBlock = () => {
  * Puts the frame around the paragraph that is read.
  */
 const updateFrame = () => {
-    const element = spoken ?? (isFocused() ? chosen ?? getScrolledBlock() : null);
+    const element = isFocused() ? chosen ?? getScrolledBlock() : null;
     frame.hidden = !element;
     if (!element) {
         return;
     }
-    frame.classList.toggle(CLASSES.fading, isFocused());
     const {top, left, width, height} = element.getBoundingClientRect();
     // Physical sides, because the numbers come from the window.
     frame.style.top = `${top - MARGIN}px`;
@@ -237,103 +230,6 @@ const changeComfort = async(input) => {
 };
 
 /**
- * Shows whether the text is read aloud.
- *
- * @param {Boolean} active Whether it is.
- */
-const showListening = async(active) => {
-    const button = bar.querySelector(SELECTORS.listen);
-    button.setAttribute('aria-pressed', String(active));
-    button.querySelector(SELECTORS.listenLabel).textContent
-        = await getString(active ? 'readaloudstop' : 'readaloud', 'theme_kenda');
-};
-
-/**
- * Stops reading aloud.
- */
-const stopListening = () => {
-    speech++;
-    spoken = null;
-    window.speechSynthesis.cancel();
-    updateFrame();
-    showListening(false);
-};
-
-/**
- * Reads a paragraph aloud, then the ones after it.
- *
- * @param {Number} index The paragraph.
- * @param {Number} id Which start of reading this belongs to.
- */
-const speak = (index, id) => {
-    if (id !== speech) {
-        return;
-    }
-    if (index >= blocks.length) {
-        stopListening();
-        return;
-    }
-    const {element, text} = blocks[index];
-    const utterance = createUtterance(element, text);
-    if (!utterance) {
-        // A quotation in a language that this device does not speak.
-        speak(index + 1, id);
-        return;
-    }
-    utterance.addEventListener('end', () => speak(index + 1, id));
-    utterance.addEventListener('error', () => {
-        if (id === speech) {
-            stopListening();
-        }
-    });
-
-    spoken = element;
-    const {top, bottom} = element.getBoundingClientRect();
-    if (top < bar.getBoundingClientRect().bottom || bottom > window.innerHeight) {
-        element.scrollIntoView({block: 'center'});
-    }
-    updateFrame();
-    window.speechSynthesis.speak(utterance);
-};
-
-/**
- * Starts to read aloud at the first paragraph that is in view.
- */
-const startListening = () => {
-    blocks = getBlocks(root);
-    const edge = bar.getBoundingClientRect().bottom;
-    const start = blocks.findIndex(({element}) => element.getBoundingClientRect().top >= edge);
-    speech++;
-    window.speechSynthesis.cancel();
-    showListening(true);
-    speak(Math.max(0, start), speech);
-};
-
-/**
- * Offers to listen, if this device has a voice for the text.
- */
-const setupListening = () => {
-    if (!isSupported()) {
-        return;
-    }
-    const button = bar.querySelector(SELECTORS.listen);
-    const update = () => {
-        button.hidden = !getVoices(getLanguage(root)).length || !blocks.length;
-    };
-    button.addEventListener('click', () => {
-        if (spoken) {
-            stopListening();
-        } else {
-            startListening();
-        }
-    });
-    // Some browsers load their voices late, and some keep talking when the page is gone.
-    window.speechSynthesis.addEventListener?.('voiceschanged', update);
-    window.addEventListener('pagehide', () => window.speechSynthesis.cancel());
-    update();
-};
-
-/**
  * Closes the panels of the bar when the person goes on.
  */
 const setupMenus = () => {
@@ -372,7 +268,6 @@ export const init = async() => {
     blocks = getBlocks(root);
     setupOutline();
     setupMoves();
-    setupListening();
     bar.querySelector(SELECTORS.comfort).addEventListener('change', (event) => changeComfort(event.target));
     updateOutline();
     updateFrame();

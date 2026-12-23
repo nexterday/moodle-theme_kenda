@@ -22,7 +22,6 @@ use mod_quiz\quiz_settings;
 use moodle_page;
 use PHPUnit\Framework\Attributes\CoversClass;
 use stdClass;
-use theme_kenda\local\shortcuts;
 use theme_kenda\local\studios;
 
 /**
@@ -35,8 +34,6 @@ use theme_kenda\local\studios;
  */
 #[CoversClass(mod_quiz_renderer::class)]
 #[CoversClass(quiz_brief::class)]
-#[CoversClass(keys::class)]
-#[CoversClass(shortcuts::class)]
 #[CoversClass(studios::class)]
 final class quiz_studio_test extends \advanced_testcase {
     #[\Override]
@@ -159,42 +156,6 @@ final class quiz_studio_test extends \advanced_testcase {
         $this->assertDebuggingCalled();
         $this->assertStringContainsString('From a plugin', $html);
         $this->assertStringNotContainsString('kenda-', $html);
-    }
-
-    /**
-     * Attempts have the list of keys. Exams do not, and sequential quizzes have no keys that leave the page.
-     */
-    public function test_attempt(): void {
-        $cases = [
-            ['free', 'incourse', true, true],
-            ['sequential', 'incourse', true, false],
-            ['free', 'secure', false, false],
-        ];
-        foreach ($cases as [$navigation, $layout, $haskeys, $turnpages]) {
-            $quiz = $this->create_quiz(['navmethod' => $navigation]);
-            $student = $this->getDataGenerator()->create_and_enrol(get_course($quiz->course));
-            $this->setUser($student);
-            $quizobj = quiz_settings::create($quiz->id, $student->id);
-            $attempt = quiz_prepare_and_start_new_attempt($quizobj, 1, null);
-            $attemptobj = \mod_quiz\quiz_attempt::create($attempt->id);
-
-            $slots = $attemptobj->get_slots(0);
-            $html = $this->get_renderer($quiz, $layout)->attempt_form($attemptobj, 0, $slots, $attempt->id, -1);
-            $this->assertStringContainsString('id="responseform"', $html);
-            $this->assertSame($haskeys, str_contains($html, 'data-action="kenda-keys-toggle"'), $layout);
-            $this->assertSame($turnpages, str_contains($html, get_string('keysprevious', 'theme_kenda')), $navigation);
-            $this->assertStringNotContainsString(' checked>', strstr($html, 'kenda-keys-toggle') ?: '');
-        }
-    }
-
-    /**
-     * The keys are off until the person switches them on.
-     */
-    public function test_shortcuts(): void {
-        $this->setUser($this->getDataGenerator()->create_user());
-        $this->assertFalse(shortcuts::are_on());
-        set_user_preference(shortcuts::PREFERENCE, 1);
-        $this->assertTrue(shortcuts::are_on());
     }
 
     /**

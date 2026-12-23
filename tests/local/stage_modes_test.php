@@ -39,25 +39,22 @@ final class stage_modes_test extends \advanced_testcase {
     }
 
     /**
-     * Settings win over the modes of a plugin, and every activity without a mode has the button.
+     * Every activity has the button, unless the setting takes it away.
      */
-    public function test_order(): void {
-        $this->assertSame('auto', stage_modes::get('lti'));
-        $this->assertSame('button', stage_modes::get('neverheardof'));
-        $this->assertSame('button', stage_modes::get('lti', ['quiz' => 'auto']));
-        $this->assertSame('button', stage_modes::get('quiz', ['quiz' => 'nonsense']));
+    public function test_button(): void {
+        $this->assertTrue(stage_modes::has_button('lti'));
+        $this->assertTrue(stage_modes::has_button('neverheardof'));
 
         set_config('stagemodes', '{"lti":"off","quiz":"always"}', 'theme_kenda');
-        $this->assertSame('off', stage_modes::get('lti'));
-        $this->assertSame('always', stage_modes::get('quiz', ['quiz' => 'auto']));
-        $this->assertSame('auto', stage_modes::get('scorm'));
+        $this->assertFalse(stage_modes::has_button('lti'));
+        $this->assertTrue(stage_modes::has_button('quiz'));
     }
 
     /**
      * A damaged setting is the same as none.
      */
     public function test_damaged_setting(): void {
-        foreach (['', '{', '"off"', '{"lti":"maybe"}', '{"lti":["off"]}', '["off"]'] as $value) {
+        foreach (['', '{', '"off"', '{"lti":"maybe"}', '{"lti":["off"]}', '["off"]', '{"lti":"auto"}'] as $value) {
             set_config('stagemodes', $value, 'theme_kenda');
             $this->assertSame([], stage_modes::get_settings(), $value);
         }
@@ -79,9 +76,9 @@ final class stage_modes_test extends \advanced_testcase {
         $this->assertNotSame('', $setting->write_setting('off'));
 
         // Someone may have removed a module for a moment. Its mode only changes if the form has a field for it.
-        set_config('stagemodes', '{"removed":"always","scorm":"off"}', 'theme_kenda');
+        set_config('stagemodes', '{"removed":"off","scorm":"off"}', 'theme_kenda');
         $setting->write_setting(['scorm' => '']);
-        $this->assertSame(['removed' => 'always'], $setting->get_setting());
+        $this->assertSame(['removed' => 'off'], $setting->get_setting());
     }
 
     /**
@@ -89,10 +86,10 @@ final class stage_modes_test extends \advanced_testcase {
      */
     public function test_form(): void {
         $this->setAdminUser();
-        $html = (new setting_stage_modes())->output_html(['lti' => 'always']);
+        $html = (new setting_stage_modes())->output_html(['lti' => 'off']);
 
         $this->assertStringContainsString('name="s_theme_kenda_stagemodes[quiz]"', $html);
-        $this->assertSame(1, substr_count($html, '<option value="always" selected>'));
+        $this->assertSame(1, substr_count($html, '<option value="off" selected>'));
         $count = count(\core_component::get_plugin_list('mod'));
         $this->assertSame($count, substr_count($html, '<select'));
         $this->assertSame($count - 1, substr_count($html, '<option value="" selected>'));

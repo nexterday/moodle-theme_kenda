@@ -67,6 +67,18 @@ Feature: Use Simple view of the Kenda theme
     And I should see "What does membrane mean?"
     And I should see "What is a cell?" in the "Sam Student" "core_message > Message conversation"
 
+  @javascript @accessibility
+  Scenario: On a small screen, the places are at the start of the page
+    Given I change window size to "mobile"
+    When I am on the "cell" "Activity" page logged in as "student1"
+    Then I should see "Get help" in the ".kenda-simple-bar" "css_element"
+    And I should see "Text size" in the ".kenda-simple-bar" "css_element"
+    And Kenda should have nothing at the bottom of the window
+    And the page should meet accessibility standards
+    And the ".kenda-simple-bar" "css_element" should meet accessibility standards with "best-practice" extra tests
+    And I click on "More" "button" in the ".kenda-simple-bar" "css_element"
+    And I should see "Grades" in the "#kenda-panel-more" "css_element"
+
   Scenario: People who teach keep the full navigation and can open a preview
     Given I am on the "Biology" course page logged in as "teacher1"
     And "body.kenda-simple" "css_element" should not exist

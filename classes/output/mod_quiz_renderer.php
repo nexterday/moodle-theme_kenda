@@ -55,19 +55,4 @@ class mod_quiz_renderer extends \mod_quiz\output\renderer {
             );
         }, fn() => $original($messages));
     }
-
-    #[\Override]
-    public function attempt_form($attemptobj, $page, $slots, $id, $nextpage) {
-        $html = parent::attempt_form($attemptobj, $page, $slots, $id, $nextpage);
-        // Exams have their own page, and no keys that could change an answer by accident.
-        if ($this->page->pagelayout === 'secure') {
-            return $html;
-        }
-        return $this->enhance(studios::QUIZ, function () use ($attemptobj, $html): string {
-            // There is no way back in a sequential quiz, so a single key must not leave the page.
-            $keys = new keys(keys::QUIZ, $attemptobj->get_quiz()->navmethod === QUIZ_NAVMETHOD_FREE);
-            return \core\output\html_writer::div($html, 'kenda-attempt')
-                . $this->render_from_template('theme_kenda/keys', $keys->export_for_template($this));
-        }, fn() => $html);
-    }
 }
