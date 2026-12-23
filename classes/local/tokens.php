@@ -42,6 +42,16 @@ final class tokens {
     /** @var int Largest corner radius in pixels. */
     public const MAX_RADIUS = 32;
 
+    /** @var string The font that Moodle has, or the one of the device. */
+    public const FONT_DEVICE = 'device';
+
+    /** @var string[] Fonts to choose from. Those with a name come with the theme or the device, never from another site. */
+    public const FONTS = [
+        self::FONT_DEVICE => '',
+        'clear' => '"Atkinson Hyperlegible Next", Verdana, "DejaVu Sans", sans-serif',
+        'serif' => 'Charter, "Bitstream Charter", Cambria, Georgia, serif',
+    ];
+
     /** @var float Contrast that WCAG 2.2 AA requires between text and its background. */
     public const TEXT_CONTRAST = 4.5;
 
@@ -57,21 +67,27 @@ final class tokens {
     /** @var int Corner radius of large surfaces in pixels. */
     public readonly int $radius;
 
+    /** @var string One of the FONTS. */
+    public readonly string $font;
+
     /**
      * Creates a set of tokens. Values that cannot be used fall back to the default.
      *
      * @param string $primary Main colour.
      * @param string $accent Second colour.
      * @param int $radius Corner radius in pixels.
+     * @param string $font One of the FONTS.
      */
     public function __construct(
         string $primary = self::DEFAULT_PRIMARY,
         string $accent = self::DEFAULT_ACCENT,
         int $radius = self::DEFAULT_RADIUS,
+        string $font = self::FONT_DEVICE,
     ) {
         $this->primary = self::clean_colour($primary, self::DEFAULT_PRIMARY);
         $this->accent = self::clean_colour($accent, self::DEFAULT_ACCENT);
         $this->radius = $radius >= 0 && $radius <= self::MAX_RADIUS ? $radius : self::DEFAULT_RADIUS;
+        $this->font = isset(self::FONTS[$font]) ? $font : self::FONT_DEVICE;
     }
 
     /**
@@ -88,6 +104,7 @@ final class tokens {
             self::clean_colour((string) ($settings->brandcolor ?? ''), $base->primary),
             self::clean_colour((string) ($settings->accentcolor ?? ''), $base->accent),
             is_numeric($radius) ? (int) $radius : $base->radius,
+            ($settings->font ?? '') ?: $base->font,
         );
     }
 
@@ -117,6 +134,14 @@ final class tokens {
             'border-radius-lg' => "{$this->radius}px",
             'card-border-radius' => "{$this->radius}px",
         ];
+        if (self::FONTS[$this->font]) {
+            $variables['font-family-sans-serif'] = self::FONTS[$this->font];
+        }
+        // Links in a light colour would be hard to read on white.
+        $link = self::get_readable($this->primary);
+        if ($link !== $this->primary) {
+            $variables['link-color'] = $link;
+        }
 
         $scss = '';
         foreach ($variables as $name => $value) {
@@ -151,6 +176,76 @@ final class tokens {
     }
 
     /**
+     * Returns the tokens as CSS rules that change a whole page, with buttons, links and letters of Bootstrap.
+     *
+     * This is for a look at something that is not in the stylesheet yet. It comes close, but only compiling the stylesheet
+     * changes every shade.
+     *
+     * @return string
+     */
+    public function get_preview_css(): string {
+        $text = self::get_text_colour($this->primary);
+        $link = self::get_readable($this->primary);
+        $css = $this->get_css() . "html:root{--bs-primary:{$this->primary};" . self::get_rgb_property('primary', $this->primary)
+            . "--bs-border-radius:{$this->get_small_radius()}px;--bs-border-radius-lg:{$this->radius}px;}";
+        $css .= "html:root:not([data-bs-theme=\"dark\"]){--bs-link-color:{$link};--bs-link-hover-color:{$link};"
+            . self::get_rgb_property('link-color', $link) . self::get_rgb_property('link-hover-color', $link) . '}';
+        $states = '';
+        foreach (['', 'hover-', 'active-', 'disabled-'] as $state) {
+            $states .= "--bs-btn-{$state}bg:{$this->primary};--bs-btn-{$state}border-color:{$this->primary};"
+                . "--bs-btn-{$state}color:{$text};";
+        }
+        $css .= "body .btn-primary{{$states}}";
+        return self::FONTS[$this->font] ? $css . 'body{font-family:' . self::FONTS[$this->font] . ';}' : $css;
+    }
+
+    /**
+     * Returns the property of Bootstrap with the parts of a colour.
+     *
+     * @param string $name Name of the property without the ending.
+     * @param string $colour The colour.
+     * @return string Empty for anything but a hexadecimal colour.
+     */
+    private static function get_rgb_property(string $name, string $colour): string {
+        $parts = self::get_parts($colour);
+        return $parts ? "--bs-{$name}-rgb:" . implode(',', $parts) . ';' : '';
+    }
+
+    /**
+     * Returns a shade of a colour that is easy to read on white: the colour itself, or a darker one.
+     *
+     * @param string $colour The colour. Anything but a hexadecimal colour stays as it is.
+     * @return string
+     */
+    public static function get_readable(string $colour): string {
+        $parts = self::get_parts($colour);
+        if (!$parts) {
+            return $colour;
+        }
+        for ($percent = 100; self::get_contrast($colour, '#ffffff') < self::TEXT_CONTRAST; $percent -= 2) {
+            $colour = vsprintf('#%02x%02x%02x', array_map(fn(int $part) => intdiv($part * $percent, 100), $parts));
+        }
+        return $colour;
+    }
+
+    /**
+     * Returns red, green and blue of a colour.
+     *
+     * @param string $colour The colour.
+     * @return int[] Numbers from 0 to 255, empty for anything but a hexadecimal colour.
+     */
+    private static function get_parts(string $colour): array {
+        if (!preg_match('/^#([0-9a-f]{3}){1,2}$/i', $colour)) {
+            return [];
+        }
+        $digits = ltrim($colour, '#');
+        if (strlen($digits) === 3) {
+            $digits = preg_replace('/./', '$0$0', $digits);
+        }
+        return array_map('hexdec', str_split($digits, 2));
+    }
+
+    /**
      * Returns the colour for text on a background: white if it is easy to read, otherwise black.
      *
      * @param string $background The background. White is used on anything but a hexadecimal colour.
@@ -182,14 +277,10 @@ final class tokens {
      * @return float Between 0 and 1.
      */
     private static function get_luminance(string $colour): float {
-        $digits = ltrim($colour, '#');
-        if (strlen($digits) === 3) {
-            $digits = preg_replace('/./', '$0$0', $digits);
-        }
-
+        $parts = self::get_parts($colour);
         $luminance = 0.0;
         foreach ([0.2126, 0.7152, 0.0722] as $index => $weight) {
-            $value = hexdec(substr($digits, $index * 2, 2)) / 255;
+            $value = $parts[$index] / 255;
             $luminance += $weight * ($value <= 0.04045 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4);
         }
         return $luminance;

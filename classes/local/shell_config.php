@@ -80,6 +80,9 @@ final class shell_config {
     /** @var string[] What the dashboard has below the next step, from CARDS. */
     public readonly array $cards;
 
+    /** @var string What plugins show above the content of the page, as HTML. */
+    public readonly string $above;
+
     /**
      * Creates the navigation. Everything that is left out gets a default.
      *
@@ -95,6 +98,7 @@ final class shell_config {
      * @param bool $simplepreview Whether Simple view is used anywhere, so that people who teach or manage can look at it.
      * @param string $courselayout How the pages of courses start, one of the constants of course_layout.
      * @param string[] $cards What the dashboard has below the next step, from CARDS.
+     * @param string $above What plugins show above the content of the page, as HTML.
      */
     public function __construct(
         string $variant = self::RAIL,
@@ -109,6 +113,7 @@ final class shell_config {
         bool $simplepreview = false,
         string $courselayout = course_layout::PLAIN,
         array $cards = self::CARDS,
+        string $above = '',
     ) {
         $this->variant = $variant === self::TOP ? self::TOP : self::RAIL;
         $this->items = $items;
@@ -122,6 +127,7 @@ final class shell_config {
         $this->simplepreview = $simplepreview;
         $this->courselayout = $courselayout;
         $this->cards = array_values(array_intersect(self::CARDS, $cards));
+        $this->above = $above;
     }
 
     /**
@@ -143,6 +149,7 @@ final class shell_config {
             $this->simplepreview,
             $this->courselayout,
             $this->cards,
+            $this->above,
         );
     }
 }

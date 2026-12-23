@@ -57,6 +57,46 @@ final class tokens_test extends \basic_testcase {
     }
 
     /**
+     * The font is only in the SCSS if it is not the one of Moodle.
+     */
+    public function test_font(): void {
+        $this->assertStringNotContainsString('font-family', (new tokens())->get_scss());
+        $tokens = tokens::from_settings((object) ['font' => 'serif']);
+        $this->assertStringContainsString('$font-family-sans-serif: Charter,', $tokens->get_scss());
+        $this->assertSame('serif', tokens::from_settings((object) ['font' => ''], $tokens)->font);
+        $this->assertSame(tokens::FONT_DEVICE, (new tokens(font: 'x; }'))->font);
+    }
+
+    /**
+     * Links get a darker shade of a colour that is hard to read on white.
+     */
+    public function test_readable_links(): void {
+        $this->assertSame('#123456', tokens::get_readable('#123456'));
+        $this->assertSame('teal', tokens::get_readable('teal'));
+        $this->assertStringNotContainsString('link-color', (new tokens('#123456'))->get_scss());
+        foreach (['#fd0', '#ffffff', '#7dd3fc'] as $colour) {
+            $shade = tokens::get_readable($colour);
+            $this->assertGreaterThanOrEqual(tokens::TEXT_CONTRAST, tokens::get_contrast($shade, '#ffffff'));
+            $this->assertStringContainsString("\$link-color: {$shade} !default;", (new tokens($colour))->get_scss());
+        }
+    }
+
+    /**
+     * For a look at a draft, one page also gets the colours of Bootstrap.
+     */
+    public function test_preview(): void {
+        $css = (new tokens('#fd0', font: 'clear'))->get_preview_css();
+        $this->assertStringStartsWith(':root{--kenda-primary:#fd0;', $css);
+        $this->assertStringContainsString('--bs-primary-rgb:255,221,0;', $css);
+        $this->assertStringContainsString('--bs-btn-color:#000000;', $css);
+        $this->assertStringContainsString('body{font-family:"Atkinson Hyperlegible Next"', $css);
+        $css = (new tokens('teal'))->get_preview_css();
+        $this->assertStringNotContainsString('-rgb:', $css);
+        $this->assertStringNotContainsString('font-family', $css);
+        $this->assertSame(substr_count($css, '{'), substr_count($css, '}'));
+    }
+
+    /**
      * Only colours are accepted as colours.
      *
      * @param string $colour The colour from the settings.

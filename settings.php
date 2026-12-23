@@ -71,6 +71,20 @@ if ($ADMIN->fulltree) {
     $setting->set_updatedcallback('theme_reset_all_caches');
     $page->add($setting);
 
+    $choices = ['' => get_string('fontdefault', 'theme_kenda')];
+    foreach (array_keys(tokens::FONTS) as $font) {
+        $choices[$font] = get_string("font_{$font}", 'theme_kenda');
+    }
+    $setting = new admin_setting_configselect(
+        'theme_kenda/font',
+        get_string('font', 'theme_kenda'),
+        get_string('font_desc', 'theme_kenda'),
+        '',
+        $choices,
+    );
+    $setting->set_updatedcallback('theme_reset_all_caches');
+    $page->add($setting);
+
     foreach (['backgroundimage', 'loginbackgroundimage'] as $name) {
         $setting = new admin_setting_configstoredfile(
             "theme_kenda/{$name}",

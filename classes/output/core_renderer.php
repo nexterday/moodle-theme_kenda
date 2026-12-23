@@ -20,6 +20,7 @@ use core\di;
 use core\hook\manager;
 use core_block\output\block_contents;
 use theme_kenda\hook\build_home;
+use theme_kenda\hook\build_logo;
 use theme_kenda\local\page_pattern;
 use theme_kenda\local\shell_config;
 use theme_kenda\local\small_blocks;
@@ -52,6 +53,9 @@ class core_renderer extends \theme_boost\output\core_renderer {
 
     /** @var course_start|null|false The start of a course page, false as long as nobody asked for it. */
     private course_start|null|false $coursestart = false;
+
+    /** @var \core\url|null|false The logo that a plugin has for the page, false as long as nobody asked for it. */
+    private \core\url|null|false $logo = false;
 
     /** @var int Number of blocks in the drawer. */
     private int $blockcount = 0;
@@ -91,6 +95,49 @@ class core_renderer extends \theme_boost\output\core_renderer {
             }
         }
         return parent::render_from_template($templatename, $context);
+    }
+
+    /**
+     * Returns the logo for the login page.
+     *
+     * @param int|null $maxwidth Largest width in pixels, null for any.
+     * @param int $maxheight Largest height in pixels.
+     * @return \core\url|false
+     */
+    public function get_logo_url($maxwidth = null, $maxheight = 200) {
+        return $this->get_own_logo() ?? parent::get_logo_url($maxwidth, $maxheight);
+    }
+
+    /**
+     * Returns the logo for the bar at the top.
+     *
+     * @param int $maxwidth Largest width in pixels.
+     * @param int $maxheight Largest height in pixels.
+     * @return \core\url|false
+     */
+    public function get_compact_logo_url($maxwidth = 300, $maxheight = 300) {
+        return $this->get_own_logo() ?? parent::get_compact_logo_url($maxwidth, $maxheight);
+    }
+
+    /**
+     * Returns the logo that a plugin has for the page.
+     *
+     * @return \core\url|null Null if the page has the one of Moodle.
+     */
+    private function get_own_logo(): ?\core\url {
+        if ($this->logo === false) {
+            $this->logo = null;
+            if (!during_initial_install()) {
+                try {
+                    $hook = new build_logo($this->page);
+                    di::get(manager::class)->dispatch($hook);
+                    $this->logo = $hook->get_url();
+                } catch (\Throwable $e) {
+                    $this->report($e);
+                }
+            }
+        }
+        return $this->logo;
     }
 
     /**
@@ -213,6 +260,7 @@ class core_renderer extends \theme_boost\output\core_renderer {
             ]) : '', '');
         $notice .= $this->render_enhancement(fn(shell $shell) => $shell->simple
             ? $this->render_from_template('theme_kenda/simple_bar', $shell->export_for_template($this)) : '', '');
+        $header .= $this->render_enhancement(fn(shell $shell) => $shell->config->above, '');
         return $notice . $header . $this->render_enhancement(function (shell $shell): string {
             if (!$shell->config->features['courseline']) {
                 return '';

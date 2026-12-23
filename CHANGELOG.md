@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0
+
+- **Letters**: a setting for the font of the whole site, from the site itself or the device.
+- Links get a darker shade if the brand colour is hard to read on white.
+- The search offers actions for administration: add a user or a course, purge caches, maintenance mode, updates, and install a plugin.
+- The hook `theme_kenda\hook\build_logo` lets plugins choose the logo for a page, and `shell_config` has the option `above` for something
+  between the header and the content.
+
 ## 0.12.0
 
 - **Your week**: people who learn can choose how many steps they want to do in a week, and see how many are done. Only they see it.

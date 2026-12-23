@@ -23,6 +23,7 @@ use core\url;
 use moodle_page;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use theme_kenda\hook\build_logo;
 use theme_kenda\hook\build_shell;
 use theme_kenda\local\course_list;
 use theme_kenda\local\shell_builder;
@@ -48,6 +49,7 @@ use theme_kenda\local\spaces;
 #[CoversClass(breadcrumbs::class)]
 #[CoversClass(core_renderer::class)]
 #[CoversClass(build_shell::class)]
+#[CoversClass(build_logo::class)]
 final class shell_test extends \advanced_testcase {
     #[\Override]
     protected function setUp(): void {
@@ -57,6 +59,7 @@ final class shell_test extends \advanced_testcase {
         // The tests are about the theme alone, whatever else is installed.
         $this->redirectHook(build_shell::class, fn() => null);
         $this->redirectHook(primary_extend::class, fn() => null);
+        $this->redirectHook(build_logo::class, fn() => null);
     }
 
     /**
@@ -149,6 +152,33 @@ final class shell_test extends \advanced_testcase {
         $ids = array_column($this->export($this->create_page())['items'], 'id');
         $this->assertContains('users', $ids);
         $this->assertNotContains('plugins', $ids);
+    }
+
+    /**
+     * Plugins can show something between the header and the content, and choose the logo.
+     */
+    public function test_plugins(): void {
+        $this->setAdminUser();
+        $above = '';
+        $this->redirectHook(build_shell::class, function (build_shell $hook) use (&$above): void {
+            $hook->set_config(new shell_config(above: $above));
+        });
+        $header = function (): string {
+            $page = $this->create_page();
+            return $page->get_renderer('core', null, RENDERER_TARGET_GENERAL)->full_header();
+        };
+        $before = $header();
+        $above = '<p>Above</p>';
+        $this->assertStringEndsWith($above, $header());
+        $this->assertStringNotContainsString($above, $before);
+
+        $output = $this->create_page()->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $this->assertFalse($output->get_logo_url());
+        $this->redirectHook(build_logo::class, fn(build_logo $hook) => $hook->set_url(new url('/own.png')));
+        $output = $this->create_page()->get_renderer('core', null, RENDERER_TARGET_GENERAL);
+        $this->assertStringEndsWith('/own.png', $output->get_logo_url()->out(false));
+        $this->assertStringEndsWith('/own.png', $output->get_compact_logo_url()->out(false));
+        $this->assertTrue($output->should_display_navbar_logo());
     }
 
     /**

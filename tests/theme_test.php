@@ -115,6 +115,7 @@ final class theme_test extends \advanced_testcase {
         set_config('brandcolor', '#ffdd00', 'theme_kenda');
         set_config('accentcolor', '#123456', 'theme_kenda');
         set_config('radius', 0, 'theme_kenda');
+        set_config('font', 'serif', 'theme_kenda');
         set_config('scsspre', '$kenda-radius-sm: 3px;', 'theme_kenda');
         set_config('scss', '.my-own-rule { color: $kenda-accent; }', 'theme_kenda');
         $css = $this->compile();
@@ -124,6 +125,9 @@ final class theme_test extends \advanced_testcase {
         $this->assert_css('/--kenda-radius:\s*0px/', $css);
         $this->assert_css('/--kenda-radius-sm:\s*3px/', $css);
         $this->assert_css('/\.my-own-rule\s*{[^}]*color:\s*#123456/', $css);
+        $this->assert_css('/--bs-font-sans-serif:\s*Charter/', $css);
+        // Yellow links would be hard to read.
+        $this->assert_not_css('/--bs-link-color:\s*(#ffdd00|#fd0)/', $css);
     }
 
     /**

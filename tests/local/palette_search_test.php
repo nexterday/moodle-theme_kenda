@@ -239,8 +239,19 @@ final class palette_search_test extends \advanced_testcase {
         $urls = implode(' ', array_column($groups[$group], 'url'));
         $this->assertStringContainsString('section=themesettingkenda#admin-brandcolor', $urls);
 
+        $names = fn(string $query): array => array_merge([], ...array_values($this->find($query)));
+        $actions = ['actionpurge', 'actionmaintenance', 'actionuser', 'actioncourse', 'actionupdates', 'actionplugin'];
+        foreach ($actions as $action) {
+            $label = get_string($action, 'theme_kenda');
+            $this->assertContains($label, $names($label));
+        }
+
         $this->setUser($this->getDataGenerator()->create_user());
         $this->assertArrayNotHasKey($group, $this->find('manage authentication'));
+        foreach ($actions as $action) {
+            $label = get_string($action, 'theme_kenda');
+            $this->assertNotContains($label, $names($label));
+        }
 
         // A role of the site's own making that may see the administration, but not change its settings.
         $roleid = $this->getDataGenerator()->create_role();

@@ -51,7 +51,7 @@ class palette_actions {
      */
     public function find(callable $rank, int $limit): array {
         $found = [];
-        foreach ([...$this->get_general(), ...$this->get_grading()] as $action) {
+        foreach ([...$this->get_general(), ...$this->get_grading(), ...$this->get_administration()] as $action) {
             $action['rank'] = $rank($action['label']);
             if ($action['rank']) {
                 $found[] = $action;
@@ -85,6 +85,37 @@ class palette_actions {
         }
         if (!empty($CFG->messaging) && isloggedin() && !isguestuser()) {
             $actions[] = self::create('actionmessage', new moodle_url('/message/index.php'), 't/message');
+        }
+        return $actions;
+    }
+
+    /**
+     * Returns what people who manage the site do most. Each link opens the page of Moodle, which asks before it does anything.
+     *
+     * @return array[]
+     */
+    private function get_administration(): array {
+        global $CFG;
+
+        $context = \context_system::instance();
+        $actions = [];
+        if (has_capability('moodle/user:create', $context)) {
+            $url = new moodle_url('/user/editadvanced.php', ['id' => -1]);
+            $actions[] = self::create('actionuser', $url, 't/add');
+        }
+        if (has_capability('moodle/course:create', $context)) {
+            $url = new moodle_url('/course/edit.php', ['category' => \core_course_category::get_default()->id]);
+            $actions[] = self::create('actioncourse', $url, 't/add');
+        }
+        if (!has_capability('moodle/site:config', $context)) {
+            return $actions;
+        }
+        $actions[] = self::create('actionpurge', new moodle_url('/admin/purgecaches.php'), 'i/reload');
+        $url = new moodle_url('/admin/settings.php', ['section' => 'maintenancemode']);
+        $actions[] = self::create('actionmaintenance', $url, 'i/settings');
+        $actions[] = self::create('actionupdates', new moodle_url('/admin/plugins.php'), 'i/settings');
+        if (empty($CFG->disableupdateautodeploy)) {
+            $actions[] = self::create('actionplugin', new moodle_url('/admin/tool/installaddon/index.php'), 't/add');
         }
         return $actions;
     }

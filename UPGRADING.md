@@ -2,6 +2,12 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.13.0
+
+- Upgrade `local_kenda` to 0.10.0 together with the theme, if you use it.
+- Sites with a light brand colour get darker links. Set `$link-color` under **Raw initial SCSS** to choose the colour yourself.
+- `theme_kenda\local\tokens` has a fourth value, the font. Plugins that create it without one keep the font of Moodle.
+
 ## 0.12.0
 
 - Upgrade `local_kenda` to 0.9.0 together with the theme, if you use it.

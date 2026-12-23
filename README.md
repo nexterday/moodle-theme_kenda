@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.12.0, not ready for production.
+**Status:** development version 0.13.0, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
 
@@ -33,7 +33,8 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   the progress and the next dates of a course without leaving the page.
 - **Search from anywhere.** Press the button at the top, and type a part of a name. The search finds
   pages of the navigation, tabs, activities of the course, courses, people to write to and, for administrators, pages and settings.
-  It also does things: add an activity, open the gradebook, grade an assignment, or turn editing on. It only offers what you may
+  It also does things: add an activity, open the gradebook, grade an assignment, or turn editing on. People who
+  manage the site can purge caches or add a user from there. It only offers what you may
   open or do.
 - **Always a way back.** The breadcrumbs start at the first page of the space. On a phone, they are a single step back.
 - **Room for the work.** In the **focus view**, an activity has the whole window, with a slim bar that leads back. It only opens
@@ -41,7 +42,8 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
   of a quiz, stays within reach.
 - **Blocks as cards.** Small blocks of the dashboard stand next to each other, all others have the whole width. In activities,
   a button with the number of blocks opens them.
-- **Your colours, few settings.** Choose a brand colour, an accent colour and how round the corners are.
+- **Your colours, few settings.** Choose a brand colour, an accent colour, how round the corners are, and the letters. Links get
+  a darker shade if the brand colour is hard to read.
 - **Quiet exams.** A quiz in Safe Exam Browser or in a full-screen window shows a bar with the name and the ID number of the
   student and the questions in full width. The quiz navigation opens with a button, the text can be larger, and the remaining
   time stays calm until it gets short. Nothing of Kenda leads out of the attempt.
@@ -86,6 +88,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Brand colour | Buttons, links and active items |
 | Accent colour | A second colour, used sparingly |
 | Rounded corners | Cards and panels; buttons and fields are a little less round |
+| Letters | Those of Moodle, clear and wide ones, or like in a book |
 | Background image, login page background image | As in Boost |
 | Unneeded blocks | Blocks left out of the "Add a block" menu |
 | Focus view | For every activity: whether it has the button |
@@ -98,10 +101,11 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 | Small blocks | Blocks that share a row on the dashboard |
 | Raw initial SCSS, raw SCSS | Your own variables and rules |
 
-Leave colours and corners empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
+Leave colours, corners and letters empty to use the preset of the companion plugin `local_kenda`, if it is installed. The theme works
 without it. With it, the preset can also switch off the quiet time in exams, and the site chooses the entries of the
 navigation, how courses start, a bar at the top instead of the rail, links of its own, pinned pages and an inbox. It can also give
-Simple view to the courses of some categories or to the members of some cohorts.
+Simple view to the courses of some categories or to the members of some cohorts. Its Studio changes most of these settings in a draft,
+with a preview and older versions to go back to, and adds a logo.
 
 The "My courses" page is switched off on new sites since Moodle 5.3. The course drawer works without it; its link to all
 courses then leads to the course categories.
