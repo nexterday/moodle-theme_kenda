@@ -39,6 +39,7 @@ final class features {
         'celebrate' => true,
         'whatsnew' => true,
         'simpleview' => false,
+        'pictures' => false,
         'coursecheck' => true,
         'studentview' => true,
         'studio_course' => true,
@@ -54,7 +55,7 @@ final class features {
 
     /** @var string[][] The features by who notices them. */
     public const GROUPS = [
-        'learning' => ['home', 'weeklygoal', 'celebrate', 'whatsnew', 'simpleview'],
+        'learning' => ['home', 'weeklygoal', 'celebrate', 'whatsnew', 'simpleview', 'pictures'],
         'teaching' => ['coursecheck', 'studentview', 'studio_course', 'studio_form'],
         'activities' => ['studio_quiz', 'studio_assign', 'studio_forum', 'studio_reader'],
         'site' => ['notices', 'signin', 'footer'],

@@ -2,7 +2,7 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
-**Status:** development version 0.14.0, not ready for production.
+**Status:** development version 0.15.0, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
 
@@ -22,6 +22,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 - **Simple view.** For people who are new to online courses: the next step, and a few places that never move, which are home,
   text size and help. On a phone, they are at the start of the page. **Get help** writes to a teacher and names the page.
   Everything else is under **More**.
+- **Pictures, if you want them.** Four small drawings beside the next step, for younger people. They are off on a new site.
 - **One place to start from.** A slim rail on the left leads to the dashboard, courses, dates and grades. Everything else in the
   main menu, plugins included, is under **More**. On a phone, the menu button at the top opens all of it.
 - **Your own links at the top.** The custom menu of Moodle stays in the bar at the top, with its lists.
@@ -94,7 +95,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 
 | Setting | What it changes |
 | --- | --- |
-| Features | A switch for each feature, in groups. All are on, except Simple view for everybody. |
+| Features | A switch for each feature, in groups. All are on, except Simple view for everybody and pictures. |
 | Brand colour | Buttons, links and active items |
 | Accent colour | A second colour, used sparingly |
 | Rounded corners | Cards and panels; buttons and fields are a little less round |
@@ -171,10 +172,6 @@ files and links show a message to people who still have some, with a button to s
   links of the menu are in the panel **More**.
 
 - Steps that were done and then undone do not count for the week.
-
-## Roadmap
-
-- Presets for more kinds of institutions
 
 ## Contributing and support
 

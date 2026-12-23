@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0
+
+- **Pictures beside the next step**: four small drawings for the dashboard of people who learn. Off until the site or its preset wants
+  them. They are decorations, so screen readers skip them.
+
 ## 0.14.0
 
 - **Features**: one page in the settings with a switch for everything that Kenda adds. A feature follows the preset of the site until

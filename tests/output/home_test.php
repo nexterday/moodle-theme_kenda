@@ -171,6 +171,35 @@ final class home_test extends \advanced_testcase {
     }
 
     /**
+     * The picture fits what the page says. It is not there unless the site wants it.
+     */
+    public function test_pictures(): void {
+        [$course, $first, $second] = $this->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course));
+        $this->assertSame('', $this->export_home()['picture']);
+
+        set_config('pictures', '1', 'theme_kenda');
+        $this->assertStringContainsString('next', $this->export_home()['picture']);
+        $this->complete($course, [$first, $second]);
+        $this->assertStringContainsString('done', $this->export_home()['picture']);
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertStringContainsString('start', $this->export_home()['picture']);
+    }
+
+    /**
+     * Pictures are small, and contain nothing that runs or comes from somewhere else.
+     */
+    public function test_picture_files(): void {
+        $files = glob(__DIR__ . '/../../pix/pictures/*.svg');
+        $this->assertCount(4, $files);
+        foreach ($files as $file) {
+            $svg = file_get_contents($file);
+            $this->assertLessThan(2048, strlen($svg), $file);
+            $this->assertDoesNotMatchRegularExpression('~<(script|style|image|text|foreign)|\\son|href|url\\(~i', $svg);
+        }
+    }
+
+    /**
      * If the next step is locked, it says why.
      */
     public function test_waiting(): void {
@@ -191,6 +220,8 @@ final class home_test extends \advanced_testcase {
 
         $data = $this->export_home();
         $this->assertStringContainsString('Third', $data['text']);
+        set_config('pictures', '1', 'theme_kenda');
+        $this->assertStringContainsString('wait', $this->export_home()['picture']);
         $this->assertStringContainsString('Available from', $data['reason']);
     }
 

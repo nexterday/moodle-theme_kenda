@@ -70,6 +70,27 @@ $kenda-home-gap: 1.5rem !default;
     }
 }
 
+// A picture beside the next step. Its size is known before it is loaded, so nothing moves.
+.kenda-hero-picture {
+    width: 7.5rem;
+    height: auto;
+    aspect-ratio: 4 / 3;
+}
+
+@include media-breakpoint-up(md) {
+    .kenda-hero-pictured {
+        position: relative;
+        padding-inline-end: 13rem;
+    }
+
+    .kenda-hero-picture {
+        position: absolute;
+        inset-block-start: 1.5rem;
+        inset-inline-end: 1.5rem;
+        width: 10rem;
+    }
+}
+
 // The lists are loaded after the page. They keep the same height with and without entries, so nothing moves.
 .kenda-home-main,
 .kenda-home-side {

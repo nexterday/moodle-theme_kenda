@@ -24,6 +24,7 @@
     * text - More about it.
     * button, url - The main button.
     * course, place - Where the step is, optional.
+    * picture - Address of a decoration, empty for none.
     * reason - What has to happen before the next step opens, as HTML, optional.
     * units, hasunits - See theme_kenda/path_units.
     * done - How much is done.
@@ -38,6 +39,7 @@
     {
         "course": "Biology",
         "place": "Unit 1 of 2, step 2 of 2",
+        "picture": "",
         "title": "Draw a cell",
         "text": "Assignment",
         "button": "Continue",
@@ -71,7 +73,8 @@
     }
 }}
 <div class="kenda-home" data-region="kenda-home">
-    <section class="kenda-hero" aria-labelledby="kenda-hero-title">
+    <section class="kenda-hero{{#picture}} kenda-hero-pictured{{/picture}}" aria-labelledby="kenda-hero-title">
+        {{#picture}}<img class="kenda-hero-picture" src="{{picture}}" alt="" width="160" height="120">{{/picture}}
         {{#course}}<p class="kenda-hero-place">{{{course}}}{{#place}}<span class="kenda-hero-step">{{place}}</span>{{/place}}</p>{{/course}}
         <h2 class="kenda-hero-title" id="kenda-hero-title">{{{title}}}</h2>
         {{#text}}<p class="kenda-hero-text">{{{text}}}</p>{{/text}}

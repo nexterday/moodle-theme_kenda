@@ -132,6 +132,8 @@ class home implements renderable, templatable {
     public function export_for_template(renderer_base $output): array {
         $courses = $this->simple ? $this->export_courses() : [];
         return $this->export_step() + $this->export_path($output) + [
+            'picture' => features::is_enabled('pictures')
+                ? $output->image_url('pictures/' . $this->get_picture(), 'theme_kenda')->out(false) : '',
             'simple' => $this->simple,
             'courses' => $courses,
             'hascourses' => (bool) $courses,
@@ -141,6 +143,20 @@ class home implements renderable, templatable {
             'calendarurl' => (new moodle_url('/calendar/view.php', ['view' => 'upcoming']))->out(false),
             'coursesurl' => course_list::get_url()->out(false),
         ];
+    }
+
+    /**
+     * Returns the picture that goes with what there is to say.
+     *
+     * @return string Name of a file in pix/pictures.
+     */
+    private function get_picture(): string {
+        return match (true) {
+            !$this->path => 'start',
+            (bool) $this->path->get_next(), !$this->path->tracked => 'next',
+            (bool) $this->path->get_first_locked() => 'wait',
+            default => 'done',
+        };
     }
 
     /**

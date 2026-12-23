@@ -2,6 +2,11 @@
 
 Notes for administrators and developers. Changes for users are in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.15.0
+
+- Upgrade `local_kenda` to 0.12.0 together with the theme, if you use it.
+- The new feature `pictures` is off, unless the preset of the site switches it on.
+
 ## 0.14.0
 
 - Upgrade `local_kenda` to 0.11.0 together with the theme, if you use it.
