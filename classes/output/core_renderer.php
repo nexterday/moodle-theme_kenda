@@ -424,6 +424,13 @@ class core_renderer extends \theme_boost\output\core_renderer {
         if (!$main) {
             return '';
         }
+        // Older versions of Moodle add these after the export, in the method that this one replaces.
+        $data->errorformatted ??= $this->error_text($data->error);
+        $data->logourl ??= ($this->get_logo_url() ?: null)?->out(false);
+        $data->sitename ??= format_string(get_site()->fullname, true, [
+            'context' => \context_course::instance(SITEID),
+            'escape' => false,
+        ]);
         $hasform = !isset($data->showloginform) || $data->showloginform;
         $button = $this->render_from_template('theme_kenda/sign_in', $main + [
             'hasothers' => $hasform || $data->hasidentityproviders || $data->canloginasguest,

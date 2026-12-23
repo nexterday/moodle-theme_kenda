@@ -4,6 +4,7 @@
 
 - The dashboard for people who learn needs two database reads less.
 - The mark of teachers in a forum uses the word of the preset, if `local_kenda` has one.
+- The sign-in page also keeps the name and the logo of the site on older versions of Moodle when another login comes first.
 - Tested with the drawer for the AI tools of Moodle on 5.0 and 5.3.
 
 ## 0.16.0
