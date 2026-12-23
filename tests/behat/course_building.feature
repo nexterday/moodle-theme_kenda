@@ -100,11 +100,11 @@ Feature: Building a course takes few steps
     And I am on the "Third" "page activity editing" page
     And "#id_modstandardelshdr" "css_element" should not be visible
     And I expand all fieldsets
-    And I set the field "ID number" to "third"
+    And I set the field "ID number" to "unit-two-page"
     And I press "Save and return to course"
     And I am on the "Third" "page activity editing" page
     And I expand all fieldsets
-    Then the field "ID number" matches value "third"
+    Then the field "ID number" matches value "unit-two-page"
 
   @javascript
   Scenario: The search offers actions and switches editing on

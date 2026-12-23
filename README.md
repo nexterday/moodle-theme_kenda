@@ -2,6 +2,16 @@
 
 A theme for Moodle, based on Boost. A hobby project, inspired by watching a little kid navigate a Moodle LMS.
 
+> [!IMPORTANT]
+> **Make Kenda complete.** The theme works on its own. These plugins add the rest:
+>
+> - **[Kenda engine](https://github.com/nexterday/moodle-local_kenda)** (`local_kenda`): presets for kids, school, university, training, enterprise and medicine, the Studio, your own links, the inbox and the overviews for teaching and administration
+> - **[Next step](https://github.com/nexterday/moodle-block_kenda_nextup)** (`block_kenda_nextup`): a block with what comes next in a course
+> - **[Your teachers](https://github.com/nexterday/moodle-block_kenda_instructor)** (`block_kenda_instructor`): a block with the teachers, their office hours and a button to write to them
+> - **[Quick links](https://github.com/nexterday/moodle-block_kenda_vault)** (`block_kenda_vault`): a block with links and icons
+>
+> The blocks need the engine. Install the theme first, then the engine, then the blocks.
+
 **Status:** development version 0.17.0, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
@@ -78,11 +88,17 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 
 ![Course page with the next step, the line with all steps, and the units](docs/screenshots/course.png)
 
+![Book with the line of the course, the time to read it and the way on](docs/screenshots/book.png)
+
+![Discussion in a forum, with a mark for the teacher](docs/screenshots/forum.png)
+
+![Assignment with its steps from working on it to feedback](docs/screenshots/assignment.png)
+
+![Site administration, with the companion plugin](docs/screenshots/admin.png)
+
 ![Simple view on a phone, with the next step and a picture](docs/screenshots/simple-view.png)
 
-![Quiz attempt in a full-screen window](docs/screenshots/exam.png)
-
-The pictures show a made-up school with made-up people.
+The pictures show a made-up school with made-up people, and all plugins of Kenda.
 
 ## Requirements
 

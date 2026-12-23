@@ -96,6 +96,22 @@ final class sign_in_test extends \advanced_testcase {
     }
 
     /**
+     * The name and the logo of the site stay on the page when another login comes first.
+     */
+    public function test_site_identity(): void {
+        set_config('signinmain', 'School', 'theme_kenda');
+        $html = $this->render(['School']);
+        $this->assertStringContainsString('Log in to ' . get_site()->fullname, $html);
+        $this->assertStringNotContainsString('id="loginlogo"', $html);
+
+        set_config('logo', '/logo.png', 'core_admin');
+        $html = $this->render(['School']);
+        $this->assertStringContainsString('id="loginlogo"', $html);
+        $this->assertStringContainsString('logo.png', $html);
+        $this->assertStringContainsString('kenda-signin-main', $html);
+    }
+
+    /**
      * The setting offers the logins that there are, and keeps one that is gone.
      */
     public function test_choices(): void {
