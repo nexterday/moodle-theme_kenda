@@ -81,6 +81,8 @@ $kenda-rail-corner: 4.5rem !default;
 .kenda-rail-scroll {
     flex: 0 1 auto;
     min-height: 0;
+    // Beside a scrollbar, "Dashboard" needs these few pixels to stay in one piece.
+    margin-inline: -0.125rem;
     overflow-y: auto;
     scrollbar-width: thin;
 }
@@ -273,12 +275,18 @@ $kenda-rail-corner: 4.5rem !default;
     .breadcrumb {
         margin: 0;
     }
+
+    // Long names wrap beside the first link, and not below it.
+    > div {
+        max-width: calc(100% - 2.25rem);
+    }
 }
 
 .kenda-gps-link {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
+    min-width: 1.5rem;
     min-height: 1.5rem;
 
     .icon {

@@ -428,6 +428,35 @@ final class home_test extends \advanced_testcase {
     }
 
     /**
+     * Whether courses show grades is read for all courses at once.
+     */
+    public function test_feedback_of_many_courses(): void {
+        global $DB;
+
+        $generator = $this->getDataGenerator();
+        $user = $generator->create_user();
+        $courses = [];
+        for ($i = 0; $i < 12; $i++) {
+            $courses[] = $course = $generator->create_course();
+            $generator->enrol_user($user->id, $course->id, 'student');
+        }
+        $this->setUser($user);
+        $count = function (array $courses) use ($DB): int {
+            \cache_helper::purge_all();
+            // The contexts and rights are there already, as on the dashboard.
+            foreach ($courses as $course) {
+                has_capability('moodle/grade:view', \context_course::instance($course->id));
+            }
+            $reads = $DB->perf_get_reads();
+            latest_feedback::get($courses);
+            return $DB->perf_get_reads() - $reads;
+        };
+        $few = $count(array_slice($courses, 0, 2));
+        $this->assertGreaterThan(0, $few);
+        $this->assertLessThanOrEqual($few, $count($courses));
+    }
+
+    /**
      * An activity shows its place. The next step is offered as soon as this one is done.
      */
     public function test_line(): void {

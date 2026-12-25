@@ -47,7 +47,7 @@ class latest_feedback {
         global $CFG, $DB, $USER;
 
         require_once($CFG->libdir . '/gradelib.php');
-        $courses = array_filter(array_column($courses, null, 'id'), self::shows_grades(...));
+        $courses = self::with_grades(array_column($courses, null, 'id'));
         if (!$courses) {
             return null;
         }
@@ -70,18 +70,28 @@ class latest_feedback {
     }
 
     /**
-     * Tells whether the person may see grades in a course.
+     * Returns the courses in which the person may see grades. The settings of all courses are one database read.
      *
-     * @param stdClass $course The course.
-     * @return bool
+     * @param stdClass[] $courses The courses by id.
+     * @return stdClass[] The courses by id.
      */
-    private static function shows_grades(stdClass $course): bool {
-        global $CFG;
+    private static function with_grades(array $courses): array {
+        global $CFG, $DB;
 
+        if (!$courses) {
+            return [];
+        }
+        [$insql, $params] = $DB->get_in_or_equal(array_keys($courses), SQL_PARAMS_NAMED);
+        $sql = "SELECT c.id, gs.value
+                  FROM {course} c
+             LEFT JOIN {grade_settings} gs ON gs.courseid = c.id AND gs.name = :name
+                 WHERE c.showgrades = 1 AND c.id {$insql}";
+        $settings = $DB->get_records_sql_menu($sql, $params + ['name' => 'report_user_showgrade']);
         // The user report can show the feedback without the grades.
-        return get_course($course->id)->showgrades
-            && has_capability('moodle/grade:view', context_course::instance($course->id))
-            && grade_get_setting($course->id, 'report_user_showgrade', !empty($CFG->grade_report_user_showgrade));
+        $default = !empty($CFG->grade_report_user_showgrade);
+        return array_filter($courses, fn(stdClass $course): bool => array_key_exists($course->id, $settings)
+            && ($settings[$course->id] ?? $default)
+            && has_capability('moodle/grade:view', context_course::instance($course->id)));
     }
 
     /**

@@ -17,7 +17,8 @@
     }
 
     .btn-primary {
-        &.kenda-hero-button {
+        &.kenda-hero-button,
+        &.kenda-help-send {
             min-height: 3.25rem;
             font-size: 1.125rem;
         }

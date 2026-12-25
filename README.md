@@ -12,7 +12,7 @@ A theme for Moodle, based on Boost. A hobby project, inspired by watching a litt
 >
 > The blocks need the engine. Install the theme first, then the engine, then the blocks.
 
-**Status:** development version 0.18.0, not ready for production.
+**Status:** development version 0.18.1, not ready for production.
 
 ![Dashboard with the next step](docs/screenshots/dashboard.png)
 

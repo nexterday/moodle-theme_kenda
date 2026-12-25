@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.18.1 (2026-12-25)
+
+- Long names of courses and activities no longer make the dashboard or the line of a course wider than the window. On tablets, the
+  dashboard was also too wide with short names.
+- The site has an icon in the tab of the browser again if nobody has set one. It is the one that comes with Moodle.
+- **Get help**: the button to send is easy to see, and a long name of a page wraps.
+- **Focus view** and **Blocks** have the colour of links in the dark mode, too, so they are easy to read.
+- On phones, the bar for reading no longer covers the links to the previous and the next activity.
+- The mark for "Now" on the line of a course is no longer partly covered by the next stop.
+- In the search, the name of a course beside a long result no longer breaks after every letter.
+- The links at the end of a page and the tools for editing a course are in line with the heading, the place in the course wraps without
+  an indent, and the link to the start page is large enough to tap.
+- In a low window, the word "Dashboard" in the menu at the side no longer breaks before its last letter.
+- The dashboard reads the grade settings of all courses at once, so it is faster for people with many courses.
+
 ## 0.18.0
 
 - The sign-in page has a design of its own: a panel with the name of the site and the lines of its courses, beside a form with large fields. New accounts and lost passwords use it, too. A background image for the sign-in page takes the place of the lines.

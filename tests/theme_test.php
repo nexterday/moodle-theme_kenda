@@ -92,6 +92,43 @@ final class theme_test extends \advanced_testcase {
     }
 
     /**
+     * Moodle looks for this icon in the theme itself, and not in its parents.
+     */
+    public function test_favicon(): void {
+        $this->assertFileExists(theme_config::load('kenda')->resolve_image_location('favicon', 'theme'));
+    }
+
+    /**
+     * The columns of the dashboard and the line of a course have a limit, or one long name makes them wider than the page.
+     */
+    public function test_long_names_stay_on_the_page(): void {
+        $css = $this->compile();
+        foreach (['.kenda-home', '.kenda-home-side', '.kenda-overview', '.kenda-overview-cards', '.kenda-line'] as $selector) {
+            $this->assert_css(
+                '/(?<![\w-])' . preg_quote($selector, '/') . '\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/',
+                $css,
+            );
+        }
+    }
+
+    /**
+     * The bar for reading is not above the bar at the end of the page, which has the level 3 in Boost and comes later.
+     */
+    public function test_reader_stays_below_the_last_bar(): void {
+        $this->assert_css('/\.kenda-reader\s*\{[^}]*z-index:\s*3\b/', $this->compile());
+    }
+
+    /**
+     * Buttons that look like links have the colour of links in the dark mode, too.
+     */
+    public function test_buttons_have_the_colour_of_links(): void {
+        $css = $this->compile();
+        $this->assert_css('/\.kenda-stage-open\s*\{[^}]*color:\s*var\(--bs-link-color\)/', $css);
+        // In a dark panel, links have the colour of its text.
+        $this->assert_css('/\.kenda-empty \.btn-link\s*\{[^}]*color:\s*inherit/', $css);
+    }
+
+    /**
      * The stylesheet compiles, and the rules of Kenda come after those of Boost.
      */
     public function test_stylesheet(): void {

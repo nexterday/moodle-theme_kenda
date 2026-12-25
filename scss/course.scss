@@ -186,6 +186,12 @@ summary.kenda-start-head {
 // Tools for building a course.
 .kenda-empty {
     margin-block-end: 1rem;
+
+    // On ink, the colour of links is too dark.
+    .btn-link {
+        color: inherit;
+        text-decoration: underline;
+    }
 }
 
 .kenda-empty-actions {
@@ -201,6 +207,14 @@ summary.kenda-start-head {
     align-items: flex-start;
     gap: 0.5rem;
     margin-block-end: 1rem;
+}
+
+// In line with the heading of the page.
+@include media-breakpoint-up(md) {
+    .kenda-empty,
+    .kenda-tools {
+        margin-inline: 0.9375rem;
+    }
 }
 
 .kenda-insert-where {

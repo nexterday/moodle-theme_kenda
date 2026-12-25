@@ -8,6 +8,8 @@ $kenda-week-height: 2.75rem !default;
 
 .kenda-home {
     display: grid;
+    // Without a limit, one long name makes the column wider than the page.
+    grid-template-columns: minmax(0, 1fr);
     gap: $kenda-home-gap;
     margin-block-end: 2rem;
     color: var(--kenda-text);
@@ -49,11 +51,14 @@ $kenda-week-height: 2.75rem !default;
 }
 
 .kenda-hero-place {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
     font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .kenda-hero-step {
-    margin-inline-start: 0.75rem;
     font-weight: 400;
 }
 
@@ -143,6 +148,7 @@ $kenda-week-height: 2.75rem !default;
 .kenda-home-main,
 .kenda-home-side {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: $kenda-home-gap;
 }
@@ -376,6 +382,7 @@ a.kenda-row:hover .kenda-row-name {
 // The overview for people who teach or manage. The room is kept until it is loaded.
 .kenda-overview {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: $kenda-home-gap;
     min-height: 32rem;
@@ -383,6 +390,7 @@ a.kenda-row:hover .kenda-row-name {
 
 .kenda-overview-cards {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: 2rem 2.5rem;
 }
