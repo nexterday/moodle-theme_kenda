@@ -71,7 +71,7 @@
     {{{warning}}}
     {{#hero}}
         <section class="kenda-hero{{#line}} kenda-hero-course{{/line}}" aria-labelledby="kenda-start-title-{{uniqid}}">
-            {{#done}}<p class="kenda-hero-place">{{place}}<span class="kenda-hero-step">{{done}}</span></p>{{/done}}
+            {{#done}}<p class="kenda-hero-place">{{#place}}<span>{{place}}</span>{{/place}}<span class="kenda-hero-step">{{done}}</span></p>{{/done}}
             <h2 class="kenda-hero-title" id="kenda-start-title-{{uniqid}}">{{{title}}}</h2>
             {{#text}}<p class="kenda-hero-text">{{{text}}}{{#date}}<span class="kenda-pathstep-date">{{date}}</span>{{/date}}</p>{{/text}}
             {{#reason}}<div>{{{reason}}}</div>{{/reason}}

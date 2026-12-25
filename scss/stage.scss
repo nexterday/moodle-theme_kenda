@@ -76,7 +76,7 @@
     padding: 0;
     background: none;
     border: 0;
-    color: $link-color;
+    color: var(--bs-link-color);
 
     &:hover {
         text-decoration: underline;
