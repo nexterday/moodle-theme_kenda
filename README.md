@@ -114,19 +114,28 @@ The pictures show a made-up school with made-up people, and all plugins of Kenda
 
 ## Tested with
 
-On 23 December 2026, with automatic tests and by looking at pictures of the main pages. "Not tested" does not mean that it fails, only that nobody has tried.
+In December 2026, with automatic tests and by looking at pictures of the main pages. "Not tested" does not mean that it fails, only that nobody has tried.
 
 | | Tested | Not tested |
 | --- | --- | --- |
 | Moodle | 5.0.12 and 5.3.2 | 5.1, 5.2 |
 | PHP | 8.3 | 8.2, 8.4 |
-| Database | MariaDB 11.4 | MySQL, PostgreSQL |
-| Browser | Firefox 162 with Moodle 5.3, Chromium 156 with Moodle 5.0, both on Linux | Safari, Edge, Chrome on Windows and macOS |
+| Database | MariaDB 11.4, PostgreSQL 17 | MySQL |
+| Browser | Firefox 162 with Moodle 5.3, Chromium 156 with Moodle 5.0 and 5.3, both on Linux | Safari, Edge, Chrome on Windows and macOS |
 | Device | Windows of the size of a computer and of a phone | Real phones and tablets, the Moodle app |
 | Accessibility | The automatic checks of Moodle, on some pages | People with screen readers or other aids |
 | Exams | The full-screen window of Moodle | The program Safe Exam Browser |
 | AI tools of Moodle | The drawer for pages opens and closes, also on phones and in the focus view | Real answers of an AI service |
 | Other plugins | Eleven: two question types, a rule and a report for quizzes, an activity, a course format, a block, three local plugins and an admin tool | All others. Try yours on a copy of your site first |
+
+## Quality
+
+| What | How much (version 0.18.1) |
+| --- | --- |
+| Unit tests | 273 tests with up to 1,881 checks, on Moodle 5.0 and 5.3 with PostgreSQL |
+| Browser tests | 123 scenarios with 1,815 steps in Chrome, on Moodle 5.0 and 5.3 |
+
+Not tested: Safe Exam Browser, real phones, screen readers, and most other plugins. These numbers do not replace a trial on your own site. The [test plan](docs/TEST_PLAN.md) says how to repeat the tests.
 
 ## Installation
 
