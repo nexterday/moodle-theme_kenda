@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. Lena reads the page Light and leaves, and 2 of 6 steps are done. When the page is done, the line moves on and offers the next step, Draw a plant cell. With one click it opens.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="181" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 work on a step</text>
+<rect x="20" y="48" width="248" height="136" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M46 48V184" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="28" y="64" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="28" y="88" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="28" y="112" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="28" y="136" width="10" height="10" rx="2" fill="#6e7681"/>
+<text x="60" y="76" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Page</text>
+<text x="60" y="99" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Light and leaves</text>
+<path d="M68 130h170" fill="none" stroke="#6e7681" stroke-width="3"/>
+<path d="M68 130h68" fill="none" stroke="#5eead4" stroke-width="3"/>
+<circle cx="68" cy="130" r="6.5" fill="#5eead4"/>
+<circle cx="102" cy="130" r="6.5" fill="#5eead4"/>
+<circle cx="136" cy="130" r="8" fill="#0d1117" stroke="#5eead4" stroke-width="4"/>
+<circle cx="170" cy="130" r="5.5" fill="#0d1117" stroke="#6e7681" stroke-width="2.4"/>
+<circle cx="204" cy="130" r="5.5" fill="#0d1117" stroke="#6e7681" stroke-width="2.4"/>
+<circle cx="238" cy="130" r="5.5" fill="#0d1117" stroke="#6e7681" stroke-width="2.4"/>
+<text x="60" y="168" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">2 of 6 steps done</text>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The line shows where Lena</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">is in the course.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="160" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 step is done</text>
+<rect x="326" y="48" width="248" height="136" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M352 48V184" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="334" y="64" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="334" y="88" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="334" y="112" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="334" y="136" width="10" height="10" rx="2" fill="#6e7681"/>
+<text x="366" y="76" font-size="14" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">Step done. Next step:</text>
+<text x="366" y="99" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Draw a plant cell</text>
+<path d="M374 130h170" fill="none" stroke="#6e7681" stroke-width="3"/>
+<path d="M374 130h102" fill="none" stroke="#5eead4" stroke-width="3"/>
+<circle cx="374" cy="130" r="6.5" fill="#5eead4"/>
+<circle cx="408" cy="130" r="6.5" fill="#5eead4"/>
+<circle cx="442" cy="130" r="6.5" fill="#5eead4"/>
+<circle cx="476" cy="130" r="8" fill="#0d1117" stroke="#5eead4" stroke-width="4"/>
+<circle cx="510" cy="130" r="5.5" fill="#0d1117" stroke="#6e7681" stroke-width="2.4"/>
+<circle cx="544" cy="130" r="5.5" fill="#0d1117" stroke="#6e7681" stroke-width="2.4"/>
+<text x="366" y="168" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">3 of 6 steps done</text>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The line moves on and</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">offers the next step.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="212" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 one click further</text>
+<rect x="632" y="48" width="248" height="136" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<path d="M658 48V184" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="640" y="64" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="640" y="88" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="640" y="112" width="10" height="10" rx="2" fill="#6e7681"/>
+<rect x="640" y="136" width="10" height="10" rx="2" fill="#6e7681"/>
+<text x="672" y="76" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">Assignment</text>
+<text x="672" y="99" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Draw a plant cell</text>
+<path d="M680 130h170" fill="none" stroke="#6e7681" stroke-width="3"/>
+<path d="M680 130h102" fill="none" stroke="#5eead4" stroke-width="3"/>
+<circle cx="680" cy="130" r="6.5" fill="#5eead4"/>
+<circle cx="714" cy="130" r="6.5" fill="#5eead4"/>
+<circle cx="748" cy="130" r="6.5" fill="#5eead4"/>
+<circle cx="782" cy="130" r="8" fill="#0d1117" stroke="#5eead4" stroke-width="4"/>
+<circle cx="816" cy="130" r="5.5" fill="#0d1117" stroke="#6e7681" stroke-width="2.4"/>
+<circle cx="850" cy="130" r="5.5" fill="#0d1117" stroke="#6e7681" stroke-width="2.4"/>
+<text x="672" y="168" font-size="14" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">3 of 6 steps done</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">It opens. No search in</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">the list of the course.</text>
+</g>
+</svg>
