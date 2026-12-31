@@ -1,48 +1,78 @@
 # Kenda
 
-A theme for Moodle, based on Boost.
+A theme for Moodle that puts the next step first.
 
-A course page in Moodle can be a long list of activities. Kenda puts one thing first: the next step that is open and not yet done.
-A line of stops shows where the person is in the course. The full course page stays below, so nothing is lost.
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.svg"><img src="docs/images/overview-light.svg" width="100%" alt="The same course page twice. A usual course page is a list of activities, and the next step is somewhere in it. With Kenda, the next step comes first with a button to continue, then a line that shows 4 of 11 steps done, then the units of the course."></picture>
+
+Kenda is based on Boost, the standard theme of Moodle. It is for schools, universities and training sites, and changes the dashboard,
+courses, activities, exams and the sign-in page. The page of the course format stays below, so nothing is lost.
 
 Kenda is a hobby project, inspired by watching a little kid navigate a Moodle LMS. Version 0.18.1 is a development version and
 **not ready for production**.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. Left, the course page in Boost with a course index 285 pixels wide and a list of units. Right, the same page in Kenda with a rail 88 pixels wide. The next step and the progress come first, the units follow below."></picture>
-
-*Figure 1. The next step comes before the list. Both windows are 1440 pixels wide; in Kenda, the course
-index is closed.*
-
 > [!IMPORTANT]
-> **Which plugins are needed.** The theme works on its own. The [Kenda engine](https://github.com/nexterday/moodle-local_kenda)
-> (`local_kenda`) adds presets, the Studio, an inbox and overviews. Three optional blocks need theme and engine:
-> [Next step](https://github.com/nexterday/moodle-block_kenda_nextup),
-> [Your teachers](https://github.com/nexterday/moodle-block_kenda_instructor) and
-> [Quick links](https://github.com/nexterday/moodle-block_kenda_vault). Install the theme first, then the engine, then the blocks.
+> **Which plugins are needed.** The theme works on its own. The others need it:
+>
+> - [Kenda engine](https://github.com/nexterday/moodle-local_kenda) (`local_kenda`), optional: own looks for faculties, a draft before
+>   publishing, a list of work to grade, an inbox.
+> - Three optional blocks, which need theme and engine: [Next step](https://github.com/nexterday/moodle-block_kenda_nextup) shows a student
+>   what to do next, [Your teachers](https://github.com/nexterday/moodle-block_kenda_instructor) shows whom to ask, and
+>   [Quick links](https://github.com/nexterday/moodle-block_kenda_vault) leads to the library or the timetable.
+>
+> Install the theme first, then the engine, then the blocks.
 
-## For each role
+## What happens when ...
 
-**Students** see what comes next, what is due this week and their last feedback. Books, forums, assignments and quizzes have
-clearer pages. In an exam, the page shows little more than the questions and the time.
+Five cases, each in the same window: the menu on the left, the page beside it. Names, dates and numbers are examples.
 
-**Teachers** can add and move activities without waiting for the page. A check of the course finds old dates, empty sections and
-pictures without a description.
+### ... a student finishes a step?
 
-**Administrators** can switch each feature on or off. A new site works without any setting.
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-1-dark.svg"><img src="docs/images/scene-1-light.svg" width="100%" alt="Three steps. Lena reads the page Light and leaves, and 2 of 6 steps are done. When the page is done, the line moves on and offers the next step, Draw a plant cell. With one click it opens."></picture>
+
+**Student:** clicks once. **Teacher:** turns on completion tracking in the course. Without it, there is no next step.
+
+### ... an exam starts?
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-2-dark.svg"><img src="docs/images/scene-2-light.svg" width="100%" alt="Three steps. Before a quiz, a card shows 40 questions, 60 minutes and 0 of 1 attempts used. During the exam the menu of the site is gone, and a bar shows the name and the ID number. In the last ten minutes the remaining time stands out."></picture>
+
+**Teacher:** sets the quiz to Safe Exam Browser or to a full-screen window. The page then changes by itself. It is only quieter: this
+does not prevent cheating.
+
+### ... a change in a course cannot be saved?
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-3-dark.svg"><img src="docs/images/scene-3-light.svg" width="100%" alt="Three steps. A teacher hides the cell quiz, and the page shows it at once. The network fails before the change is saved. The page goes back to how it was and says that the change could not be saved."></picture>
+
+**Teacher:** makes the change again when the network is back. If a change was saved but was a mistake, **Undo** takes it back, as
+long as the message about it is open.
+
+### ... last year's course is used again?
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-4-dark.svg"><img src="docs/images/scene-4-light.svg" width="100%" alt="Three steps. A course starts on 1 March 2027, but a task in it is still due on 12 May 2026. The check finds one old date, one empty section and two pictures without a description. Each entry has a link to change it."></picture>
+
+**Teacher:** opens **Check this course** and decides what to change. The check knows [five kinds of problems](docs/reference.md#limitations). It
+is not a full test for accessibility.
+
+### ... a feature does not fit your school?
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/scene-5-dark.svg"><img src="docs/images/scene-5-light.svg" width="100%" alt="Three steps. All features of Kenda are on. An administrator switches the changes to forums off. Forums look as in Boost again, and quizzes and the focus view stay as they are."></picture>
+
+**Administrator:** uses the page **Features** in the settings of the theme. Changes show at once for everybody.
+A new site works without any setting.
+
+## A real course page
 
 ![Course page with the next step, the line of all steps, and the units](docs/screenshots/course.png)
 
-*Figure 2. A course page with all Kenda plugins. The school and its people are made up.*
+*All Kenda plugins together: the theme on the left and in the middle, the three blocks on the right. The school and its people are made up.*
 
-## Design
+## What it cannot do
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-design-dark.svg"><img src="docs/images/table-design-light.svg" width="100%" alt="Keep the page structure of Boost. Reason: Other plugins rely on it. Cost: Faults of Boost remain visible. Take progress from Moodle&#x27;s completion tracking. Reason: No second record of what students do. Cost: Courses without it show no next step. Nothing floats at the bottom of the window. Reason: Forms and plugins have their buttons there. Cost: On phones, the menu is behind a button at the top."></picture>
+- **It does not change what people may do.** Kenda changes how pages look. Rights, grades and groups are those of Moodle.
+- **It does not repair Boost.** It keeps the page structure of Boost, because other plugins rely on it.
+- **Dark mode needs Moodle 5.3,** where it is still an experiment.
+- **The settings of the theme have no draft.** The engine adds one.
 
-## Scope
-
-Kenda changes how pages look, not what people may do. It loads nothing from other servers. It does not prevent cheating in exams. The course check is not a full test
-for accessibility. Dark mode needs Moodle 5.3, where it is still an experiment. The [reference](docs/reference.md) lists all
-features, settings and limits.
+Kenda loads nothing from other servers. More is under [limitations](docs/reference.md#limitations).
 
 ## Evidence
 
@@ -52,7 +82,7 @@ tried with eleven other plugins.
 Not tested: Safe Exam Browser, real phones, screen readers, MySQL and most other plugins. Try it on a copy of your site first.
 The [test plan](docs/TEST_PLAN.md) says how to repeat the tests.
 
-## Operation
+## Set it up
 
 Kenda needs Moodle 5.0 to 5.3 and PHP 8.2 or later.
 
@@ -63,8 +93,16 @@ Kenda needs Moodle 5.0 to 5.3 and PHP 8.2 or later.
 Kenda stores a few personal choices, such as text size and the goal for the week. Details are under
 [Privacy](docs/reference.md#privacy).
 
-Further reading: [upgrading](UPGRADING.md), [changes](CHANGELOG.md), [support](SUPPORT.md), [contributing](CONTRIBUTING.md).
-Please report security problems as described in the [security policy](SECURITY.md).
+## Read more
+
+| You want to | Page |
+|:--|:--|
+| See every feature, with pictures | [Reference](docs/reference.md#what-it-does) |
+| Change colours, letters or features | [Settings](docs/reference.md#settings) |
+| Know why it is built like this | [Design decisions](docs/reference.md#design-decisions) |
+| Install a new version | [Upgrading](UPGRADING.md), [changes](CHANGELOG.md) |
+| Ask for help or take part | [Support](SUPPORT.md), [contributing](CONTRIBUTING.md) |
+| Report a security problem | [Security policy](SECURITY.md) |
 
 ## Colophon
 

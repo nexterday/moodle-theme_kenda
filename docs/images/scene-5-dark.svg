@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 264" role="img" aria-labelledby="t">
+<title id="t">Three steps. All features of Kenda are on. An administrator switches the changes to forums off. Forums look as in Boost again, and quizzes and the focus view stay as they are.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="140" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">1 all are on</text>
+<rect x="20" y="48" width="248" height="136" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="36" y="82" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Quizzes</text>
+<rect x="208" y="67" width="40" height="20" rx="10" fill="#5eead4" stroke="#5eead4" stroke-width="2.4"/><circle cx="238" cy="77" r="6" fill="#0d1117"/>
+<text x="36" y="120" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Forums</text>
+<rect x="208" y="105" width="40" height="20" rx="10" fill="#5eead4" stroke="#5eead4" stroke-width="2.4"/><circle cx="238" cy="115" r="6" fill="#0d1117"/>
+<text x="36" y="158" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Focus view</text>
+<rect x="208" y="143" width="40" height="20" rx="10" fill="#5eead4" stroke="#5eead4" stroke-width="2.4"/><circle cx="238" cy="153" r="6" fill="#0d1117"/>
+<text x="20" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Every feature has a</text>
+<text x="20" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">switch on one page.</text>
+<path d="M303 147l-12-9v18z" fill="#9198a1"/>
+<rect x="308" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="322" y="4" width="181" height="24" fill="#0d1117"/>
+<text x="330" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">2 switch one off</text>
+<rect x="326" y="48" width="248" height="136" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="342" y="82" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Quizzes</text>
+<rect x="514" y="67" width="40" height="20" rx="10" fill="#5eead4" stroke="#5eead4" stroke-width="2.4"/><circle cx="544" cy="77" r="6" fill="#0d1117"/>
+<text x="342" y="120" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Forums</text>
+<rect x="514" y="105" width="40" height="20" rx="10" fill="none" stroke="#6e7681" stroke-width="2.4"/><circle cx="524" cy="115" r="6" fill="#6e7681"/>
+<text x="342" y="158" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Focus view</text>
+<rect x="514" y="143" width="40" height="20" rx="10" fill="#5eead4" stroke="#5eead4" stroke-width="2.4"/><circle cx="544" cy="153" r="6" fill="#0d1117"/>
+<text x="326" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The administrator turns</text>
+<text x="326" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">off what does not fit.</text>
+<path d="M609 147l-12-9v18z" fill="#9198a1"/>
+<rect x="614" y="16" width="284" height="242" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="628" y="4" width="181" height="24" fill="#0d1117"/>
+<text x="636" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">3 the rest stays</text>
+<rect x="632" y="48" width="248" height="136" rx="5" fill="none" stroke="#6e7681" stroke-width="2.4"/>
+<text x="648" y="82" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Quizzes</text>
+<text x="864" y="82" font-size="14" font-weight="400" fill="#5eead4" text-anchor="end" xml:space="preserve">Kenda</text>
+<text x="648" y="120" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Forums</text>
+<text x="864" y="120" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="end" xml:space="preserve">as in Boost</text>
+<text x="648" y="158" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Focus view</text>
+<text x="864" y="158" font-size="14" font-weight="400" fill="#5eead4" text-anchor="end" xml:space="preserve">Kenda</text>
+<text x="632" y="208" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Forums look as in Boost.</text>
+<text x="632" y="231" font-size="16" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Nothing else changes.</text>
+</g>
+</svg>

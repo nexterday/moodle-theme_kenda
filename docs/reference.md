@@ -203,3 +203,13 @@ files and links show a message to people who still have some, with a button to s
   links of the menu are in the panel **More**.
 
 - Steps that were done and then undone do not count for the week.
+
+## Design decisions
+
+| Decision | Reason | Cost |
+| --- | --- | --- |
+| Keep the page structure of Boost | Other plugins rely on it | Faults of Boost remain visible |
+| Take progress from Moodle's completion tracking | No second record of what students do | Courses without it show no next step |
+| Nothing floats at the bottom of the window | Forms and plugins have their buttons there | On phones, the menu is behind a button at the top |
+
+On a window 1440 pixels wide, the course index of Boost takes 285 pixels, and the rail of Kenda 88.
