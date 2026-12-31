@@ -61,7 +61,7 @@ After a change of styles, run `admin/tool/behat/cli/init.php` again. The test si
 
 - [ ] TP-40 Turn off each group of features once. The page falls back to what Boost shows.
 - [ ] TP-41 A very light brand colour: links are darker and still readable.
-- [ ] TP-42 Raw SCSS with a mistake: the site stays usable, or can be repaired with the two commands of the README.
+- [ ] TP-42 Raw SCSS with a mistake: the site stays usable, or can be repaired with the two commands under "Settings" in the [reference](reference.md#settings).
 - [ ] TP-43 A notice from now until in five minutes. It appears, can be closed, stays closed, and never shows in a quiz.
 - [ ] TP-44 **With companion**: the preset decides about the features, and an own choice wins.
 
