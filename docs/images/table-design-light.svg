@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 318" role="img" aria-labelledby="t">
+<title id="t">Keep the page structure of Boost. Reason: Other plugins rely on it. Cost: Faults of Boost remain visible. Take progress from Moodle&#x27;s completion tracking. Reason: No second record of what students do. Cost: Courses without it show no next step. Nothing floats at the bottom of the window. Reason: Forms and plugins have their buttons there. Cost: On phones, the menu is behind a button at the top.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="896" height="298" fill="none" stroke="#8c959f" stroke-width="1.6"/>
+<rect x="16" y="4" width="78" height="24" fill="#ffffff"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">design</text>
+<text x="24" y="62" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">decision</text>
+<text x="320" y="62" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">reason</text>
+<text x="610" y="62" font-size="17" font-weight="700" fill="#0f766e" text-anchor="start" xml:space="preserve">cost</text>
+<path d="M24 78H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="104" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Keep the page structure</text>
+<text x="24" y="126" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">of Boost</text>
+<text x="320" y="104" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Other plugins rely on it</text>
+<text x="610" y="104" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Faults of Boost remain</text>
+<text x="610" y="126" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">visible</text>
+<path d="M24 140H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="166" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Take progress from</text>
+<text x="24" y="188" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Moodle&#x27;s completion</text>
+<text x="24" y="210" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">tracking</text>
+<text x="320" y="166" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">No second record of what</text>
+<text x="320" y="188" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">students do</text>
+<text x="610" y="166" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">Courses without it show</text>
+<text x="610" y="188" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">no next step</text>
+<path d="M24 224H876" fill="none" stroke="#8c959f" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="24" y="250" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">Nothing floats at the</text>
+<text x="24" y="272" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start" xml:space="preserve">bottom of the window</text>
+<text x="320" y="250" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">Forms and plugins have</text>
+<text x="320" y="272" font-size="17" font-weight="400" fill="#1f2328" text-anchor="start" xml:space="preserve">their buttons there</text>
+<text x="610" y="250" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">On phones, the menu is</text>
+<text x="610" y="272" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">behind a button at the</text>
+<text x="610" y="294" font-size="17" font-weight="400" fill="#59636e" text-anchor="start" xml:space="preserve">top</text>
+</g>
+</svg>

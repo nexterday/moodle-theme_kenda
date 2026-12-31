@@ -8,7 +8,7 @@ A line of stops shows where the person is in the course. The full course page st
 Kenda is a hobby project, inspired by watching a little kid navigate a Moodle LMS. Version 0.18.1 is a development version and
 **not ready for production**.
 
-![Figure 1. Left, the course page in Boost with a wide course index and a list of units. Right, the same page in Kenda with a narrow rail and the next step at the top.](docs/images/figure-1.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/figure-1-dark.svg"><img src="docs/images/figure-1-light.svg" width="100%" alt="Figure 1. Left, the course page in Boost with a course index 285 pixels wide and a list of units. Right, the same page in Kenda with a rail 88 pixels wide. The next step and the progress come first, the units follow below."></picture>
 
 *Figure 1. The next step comes before the list. Both windows are 1440 pixels wide; in Kenda, the course
 index is closed.*
@@ -36,11 +36,7 @@ pictures without a description.
 
 ## Design
 
-| Decision | Reason | Cost |
-|:--|:--|:--|
-| Keep the page structure of Boost | Other plugins rely on it | Faults of Boost remain visible |
-| Take progress from Moodle's completion tracking | No second record of what students do | Courses without it show no next step |
-| Nothing floats at the bottom of the window | Forms and plugins have their buttons there | On phones, the menu is behind a button at the top |
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/table-design-dark.svg"><img src="docs/images/table-design-light.svg" width="100%" alt="Keep the page structure of Boost. Reason: Other plugins rely on it. Cost: Faults of Boost remain visible. Take progress from Moodle&#x27;s completion tracking. Reason: No second record of what students do. Cost: Courses without it show no next step. Nothing floats at the bottom of the window. Reason: Forms and plugins have their buttons there. Cost: On phones, the menu is behind a button at the top."></picture>
 
 ## Scope
 

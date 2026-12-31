@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 358" role="img" aria-labelledby="t">
+<title id="t">Left, the course page in Boost with a course index 285 pixels wide and a list of units. Right, the same page in Kenda with a rail 88 pixels wide. The next step and the progress come first, the units follow below.</title>
+<g font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace">
+<rect x="2" y="16" width="412" height="300" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="16" y="4" width="68" height="24" fill="#0d1117"/>
+<text x="24" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Boost</text>
+<path d="M83 28V316" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<path d="M14 54h46" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M24 80h34" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M24 106h40" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M24 132h30" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M14 158h46" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M24 184h36" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M24 210h32" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M24 236h40" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M14 262h46" fill="none" stroke="#6e7681" stroke-width="2"/>
+<path d="M24 288h34" fill="none" stroke="#6e7681" stroke-width="2"/>
+<text x="106" y="62" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">The cell</text>
+<path d="M106 88h250" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M106 110h190" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="106" y="146" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Plants</text>
+<path d="M106 172h250" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M106 194h190" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<text x="106" y="230" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Animals</text>
+<path d="M106 256h250" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M106 278h190" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<rect x="486" y="16" width="412" height="300" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<rect x="500" y="4" width="68" height="24" fill="#0d1117"/>
+<text x="508" y="22" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Kenda</text>
+<path d="M511 28V316" fill="none" stroke="#6e7681" stroke-width="1.6"/>
+<path d="M493 58h11" fill="none" stroke="#6e7681" stroke-width="11"/>
+<path d="M493 94h11" fill="none" stroke="#6e7681" stroke-width="11"/>
+<path d="M493 130h11" fill="none" stroke="#6e7681" stroke-width="11"/>
+<path d="M493 166h11" fill="none" stroke="#6e7681" stroke-width="11"/>
+<path d="M493 202h11" fill="none" stroke="#6e7681" stroke-width="11"/>
+<path d="M493 238h11" fill="none" stroke="#6e7681" stroke-width="11"/>
+<rect x="532" y="58" width="346" height="130" fill="none" stroke="#5eead4" stroke-width="1.6"/>
+<rect x="546" y="46" width="109" height="24" fill="#0d1117"/>
+<text x="554" y="64" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">next step</text>
+<text x="552" y="100" font-size="19" font-weight="700" fill="#e6edf3" text-anchor="start" xml:space="preserve">Light and leaves</text>
+<text x="552" y="130" font-size="17" font-weight="700" fill="#5eead4" text-anchor="start" xml:space="preserve">[ Continue ]</text>
+<path d="M662 164H849" fill="none" stroke="#6e7681" stroke-width="2" stroke-dasharray="2 6"/>
+<path d="M552 164h105" fill="none" stroke="#e6edf3" stroke-width="13" stroke-dasharray="24 3"/>
+<path d="M660 164h24" fill="none" stroke="#5eead4" stroke-width="13" stroke-dasharray="24 3"/>
+<text x="552" y="226" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">The cell</text>
+<text x="552" y="260" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Plants</text>
+<text x="552" y="294" font-size="17" font-weight="400" fill="#e6edf3" text-anchor="start" xml:space="preserve">Animals</text>
+<text x="2" y="346" font-size="15" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">index: 285 px wide</text>
+<text x="486" y="346" font-size="15" font-weight="400" fill="#9198a1" text-anchor="start" xml:space="preserve">rail: 88 px wide</text>
+<path d="M424 166H465" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-dasharray="9 6"/>
+<path d="M476 166l-12-6v12z" fill="#5eead4"/>
+</g>
+</svg>
